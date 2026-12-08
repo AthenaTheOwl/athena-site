@@ -8,6 +8,7 @@ interface Repo {
   live: string | null;
   deploy_target: string;
   demo_cmd?: string | null;
+  example?: { label: string; path: string };
 }
 
 const { repo, live, degree } = Astro.props as { repo: Repo; live: string | null; degree: number };
@@ -49,6 +50,12 @@ const maturityStyles: Record<string, string> = {
     <a class="focus-ring inline-flex font-semibold no-underline" href={repo.github} target="_blank" rel="noreferrer">
       code &rarr;
     </a>
+    {repo.example && (
+      <a class="focus-ring inline-flex font-semibold text-accent no-underline"
+         href={`${repo.github}/blob/main/${repo.example.path}`} target="_blank" rel="noreferrer">
+        {repo.example.label} &rarr;
+      </a>
+    )}
     {degree > 0 && (
       <span class="ml-auto font-mono text-[0.65rem] uppercase tracking-[0.12em] text-stone-400">{degree} link{degree === 1 ? "" : "s"}</span>
     )}
