@@ -231,10 +231,6 @@
     "live": null,
     "target": "streamlit"
   },
-  "dispatch-optimizer": {
-    "live": null,
-    "target": "streamlit"
-  },
   "world-food-program-robust-simulator": {
     "live": null,
     "target": "streamlit"

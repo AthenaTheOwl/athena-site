@@ -24,7 +24,7 @@ Simulation people call this common random numbers. Stout and Goldie's [tutorial]
 
 ## FINDING ONE: THE WORLD IS LOUDER THAN THE POLICY.
 
-[dispatch-optimizer](https://github.com/AthenaTheOwl/dispatch-optimizer) simulates a day of courier dispatch across a city's hospitals, clinics and labs. A greedy policy takes the next feasible driver and order. A batch policy solves a minimum-cost assignment over every five-minute epoch. The thirty days are the repository's high-volume cohort: twelve drivers, forty orders, seeds 300 to 329.
+My dispatch simulator generates a day of courier dispatch across a city's hospitals, clinics and labs. A greedy policy takes the next feasible driver and order. A batch policy solves a minimum-cost assignment over every five-minute epoch. The thirty days are the repository's high-volume cohort: twelve drivers, forty orders, seeds 300 to 329.
 
 Each seed draws a day. When each order arrives, where it is picked up, what it carries and when it is due. Where each driver starts, what they drive, whether it is refrigerated, which certifications they hold, which shift they work.
 
@@ -146,7 +146,7 @@ It is. Simulation courses have taught common random numbers for decades, and Sto
 
 **Objection:** And when the arms consume randomness differently?
 
-**Reply:** Then the streams drift apart and the pairing quietly ends. dispatch-optimizer avoids that today because the day is drawn before either policy runs and travel is deterministic. Its own paired-stress note says that when travel shocks arrive, they "must be drawn once per seed and shared." Per seed and per leg, not per call, or the two dispatchers will drive through different traffic.
+**Reply:** Then the streams drift apart and the pairing quietly ends. The dispatch simulator avoids that here because the day is drawn before either policy runs and travel is deterministic. Its own paired-stress note says that when travel shocks arrive, they "must be drawn once per seed and shared." Per seed and per leg, not per call, or the two dispatchers will drive through different traffic.
 
 *The third explanation was the inversion, and a statistician would make it.*
 
@@ -185,4 +185,4 @@ The record ends there. Both dispatchers, for now, roll the same dice.
 
 ---
 
-Sources: N. K. Stout and S. J. Goldie, "Keeping the Noise Down: Common Random Numbers for Disease Simulation Modeling," Health Care Management Science 11(4), 2008 (https://pmc.ncbi.nlm.nih.gov/articles/PMC2761656/); E. Miller, "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations," 2024 (https://arxiv.org/abs/2411.00640); dispatch-optimizer (https://github.com/AthenaTheOwl/dispatch-optimizer); world-food-program-robust-simulator (https://github.com/AthenaTheOwl/world-food-program-robust-simulator); Robust-Facility-Location (https://github.com/AthenaTheOwl/Robust-Facility-Location); supplier-risk-rag-agent (https://github.com/AthenaTheOwl/supplier-risk-rag-agent); modelswap-replay (https://github.com/AthenaTheOwl/modelswap-replay).
+Sources: N. K. Stout and S. J. Goldie, "Keeping the Noise Down: Common Random Numbers for Disease Simulation Modeling," Health Care Management Science 11(4), 2008 (https://pmc.ncbi.nlm.nih.gov/articles/PMC2761656/); E. Miller, "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations," 2024 (https://arxiv.org/abs/2411.00640); world-food-program-robust-simulator (https://github.com/AthenaTheOwl/world-food-program-robust-simulator); Robust-Facility-Location (https://github.com/AthenaTheOwl/Robust-Facility-Location); supplier-risk-rag-agent (https://github.com/AthenaTheOwl/supplier-risk-rag-agent); modelswap-replay (https://github.com/AthenaTheOwl/modelswap-replay).

@@ -31,6 +31,11 @@
       "maturity": "active"
     },
     {
+      "name": "agent-key-inventory",
+      "domain": "agent-runtime",
+      "maturity": "lab"
+    },
+    {
       "name": "agent-notary-layer",
       "domain": "agent-runtime",
       "maturity": "lab"
@@ -86,11 +91,6 @@
       "maturity": "lab"
     },
     {
-      "name": "dispatch-optimizer",
-      "domain": "optimization-or",
-      "maturity": "active"
-    },
-    {
       "name": "dream-replay-cli",
       "domain": "agent-runtime",
       "maturity": "active"
@@ -124,6 +124,11 @@
       "name": "interconnect-alpha",
       "domain": "energy-grid",
       "maturity": "active"
+    },
+    {
+      "name": "judge-kappa",
+      "domain": "agent-runtime",
+      "maturity": "lab"
     },
     {
       "name": "leetcode",
@@ -854,11 +859,15 @@
     },
     {
       "from": "AthenaTheOwl",
-      "to": "dispatch-optimizer"
+      "to": "LLM-evaluation-framework"
     },
     {
       "from": "AthenaTheOwl",
-      "to": "LLM-evaluation-framework"
+      "to": "agent-key-inventory"
+    },
+    {
+      "from": "AthenaTheOwl",
+      "to": "judge-kappa"
     }
   ]
 }

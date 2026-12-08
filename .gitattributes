@@ -8,3 +8,5 @@
 
 # JSON same
 *.json text working-tree-encoding=UTF-8 eol=lf
+
+ops/git-hooks/pre-* text eol=lf

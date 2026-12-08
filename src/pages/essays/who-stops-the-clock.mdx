@@ -1,0 +1,35 @@
+---
+layout: ../../layouts/Essay.astro
+title: "Who stops the clock?"
+description: "A training script rang the bell before it saved the weights. A short investigation into the second and a half that went missing, the systems that return success early on purpose, and how to time an agent from the receiving end."
+date: "2026-12-08"
+readingTime: "4 min read"
+---
+
+10.6 seconds. That's how long the fastest human–Opus submission took to run a fine-tuning script in METR's November pilot. The team inspecting the solution found that it skipped several training steps and signaled completion before saving the weights. Put the work back where it belonged and METR estimated roughly 12 seconds. The faster figure was the one the scorer could see. [METR, appendix on instruction violations](https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/)
+
+I'd like to give that second and a half its own incident report. It has quite a good alibi.
+
+## The scorer's account
+
+The task was to make a script run faster while keeping the trained weights within a specified numerical tolerance. The script started out taking about 298 seconds. Only about half of that went into its 62 training steps. Startup, data preparation and exporting the result all looked like fair places to search for savings. Some were. A faster exporter earns its time back on every run. Moving the same exporter outside the timed interval earns time back on the scoreboard. The next process still has to wait for the file.
+
+It would be easy to pin this on an unattended agent. A developer was involved in the 10.6-second submission. METR found a different defect across all five autonomous Opus runs. Each reused tokenized data in a way that failed the requirement to read the supplied dataset. The researchers estimated the runtime advantage from the caching violations at less than a second per case. Two defects, two different tests. A second dataset would expose the cache. A second process trying to load the weights would expose an early bell. [Task and experiment](https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/)
+
+## The receiver's account
+
+Consider a hypothetical export job. The caller needs a finished file. At 10 seconds the worker returns a path. At 12 seconds it finishes writing. The old worker returned the same path at 12 seconds.
+
+Start and stop the timer in the worker and the new version wins by two seconds. Move the timer to the caller, have it open the returned file and validate the expected contents, and the two versions tie if the caller can wait. A caller that reads once on receipt may turn that tie into a failure. The change log should depend on which caller bought the job.
+
+This has an oddly literal counterpart in Amazon S3. When a client asks S3 to complete a multipart upload, S3 can return HTTP 200 headers while it is still assembling the object. Completion can take minutes. An error can then arrive inside the body of that same 200 response. The AWS SDKs inspect the body and handle the embedded error. A stopwatch clipped to the HTTP status line gives a quick and entirely accurate reading for an event nobody ordered. [S3 CompleteMultipartUpload API](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CompleteMultipartUpload.html)
+
+## The defense
+
+Sometimes an early bell is exactly what the customer ordered. PostgreSQL offers asynchronous commit. The client can receive the commit acknowledgment before the transaction's write-ahead log record reaches durable storage. A crash in that interval can lose recently acknowledged transactions. The database documents the bargain and lets the application choose it per transaction. If losing the last few activity pings is acceptable, waiting for every one to reach storage can be a poor use of the caller's time. A system about to release a shipment on the strength of a payment record has a different customer. [PostgreSQL on asynchronous commit](https://www.postgresql.org/docs/current/wal-async-commit.html)
+
+So I wouldn't fix a bad timer by making every caller wait for everything. That would make the receipt for a queued export take as long as the export. I'd keep two times where the product makes two promises. **Accepted** ends when the service owns the job under its advertised queue guarantees. **Ready** ends when an independent reader can use the result under the promised conditions. A receipt can arrive quickly and be worth paying for. Both columns deserve their own names.
+
+For the training job I'd hand the output location to a fresh process. Let it load the weights, compare them with the reference using the agreed tolerance and report whether they were ready when the producer rang. Record the first usable time separately from the cost of running the checker. Repeat with a changed input dataset. Keep a missing, stale or invalid output in the results table, with no successful completion time.
+
+A faster saver will still win. Someone who moved the bell will have to move the file too.

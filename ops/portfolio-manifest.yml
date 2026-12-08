@@ -115,7 +115,6 @@ repos:
     status: workshop
     fork_check: true
 
-  - { name: dispatch-optimizer, door: "01", status: solved }
   - { name: LLM-evaluation-framework, door: "02", status: active }
   - { name: MIT-SDM-Thesis-on-System-Dynamics-Modeling-of-Bitcoin, door: "03", status: solved }
   - { name: world-food-program-robust-simulator, door: "04", status: solved }

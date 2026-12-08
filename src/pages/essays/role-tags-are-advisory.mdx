@@ -227,7 +227,7 @@ Two repos on this site are built on that assumption, and neither of them argues 
 
 [mcp-security-lab](https://github.com/AthenaTheOwl/mcp-security-lab) starts from a desktop config listing three tool servers, one of which starts a shell, writes files, and carries six injection phrases in its own tool descriptions. The tool text is the attack surface, because the model reads it the way it reads everything else. The lab exists to measure that surface instead of trusting it.
 
-[agent-notary-layer](https://github.com/AthenaTheOwl/agent-notary-layer) puts the guarantee where the containment post says it belongs. The receipt proving one agent told another to commit a purchase order is an ed25519 signature over the action hash. Flip one hex digit and it stops verifying. No prose, however well styled, changes that. The signature has never read a system prompt and has no plans to.
+[agent-notary-layer](https://github.com/AthenaTheOwl/agent-notary-layer) puts the guarantee where the containment post says it belongs. On a purchase order, the sender signs a receipt that binds the action hash to the named receiver. An auditor with the sender's public key can verify that signature. Flip one hex digit and it stops verifying. No prose, however well styled, changes that. The signature has never read a system prompt and has no plans to.
 
 The model will believe the letterhead.
 

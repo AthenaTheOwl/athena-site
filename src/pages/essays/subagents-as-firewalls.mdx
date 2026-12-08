@@ -163,7 +163,7 @@ No repository on this site is a subagent harness yet. Two of them hold the piece
 
 [trace-ledger-spec](https://github.com/AthenaTheOwl/trace-ledger-spec) is where a subagent's transcript can live without entering the parent's window: a hash chain in which each event's id is the sha256 of its own bytes and each event names the one before it. Edit a payload and its hash stops matching. Drop or reorder an event and the chain breaks. The dead ends can be kept in order. Detecting a replacement of the entire chain still requires protected custody or a separately retained head; hashing alone does not stop its writer rebuilding it.
 
-[agent-notary-layer](https://github.com/AthenaTheOwl/agent-notary-layer) signs the brief that goes through the slot. The receipt that one agent instructed another is an ed25519 signature over the action hash, which gives a receiver a way to reject an instruction that lacks the required receipt. It does not intercept side channels by itself, and a valid receipt still needs an authorized signer.
+[agent-notary-layer](https://github.com/AthenaTheOwl/agent-notary-layer) signs the brief that goes through the slot. The sender signs a receipt that binds the action hash to the named receiver. The receiver can reject an instruction that lacks the required signature. It does not intercept side channels by itself, and a valid receipt still needs an authorized signer.
 
 Let the mess die in the subagent.
 

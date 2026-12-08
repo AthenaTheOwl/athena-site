@@ -1,6 +1,6 @@
 # athena-site
 
-Sixty-eight public repositories do not fit in a row of GitHub pins. This site gives them a front door: 26 curated entry points for the strongest work, a complete `/labs` catalog, and a `/factory` view backed by the portfolio's checked-in control-plane evidence.
+The site has 25 curated entry points into the portfolio. The full `/labs` catalog covers all 67 public repositories currently open on GitHub. The `/factory` page draws on the portfolio's checked-in control-plane evidence.
 
 The home page also embeds two working systems. `procurement-negotiation-lab` turns mechanism-design choices into an interactive negotiation, while `chip-supply-chain-map` makes the semiconductor graph inspectable without opening a notebook.
 
@@ -9,7 +9,7 @@ The home page also embeds two working systems. `procurement-negotiation-lab` tur
 ## What is here
 
 - `/` - selected work, current writing, and the two embedded applications.
-- `/labs` - all 68 public repositories, grouped by domain and labeled by maturity. Live-demo links appear only after the deployment is verified.
+- `/labs` - the public, unarchived GitHub repositories, grouped by domain and labeled by maturity. Live-demo links appear only after the deployment is verified.
 - `/factory` - a static snapshot of specs, requirements, decisions, roles, validators, and recent control-plane events across the active portfolio.
 - `/essays` - long-form writing on AI product systems, mechanism design, semiconductors, and delivery control.
 - `/pmt`, `/ai-systems`, and `/writer-engineer` - narrower routes through the same body of work.
@@ -31,7 +31,13 @@ python -m pytest -q
 
 ## How public state is maintained
 
-- `src/data/doors.json` owns the 26 curated entry points.
+To install the disclosure checks for one checkout, run
+`python scripts/install_disclosure_hooks.py PATH_TO_CHECKOUT` from this repository.
+The installer copies the checks into that checkout's Git directory and sets its
+local hooks path. Commits scan the index. Pushes scan each outgoing commit, so
+removing a value in a later commit still leaves the earlier change subject to review.
+
+- `src/data/doors.json` owns the curated entry points and their stable door numbers.
 - `src/data/portfolio.json` and `src/data/connections.json` drive the full labs catalog and its cross-repo links.
 - `src/data/live-urls.json` separates a deploy target from a verified live URL.
 - `ops/portfolio-manifest.yml` defines the repos covered by the weekly health audit.

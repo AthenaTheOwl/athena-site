@@ -153,6 +153,12 @@ class GraphTests(unittest.TestCase):
         leaves = {chain[-1] for chain in chains}
         self.assertEqual(leaves, {"DEC-X-002", "DEC-X-003"})
 
+    def test_amendment_can_share_a_number_with_its_predecessor(self) -> None:
+        decs = self._three_chain()
+        decs[2].update(id="DEC-AAA-002-correction", bare_id="DEC-AAA-002")
+        self.assertEqual(dg.build_chains(decs), [[d["id"] for d in decs]])
+        self.assertEqual(dg.build_edges(decs)[-1], (decs[2]["id"], decs[1]["id"]))
+
     def test_build_chains_empty_when_no_amends(self) -> None:
         decs = [
             {

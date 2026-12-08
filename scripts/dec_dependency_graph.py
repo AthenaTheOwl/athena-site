@@ -159,13 +159,19 @@ def build_edges(decs: list[dict[str, Any]]) -> list[tuple[str, str]]:
     DEC list; otherwise they fall back to the bare DEC-FAMILY-NNN form so a
     dangling reference still shows in the DOT.
     """
-    by_bare: dict[str, str] = {d["bare_id"]: d["id"] for d in decs}
+    ids = {d["id"] for d in decs}
+    by_bare: dict[str, list[str]] = {}
+    for d in decs:
+        by_bare.setdefault(d["bare_id"], []).append(d["id"])
     edges: list[tuple[str, str]] = []
     for d in decs:
         target_bare = d["amends_bare"]
         if not target_bare:
             continue
-        target_id = by_bare.get(target_bare, d["amends"] or target_bare)
+        target_id = d["amends"] or target_bare
+        candidates = by_bare.get(target_bare, [])
+        if target_id not in ids and len(candidates) == 1:
+            target_id = candidates[0]
         edges.append((d["id"], target_id))
     return edges
 
@@ -178,21 +184,19 @@ def build_chains(decs: list[dict[str, Any]]) -> list[list[str]]:
     rendered as chains; they show in the per-DEC table but the chain section
     only surfaces multi-DEC chains.
     """
-    by_bare: dict[str, dict[str, Any]] = {d["bare_id"]: d for d in decs}
-    # Reverse adjacency: earlier_bare_id -> [later_bare_id, ...]
+    ids = {d["id"] for d in decs}
     children: dict[str, list[str]] = {}
     has_parent: set[str] = set()
-    for d in decs:
-        parent_bare = d["amends_bare"]
-        if parent_bare and parent_bare in by_bare:
-            children.setdefault(parent_bare, []).append(d["bare_id"])
-            has_parent.add(d["bare_id"])
+    for child, parent in build_edges(decs):
+        if parent in ids:
+            children.setdefault(parent, []).append(child)
+            has_parent.add(child)
     chains: list[list[str]] = []
     # Roots: DECs with no in-graph parent but at least one child.
     roots = [
-        d["bare_id"]
+        d["id"]
         for d in decs
-        if d["bare_id"] not in has_parent and children.get(d["bare_id"])
+        if d["id"] not in has_parent and children.get(d["id"])
     ]
     for root in roots:
         # Depth-first walk; each leaf produces one chain.
@@ -201,7 +205,7 @@ def build_chains(decs: list[dict[str, Any]]) -> list[list[str]]:
             node, path = stack.pop()
             kids = children.get(node, [])
             if not kids:
-                chains.append([by_bare[n]["id"] for n in path])
+                chains.append(path)
                 continue
             for kid in kids:
                 stack.append((kid, path + [kid]))

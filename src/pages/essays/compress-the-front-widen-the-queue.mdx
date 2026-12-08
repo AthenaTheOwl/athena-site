@@ -122,7 +122,7 @@ The useful measure is the Phase 2 success rate of AI-originated assets against a
 
 ## THE ASSIGNMENT AT THE BOTTLENECK
 
-[dispatch-optimizer](https://github.com/AthenaTheOwl/dispatch-optimizer) is a logistics simulator, not a drug-development tool, but it studies the same problem at small scale. Orders arrive over time, drivers carry different capabilities, and a route evaluator decides whether an assignment can be served. Two policies run on the same world: a greedy one that takes the next feasible pair, and a batch assignment that solves a full cost matrix for each epoch.
+My courier dispatch simulator studies the same problem at a smaller scale. Orders arrive over time, drivers carry different capabilities, and a route evaluator decides whether an assignment can be served. Two policies run on the same world: a greedy one that takes the next feasible pair, and a batch assignment that solves a full cost matrix for each epoch.
 
 Neither sees future orders. The repository asks where the simple dispatcher starts losing ground. Any constrained stage has to ask the same thing: when the scarce resource is fixed, the policy that decides what it works on next matters more than how fast new work arrives.
 

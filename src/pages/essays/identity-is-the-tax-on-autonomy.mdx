@@ -155,7 +155,7 @@ The evidence that settles it for a given team is a permission diff: for each age
 
 ## THE RECEIPT IS THE IDENTITY
 
-[agent-notary-layer](https://github.com/AthenaTheOwl/agent-notary-layer) is the sixth finding as code. The receipt proving one agent told another to commit a purchase order is an ed25519 signature over the action hash. Flip one hex digit and it stops verifying. The receipt binds the recorded action hash to a signer, assuming the verifier trusts the key binding and the private key stayed controlled. It does not prove the action happened or its contents were true, and the ledger records what was signed without claiming to know what was intended.
+[agent-notary-layer](https://github.com/AthenaTheOwl/agent-notary-layer) is the sixth finding as code. On a purchase order, the sender signs a receipt that names the receiver and records the action hash. Flip one hex digit and the signature stops verifying. The auditor still has to know whose key that is and who held it at the time. Whether the receiver filled the order is a question for the shipping record.
 
 Give every actor a credential that expires.
 

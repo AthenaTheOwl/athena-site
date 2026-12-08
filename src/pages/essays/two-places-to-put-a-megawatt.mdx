@@ -1,0 +1,43 @@
+---
+layout: ../../layouts/Essay.astro
+title: "Two places to put a megawatt"
+description: "A proposed data center can be real enough to plan for and too speculative to bill its neighbors for. A capacity buyer's note on the PJM dispute, with a hundred-megawatt example and two places to write the number."
+date: "2026-12-08"
+readingTime: "4 min read"
+---
+
+Five state consumer advocate offices asked federal regulators to postpone PJM's capacity auction for the year beginning June 2029. Their November 27 complaint called for taking large data-center load out of the auction forecast. The advocates' concern is a household paying for a campus that never opens. PJM's board had described the opposite mistake two days earlier. Buy too little capacity, have the campus open on schedule, and the grid still has to serve it. Those two people could sit next to each other at breakfast. [Consumer advocates' complaint](https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261127-el27-xxx-000.pdf) · [PJM board response](https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf)
+
+The proceeding supplies an unusually clean procurement problem. One desk has to decide what to have ready. Another has to decide who carries the cost of being ready. Give both desks a cell called *confirmed demand* and they will spend the meeting arguing over the adjective.
+
+## A working example
+
+Suppose a buyer needs one 100 MW campus. It has applications at two sites, A and B. It will build at most one. Give A a 60% chance of operating by the delivery summer, B a 20% chance, and delay at both a 20% chance. Those are invented probabilities for a deliberately small example.
+
+| Summer outcome | Share of scenarios | Load in service |
+| --- | ---: | ---: |
+| A opens | 60% | 100 MW |
+| B opens | 20% | 100 MW |
+| Neither opens in time | 20% | 0 MW |
+
+The two applications say 200 MW. The expected addition across the three outcomes is 80 MW. There is an 80 percent chance that a campus wants 100 MW. No outcome calls for 80. If the buyer later finances a second campus and can build both, the exclusivity assumption expires, and the planner needs a new table.
+
+The first thing I'd buy here is information about whether A and B represent the same order. Two honest applications are quite capable of producing one dishonest total. The second thing I'd ask for is the timing of the ramp. A 100 MW site that energizes one hall in September has a different effect on the summer peak from one that has all its halls running in June. A deposit can tell me the applicant is serious. It takes a delivery schedule to tell me what it is serious about.
+
+## The physical column
+
+The grid planner wants scenarios for the hour capacity is scarce. Does the campus arrive in time? How much of it runs at that hour? Can the operator call it down, for how long, and under what agreement? If A and B sit behind different transmission constraints, a single regional expectation also loses *where* the power has to go. I'd keep the sites in the model and tie them to the same underlying order.
+
+Eighty expected megawatts alone cannot settle the purchase. Neither can the 100 MW high case. The proper quantity depends on the rest of the system, the reliability standard, available supply and the cost of covering the downside. The small table earns its keep by making one impossible outcome, both sites drawing power together, hard to buy for by accident.
+
+## The financial column
+
+Now suppose the buyer posts security that can cover a specified share of stranded costs if the project is late. The site opens on exactly the same schedule in all three rows. Changing who pays for a bad forecast has left the physical forecast untouched. Conversely, a delayed transformer could make the summer arrival less likely while the signed payment obligation stays in force.
+
+This is where a household bill comes in. The capacity price is expressed per megawatt-day. To translate a price change into an annual charge for a household, start with its capacity obligation in megawatts, multiply by the price change and the number of days, then apply the relevant allocation assumptions. Multiplying the capacity price by the household's annual energy use answers a question with the wrong units. The public calculator on this site once did precisely that. The correction is small enough to read in one sitting. [Ratepayer Exposure calculation and correction](https://github.com/AthenaTheOwl/ratepayer-exposure/blob/main/decisions/DEC-002-capacity-obligation.md)
+
+What I would put in front of a capacity committee is a pair of dated entries for each project. One records peak load, ramp, alternatives and evidence behind the arrival date. The other records who owes how much if that date slips, under which agreement, and what can actually be collected. A construction milestone can change the first entry. A stronger guarantee can change the second. Sometimes both move. Make whoever edits the row say why.
+
+The docket has its own date column. On December 3, FERC denied both the advocates' request for a shortened comment period and PJM's request for an extension. It set December 17 as the deadline for answers, interventions and comments. That notice settled the calendar question before it. It did not pick a load forecast. [FERC notice in EL27-21](https://public-inspection.federalregister.gov/2026-24850.pdf)
+
+Back at breakfast, the household has two perfectly ordinary requests. Keep the lights on if the campus opens. Show me the agreement that puts its empty building on my bill.

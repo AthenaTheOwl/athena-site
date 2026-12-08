@@ -53,7 +53,7 @@
     "name": "agent-notary-layer",
     "domain": "agent-runtime",
     "maturity": "active",
-    "hook": "a schema-first repo defining a tamper-evident receipt format for cross-org agent actions (PO commit, payment auth, redline accept), shipped as a JSON Schema plus a reference verifier CLI and a conformance suite. for teams needing an auditable agent-to-agent action trail (regulated finance/procurement).",
+    "hook": "a receipt format for agents at different organizations. a reference verifier checks the sender's signature over the action hash, the parties' identities and the preceding receipt's ID. includes a JSON Schema and conformance fixtures.",
     "github": "https://github.com/AthenaTheOwl/agent-notary-layer",
     "live": null,
     "deploy_target": "streamlit",
@@ -410,16 +410,6 @@
     "demo_cmd": "pip install -r requirements.txt; streamlit run app.py"
   },
   {
-    "name": "dispatch-optimizer",
-    "domain": "optimization-or",
-    "maturity": "active",
-    "hook": "an event-driven simulator for constrained logistics dispatch that runs greedy sequential vs hungarian batch assignment on the same world (driver shifts, temperature/equipment constraints, pickup-and-delivery routes, deadlines) and shows where greedy falls behind. fastapi backend with a browser ui. for people studying assignment/routing tradeoffs.",
-    "github": "https://github.com/AthenaTheOwl/dispatch-optimizer",
-    "live": null,
-    "deploy_target": "streamlit",
-    "demo_cmd": "pip install -r requirements.txt; python -m uvicorn app.main:app --reload"
-  },
-  {
     "name": "robust-siting-lab",
     "domain": "optimization-or",
     "maturity": "lab",
@@ -613,7 +603,7 @@
     "name": "chip-supply-chain-map",
     "domain": "semis",
     "maturity": "flagship",
-    "hook": "an interactive cytoscape dependency graph of the global semiconductor supply chain (78 nodes, 180 edges) with a chokepoint heuristic, nine composable shock scenarios, sourced financial-sensitivity records, and a watchlist risk-packet export. for industry-curious readers, students, and analysts exploring chokepoints.",
+    "hook": "explore 89 nodes and 210 edges in the semiconductor supply chain, with 115 sources and 11 composable shock scenarios. trace a supplier disruption to its downstream customers, inspect the supporting evidence, and export a watchlist.",
     "github": "https://github.com/AthenaTheOwl/chip-supply-chain-map",
     "live": null,
     "deploy_target": "vercel",
