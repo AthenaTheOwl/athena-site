@@ -36,3 +36,9 @@ jobs:
 
       - name: Sensitive disclosure gate
         run: python scripts/validate_sensitive_disclosures.py
+
+      - name: Install test dependencies
+        run: pip install httpx pyyaml pytest
+
+      - name: Run control-plane tests
+        run: python -m pytest -q
