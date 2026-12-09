@@ -66,6 +66,12 @@ def classify(url: str, status: int, content_type: str, final_url: str, head: str
 
 
 def fetch(url: str, timeout: float = 30.0) -> tuple[int, str, str, str]:
+    """Fetch once, and once more if the publisher did not answer at all."""
+    result = _fetch_once(url, timeout)
+    return result if result[0] else _fetch_once(url, timeout)
+
+
+def _fetch_once(url: str, timeout: float) -> tuple[int, str, str, str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
