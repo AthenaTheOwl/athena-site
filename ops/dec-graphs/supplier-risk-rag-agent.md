@@ -1,11 +1,12 @@
 # DEC dependency graph — supplier-risk-rag-agent
 
-- Total DECs: **35**
-- Amendment chains: **2**
+- Total DECs: **36**
+- Amendment chains: **3**
 - Deepest chain depth (edges): **8**
 
 ## Chains
 
+- DEC-DEP-002-missing-key-falls-back-to-deterministic-retrieval -> DEC-CIT-005-live-evidence-order-only -> DEC-CIT-005-amendment-fenced-json-and-cli-dotenv
 - DEC-EVL-006-eval-runner-emits-conformant-run-evidence -> DEC-EVL-007-eval-runner-run-evidence-cross-checks -> DEC-EVL-008-eval-replay-command -> DEC-EVL-009-supplier-risk-rag-agent-portable-repo-uri-migration -> DEC-EVL-010-supplier-risk-rag-agent-ci-enforces-run-evidence-chain -> DEC-EVL-015-scheduled-replay-freshness-commit
 - DEC-EVL-006-eval-runner-emits-conformant-run-evidence -> DEC-EVL-007-eval-runner-run-evidence-cross-checks -> DEC-EVL-008-eval-replay-command -> DEC-EVL-009-supplier-risk-rag-agent-portable-repo-uri-migration -> DEC-EVL-010-supplier-risk-rag-agent-ci-enforces-run-evidence-chain -> DEC-EVL-011-supplier-risk-replay-determinism-test -> DEC-EVL-012-edgar-refresh-and-adversarial-refusal-suite -> DEC-EVL-013-supplier-risk-rag-agent-chaos-test-suite -> DEC-EVL-014-systems-thinking-discipline-adoption
 
@@ -19,7 +20,8 @@
 | `DEC-CIT-002-citations-carry-filing-level-identifiers` | approved | — | 2026-05-24 |
 | `DEC-CIT-003-verifier-accepts-search-result-and-document-chunk-shapes` | approved | — | 2026-05-24 |
 | `DEC-CIT-004-deterministic-investor-rollup-over-verified-evidence` | approved | — | 2026-05-25 |
-| `DEC-CIT-005-live-evidence-order-only` | approved | — | 2026-10-19 |
+| `DEC-CIT-005-amendment-fenced-json-and-cli-dotenv` | proposed | DEC-CIT-005-live-evidence-order-only | 2026-10-20 |
+| `DEC-CIT-005-live-evidence-order-only` | approved | DEC-DEP-002-missing-key-falls-back-to-deterministic-retrieval | 2026-10-19 |
 | `DEC-DEP-001-byok-streamlit-no-committed-keys` | approved | — | 2026-05-24 |
 | `DEC-DEP-002-missing-key-falls-back-to-deterministic-retrieval` | approved | — | 2026-05-24 |
 | `DEC-DEP-003-streamlit-local-env-gate-for-dotenv-loading` | approved | — | 2026-05-24 |

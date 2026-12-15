@@ -1,4 +1,4 @@
-# Portfolio health — 2026-10-19
+# Portfolio health — 2026-12-15
 
 ## Deploys
 
@@ -17,30 +17,30 @@
 | athena-site | https://athena-site-six.vercel.app | `Portfolio doors`, `entry points` | PASS |
 | chip-supply-chain-map | https://chip-supply-chain-map.vercel.app | `chip-supply-chain-map` | PASS |
 | supplier-risk-rag-agent | https://supplier-risk-rag-agent.streamlit.app | `streamlit` | PASS |
-| ai-field-brief | https://ai-field-brief.vercel.app | `ai-field-brief`, `2026-W42` | PASS |
+| ai-field-brief | https://ai-field-brief.vercel.app | `ai-field-brief`, `2026-W50` | PASS |
 
 ## File freshness
 
 | Repo | Path | Age (days) | Threshold | Status |
 |---|---|---|---|---|
-| chip-supply-chain-map | src/data/nodes.csv | 146 | 180 | ✅ |
-| supplier-risk-rag-agent | reports/baseline_eval_report.html | 78 | 90 | ✅ |
-| ai-field-brief | briefs/INDEX.md | 0 | 14 | ✅ |
+| chip-supply-chain-map | src/data/nodes.csv | 5 | 180 | ✅ |
+| supplier-risk-rag-agent | reports/baseline_eval_report.html | 134 | 90 | ⚠️ |
+| ai-field-brief | briefs/INDEX.md | 5 | 14 | ✅ |
 
 ## Stale active repos (threshold: 90d)
 
 | Repo | Last commit (days ago) | Status |
 |---|---|---|
-| athena-site | 0 | ✅ |
-| chip-supply-chain-map | 0 | ✅ |
-| supplier-risk-rag-agent | 0 | ✅ |
-| ai-field-brief | 0 | ✅ |
-| procurement-negotiation-lab | 0 | ✅ |
-| ai-supply-chain-copilot-prd | 0 | ✅ |
-| mcp-security-lab | 0 | ✅ |
-| trace-to-eval-harness | 0 | ✅ |
-| sports-prediction-os | 0 | ✅ |
-| LLM-evaluation-framework | 0 | ✅ |
+| athena-site | 5 | ✅ |
+| chip-supply-chain-map | 5 | ✅ |
+| supplier-risk-rag-agent | 6 | ✅ |
+| ai-field-brief | 5 | ✅ |
+| procurement-negotiation-lab | 5 | ✅ |
+| ai-supply-chain-copilot-prd | 5 | ✅ |
+| mcp-security-lab | 56 | ✅ |
+| trace-to-eval-harness | 5 | ✅ |
+| sports-prediction-os | 6 | ✅ |
+| LLM-evaluation-framework | 5 | ✅ |
 
 ## Starforge cluster forks
 
@@ -56,7 +56,7 @@
 
 ## Manifest drift
 
-- doors.json: 26 entries ✅
+- doors.json: 25 entries ✅
 
 ## CDCP status
 
@@ -81,4 +81,4 @@ Required models: claude-sonnet-4-6
 Verify at: https://docs.anthropic.com/en/docs/about-claude/model-deprecations
 
 ---
-All critical checks passed.
+**1 critical issue(s) detected.** See sections above.
