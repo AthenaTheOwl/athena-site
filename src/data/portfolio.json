@@ -43,11 +43,15 @@
     "name": "News-Bias-Multi-Agent-Pipeline",
     "domain": "agent-runtime",
     "maturity": "lab",
-    "hook": "a framing-brief generator that pulls an article set on a subject, summarizes, detects framing/bias, critiques the detection, and reconciles into one reader-facing brief with verbatim-verified citations. the same pipeline is implemented three ways (static python, langchain, langgraph) as an agent-orchestration teaching artifact; explicitly not a production bias detector.",
+    "hook": "Read how PJM and two newsrooms framed the same outage warning, then remove each source in turn to see whether the judgment changes.",
     "github": "https://github.com/AthenaTheOwl/News-Bias-Multi-Agent-Pipeline",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python main.py \"<subject>\" --impl static --provider heuristic"
+    "demo_cmd": "python main.py \"<subject>\" --impl static --provider heuristic",
+    "example": {
+      "label": "source packs",
+      "path": "core/demo_cases.py"
+    }
   },
   {
     "name": "agent-notary-layer",
@@ -131,11 +135,15 @@
     "name": "grid-silicon",
     "domain": "ai-infra",
     "maturity": "active",
-    "hook": "phantom-vs-real capacity engine for announced US data-center gigawatts — parses an ercot large-load queue fixture and emits a 0-100 realness score per project with five evidence items, shipped as a jsonl report. for power/semis equity desks and infra credit underwriters.",
+    "hook": "Compare ERCOT’s approval to draw 9,456 MW with the sum of individual load peaks. Approved MW held steady as the peaks fell from 5,115 MW in October to 4,833 MW in November.",
     "github": "https://github.com/AthenaTheOwl/grid-silicon",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m grid_silicon validate"
+    "demo_cmd": "python -m grid_silicon validate",
+    "example": {
+      "label": "monthly observations",
+      "path": "data/ercot-approved-load.json"
+    }
   },
   {
     "name": "sovereign-compute",
@@ -155,11 +163,15 @@
     "name": "supplier-risk-rag-agent",
     "domain": "ai-infra",
     "maturity": "flagship",
-    "hook": "a citation-faithful rag agent over sec edgar filings: a deterministic hybrid ranker plus a post-hoc verbatim citation verifier, exposed as a byok streamlit app, gated by four named eval suites that run with no vendor keys. for procurement/supplier-risk readers and rag practitioners studying citation faithfulness as a separate gate.",
+    "hook": "Compare two NVIDIA filings without an API key. One direct customer accounted for 16% of July-quarter revenue. Three accounted for 14%, 11% and 11% in October. The filings leave their identities open.",
     "github": "https://github.com/AthenaTheOwl/supplier-risk-rag-agent",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m uv run streamlit run app.py"
+    "demo_cmd": "python -m uv run streamlit run app.py",
+    "example": {
+      "label": "filing excerpts",
+      "path": "data/sample_corpus/chunks.jsonl"
+    }
   },
   {
     "name": "puc-docket-rag",
@@ -179,13 +191,13 @@
     "name": "site-atlas",
     "domain": "civic-data",
     "maturity": "active",
-    "hook": "inspect what a public data-center milestone establishes. at Childress, Microsoft accepted 50 MW of IT capacity while IREN reported 150 MW in construction. the original scored campus examples are available separately.",
+    "hook": "Which planned data centers already had customers for all their computing capacity? ERCOT counted 55 of 169 seeking service before 2028 and 49 of 260 seeking service later. Compare the same survey by facility size.",
     "github": "https://github.com/AthenaTheOwl/site-atlas",
     "live": null,
     "deploy_target": "vercel",
     "demo_cmd": "npm run report",
     "example": {
-      "label": "campus records",
+      "label": "public campus and survey records",
       "path": "src/data/public-records.json"
     }
   },
@@ -193,21 +205,29 @@
     "name": "oulipo-memory-deck",
     "domain": "creative-narrative",
     "maturity": "lab",
-    "hook": "a static narrative card deck where eight everyday-object base lines are run through a deterministic oulipo s+7 noun swap to seed a 40-80 word vignette, rendered to a single no-javascript html page. a personal creative-writing constraint tool.",
+    "hook": "Print eight memory prompts on one sheet. Each plain sentence trades its nouns for ones seven places down a dictionary. Deal a slip and write the memory it brings back.",
     "github": "https://github.com/AthenaTheOwl/oulipo-memory-deck",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m oulipo_memory_deck validate"
+    "demo_cmd": "python -m oulipo_memory_deck validate",
+    "example": {
+      "label": "eight prompt slips (PDF)",
+      "path": "docs/eight-prompt-slips.pdf"
+    }
   },
   {
     "name": "promotion-vs-pip",
     "domain": "creative-narrative",
     "maturity": "lab",
-    "hook": "a 36-card brechtian corporate-satire print-and-play deckbuilder: cards live in yaml, a node script validates them against a json schema and renders a printable html sheet. the artifact is a paper deck plus a rules sheet.",
+    "hook": "A corporate-satire game for three to five players. Print the 36 cards and score sheet, rehearse Quarterly Moonshot, then see who can win promotion before the second PIP ends the game.",
     "github": "https://github.com/AthenaTheOwl/promotion-vs-pip",
     "live": null,
     "deploy_target": "vercel",
-    "demo_cmd": "npm run validate && npm run render"
+    "demo_cmd": "npm run validate && npm run render",
+    "example": {
+      "label": "first-game packet (PDF)",
+      "path": "docs/first-game.pdf"
+    }
   },
   {
     "name": "starforge-choicescript-demo",
@@ -301,25 +321,29 @@
     "name": "LLM-evaluation-framework",
     "domain": "eval-observability",
     "maturity": "active",
-    "hook": "check structured answers against three published research cases. the answers must account for a crashed trial, a narrower comparison set and a speed-up interval that includes one.",
+    "hook": "Break a sample model answer in the browser, inspect the failing assertion, then repair it and rerun the same case. The framework includes 49 cases across seven suites.",
     "github": "https://github.com/AthenaTheOwl/LLM-evaluation-framework",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "llm-evals validate eval_suites/research_grounding",
     "example": {
-      "label": "three research cases",
-      "path": "eval_suites/research_grounding/suite.yaml"
+      "label": "evaluation playground",
+      "path": "streamlit_app.py"
     }
   },
   {
     "name": "ai-field-brief",
     "domain": "eval-observability",
     "maturity": "flagship",
-    "hook": "a weekly ai digest published as markdown briefs (one folder per iso week) rendered by a next.js static site with rss/atom/json feeds and an optional resend email digest. for builder-tpms who want concrete weekly moves with worked artifacts, not news summaries.",
+    "hook": "A weekly, sourced report on AI systems. In Week 51, four of seven teams beat the starter agent. None beat the tuned single agent. Read the comparison and its limits.",
     "github": "https://github.com/AthenaTheOwl/ai-field-brief",
     "live": null,
     "deploy_target": "special",
-    "demo_cmd": "pnpm --filter @aifieldbrief/web dev"
+    "demo_cmd": "pnpm --filter @aifieldbrief/web dev",
+    "example": {
+      "label": "Week 51 evidence",
+      "path": "briefs/2026-W51/brief.md"
+    }
   },
   {
     "name": "brief-calibration",
@@ -349,14 +373,14 @@
     "name": "eval-forge",
     "domain": "eval-observability",
     "maturity": "active",
-    "hook": "gate a fixed set of references or evaluate retrieval and tool use. the Field Brief pack checks five published source lists and identifies the issue with a missing citation.",
+    "hook": "Run a pair of fictional refund decisions. One order already has a posted refund. Approving both gets one answer right and scores zero on the pair.",
     "github": "https://github.com/AthenaTheOwl/eval-forge",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m eval_forge run examples/field_brief_source_refs_pack.yaml --target examples/field_brief_source_refs --out field-brief-refs.json",
     "example": {
-      "label": "source-reference cases",
-      "path": "examples/field_brief_source_refs_pack.yaml"
+      "label": "paired refund case",
+      "path": "examples/refund_pair_pack.yaml"
     }
   },
   {
@@ -441,14 +465,14 @@
     "name": "sports-prediction-os",
     "domain": "misc",
     "maturity": "active",
-    "hook": "read the December 6 north London derby against the league’s team xG totals. Spurs created 1.81 xG to Arsenal’s 0.95 in a 1–1 draw. use the separate shot lab to rank individual events.",
+    "hook": "Ipswich put four of six shots on target and lost 4–0. Compare shot volume and accuracy across three December 20 games, or take a match of your own into the shot lab.",
     "github": "https://github.com/AthenaTheOwl/sports-prediction-os",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "uv run sports-os show",
     "example": {
-      "label": "match analysis",
-      "path": "src/sports_os/reports/2026-12-06-north-london.md"
+      "label": "Brighton–Ipswich report",
+      "path": "src/sports_os/reports/2026-12-20-brighton-ipswich.md"
     }
   },
   {
@@ -679,7 +703,7 @@
     "name": "chip-supply-chain-map",
     "domain": "semis",
     "maturity": "flagship",
-    "hook": "trace a supplier disruption across 89 nodes and 210 edges backed by 117 sources. date KF and Ono substrate ramps separately and inspect the issuers’ evidence before combining the 11 shock scenarios.",
+    "hook": "Trace 89 nodes and 211 edges against 119 sources across 11 scenarios. Micron fixed pricing and volumes for 2027 HBM, while its Apple modem-memory agreement targets Virginia production in 2028.",
     "github": "https://github.com/AthenaTheOwl/chip-supply-chain-map",
     "live": null,
     "deploy_target": "vercel",

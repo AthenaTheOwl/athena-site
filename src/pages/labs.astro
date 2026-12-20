@@ -81,17 +81,25 @@ const filters = [
       <span class="text-accent">{liveCount}/{deployableCount} live</span>
     </div>
 
-    <div class="mt-8 flex flex-wrap gap-2" aria-label="Filter by maturity">
+    <label for="project-search" class="mt-8 block text-sm font-semibold">Find a project</label>
+    <input id="project-search" type="search" placeholder="Search by project, subject or area"
+      class="focus-ring mt-2 w-full max-w-lg border border-line bg-white px-3 py-2" />
+    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by maturity">
       {filters.map((filter) => (
         <button
           class="lab-filter focus-ring border border-line px-3 py-2 font-mono text-xs uppercase tracking-[0.16em] text-stone-600 data-[active=true]:border-accent data-[active=true]:bg-accent data-[active=true]:text-white"
           type="button"
           data-filter={filter.key}
           data-active={filter.key === "all" ? "true" : "false"}
+          aria-pressed={filter.key === "all" ? "true" : "false"}
         >
           {filter.label} {counts[filter.key] ?? 0}
         </button>
       ))}
+    </div>
+    <div class="mt-4 flex items-center gap-4 text-sm">
+      <span id="project-results" role="status"></span>
+      <button id="clear-filters" type="button" class="focus-ring text-accent underline" hidden>Clear filters</button>
     </div>
   </section>
 
@@ -99,7 +107,7 @@ const filters = [
     <section class="lab-domain border-t border-line py-10" data-domain={domain.key}>
       <div class="shell">
         <h2 class="text-2xl font-semibold">{domain.label}</h2>
-        <p class="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-stone-500">{domain.repos.length} project{domain.repos.length === 1 ? "" : "s"}</p>
+        <p class="domain-count mt-2 font-mono text-xs uppercase tracking-[0.14em] text-stone-500">{domain.repos.length} project{domain.repos.length === 1 ? "" : "s"}</p>
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {domain.repos.map((repo) => (
             <LabCard repo={repo} live={liveMap[repo.name]?.live ?? null} degree={degree[repo.name] ?? 0} />
@@ -122,25 +130,71 @@ const filters = [
 
   <script>
     const buttons = document.querySelectorAll<HTMLButtonElement>(".lab-filter");
-    const cards = document.querySelectorAll<HTMLElement>(".lab-card");
     const domains = document.querySelectorAll<HTMLElement>(".lab-domain");
+    const search = document.querySelector<HTMLInputElement>("#project-search")!;
+    const status = document.querySelector<HTMLElement>("#project-results")!;
+    const clear = document.querySelector<HTMLButtonElement>("#clear-filters")!;
+    const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const sections = Array.from(domains, (section) => ({
+      section,
+      count: section.querySelector<HTMLElement>(".domain-count")!,
+      cards: Array.from(section.querySelectorAll<HTMLElement>(".lab-card"), card => ({
+        card,
+        text: normalize([section.querySelector("h2")?.textContent, card.querySelector("h3")?.textContent,
+          card.querySelector("p")?.textContent].join(" ")),
+      })),
+    }));
+    let selected = "all";
 
-    buttons.forEach((button) => {
+    function render(syncUrl = true) {
+      const terms = normalize(search.value).split(" ").filter(Boolean);
+      let matches = 0;
+      for (const { section, count, cards } of sections) {
+        let visible = 0;
+        for (const { card, text } of cards) {
+          card.hidden = !(selected === "all" || card.dataset.maturity === selected)
+            || !terms.every(term => text.includes(term));
+          if (!card.hidden) visible++;
+        }
+        count.textContent = `${visible} project${visible === 1 ? "" : "s"}`;
+        section.hidden = !visible;
+        matches += visible;
+      }
+      for (const button of buttons) {
+        const active = String(button.dataset.filter === selected);
+        button.dataset.active = active;
+        button.setAttribute("aria-pressed", active);
+      }
+      clear.hidden = !search.value && selected === "all";
+      status.textContent = clear.hidden ? "" : matches ? `${matches} matching project${matches === 1 ? "" : "s"}` : "No matching projects.";
+      if (syncUrl) {
+        const url = new URL(location.href);
+        if (search.value.trim()) url.searchParams.set("q", search.value.trim()); else url.searchParams.delete("q");
+        if (selected !== "all") url.searchParams.set("maturity", selected); else url.searchParams.delete("maturity");
+        history.replaceState(history.state, "", url);
+      }
+    }
+    function readUrl() {
+      const params = new URLSearchParams(location.search);
+      search.value = params.get("q") ?? "";
+      const requested = params.get("maturity");
+      selected = Array.from(buttons).some(btn => btn.dataset.filter === requested) ? requested! : "all";
+      render(false);
+    }
+    buttons.forEach(button => {
       button.addEventListener("click", () => {
-        const selected = button.dataset.filter ?? "all";
-        buttons.forEach((item) => {
-          item.dataset.active = String(item === button);
-        });
-        cards.forEach((card) => {
-          const visible = selected === "all" || card.dataset.maturity === selected;
-          card.toggleAttribute("hidden", !visible);
-        });
-        // hide a domain section if it has no visible cards
-        domains.forEach((section) => {
-          const anyVisible = section.querySelectorAll<HTMLElement>(".lab-card:not([hidden])").length > 0;
-          section.toggleAttribute("hidden", !anyVisible);
-        });
+        selected = button.dataset.filter ?? "all";
+        render();
       });
     });
+    search.addEventListener("input", () => render());
+    clear.addEventListener("click", () => {
+      search.value = "";
+      selected = "all";
+      render();
+      search.focus();
+    });
+    window.addEventListener("popstate", readUrl);
+    readUrl();
   </script>
 </Base>
