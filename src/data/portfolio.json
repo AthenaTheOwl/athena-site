@@ -23,11 +23,15 @@
     "name": "earnings-pillar-diff",
     "domain": "academic",
     "maturity": "lab",
-    "hook": "event-driven cli that diffs hyperscaler 10-Q capex and purchase-obligation line items quarter-over-quarter, maps deltas onto named investment-thesis pillars, and renders a one-page action memo. for equity analysts tracking ai-infra capex theses.",
+    "hook": "Oracle’s future lease commitments fell $25 billion. Cash capital spending rose $2.326 billion in the quarter. Check the two periods before cutting the demand assumption.",
     "github": "https://github.com/AthenaTheOwl/earnings-pillar-diff",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "uv run epd validate --pillar-repo ../thesis-pillar-tracker"
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
+    "example": {
+      "label": "Oracle filing comparison",
+      "path": "earnings_diff/ORCL-2027Q2.md"
+    }
   },
   {
     "name": "leetcode",
@@ -47,7 +51,7 @@
     "github": "https://github.com/AthenaTheOwl/News-Bias-Multi-Agent-Pipeline",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python main.py \"<subject>\" --impl static --provider heuristic",
+    "demo_cmd": "python -m streamlit run app.py",
     "example": {
       "label": "source packs",
       "path": "core/demo_cases.py"
@@ -61,17 +65,25 @@
     "github": "https://github.com/AthenaTheOwl/agent-notary-layer",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "uv run notary verify path/to/receipt.json"
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
+    "example": {
+      "label": "review receipts",
+      "path": "docs/review-handoff-receipts.md"
+    }
   },
   {
     "name": "ai-supply-chain-copilot-prd",
     "domain": "agent-runtime",
     "maturity": "active",
-    "hook": "a markdown-first product teardown and prd for an ai supply-chain exception-triage copilot (nine numbered docs: problem through build plan), paired with a small static vite/react prototype showing an exception queue with cited evidence and approval-gated actions on synthetic data. for hiring managers and eng leaders assessing tpm judgment.",
+    "hook": "Stage a simulated approval and download the evidence behind it. Correct a source and check whether the approval still holds.",
     "github": "https://github.com/AthenaTheOwl/ai-supply-chain-copilot-prd",
     "live": null,
     "deploy_target": "vercel",
-    "demo_cmd": "npm run build"
+    "demo_cmd": "npm run build",
+    "example": {
+      "label": "exception ticket",
+      "path": "examples/exception-ticket.md"
+    }
   },
   {
     "name": "commit-provenance",
@@ -87,24 +99,28 @@
     "name": "dream-replay-cli",
     "domain": "agent-runtime",
     "maturity": "active",
-    "hook": "an offline-cognition CLI that ingests a week of agent traces plus a spec ledger and decision ledger and emits a human-reviewable dreams/YYYY-WNN/ folder of candidate skills, memory updates, tests, and spec amendments — proposals only, promotion is human-gated. for builders running multi-agent portfolios who have traces but no review cadence.",
+    "hook": "Open eight proposed changes from one week of traces, or point the same command at your own run. The reviewer chooses what to keep.",
     "github": "https://github.com/AthenaTheOwl/dream-replay-cli",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m dreamreplay run --traces <dir> --spec-ledger <dir> --decision-ledger <dir> --week 2026-W26 --run-date 2026-06-26 --out <dir>"
+    "demo_cmd": "python -m dream_replay_cli show",
+    "example": {
+      "label": "memory proposal",
+      "path": "dreams/2026-W25/candidate_memory.md"
+    }
   },
   {
     "name": "review-queue",
     "domain": "agent-runtime",
     "maturity": "active",
-    "hook": "inspect the proposed database checkpoint test beside the two published in-memory results that prompted it. its reviewed bytes travel with the queue, and the candidate awaits a human verdict.",
+    "hook": "Decide whether to ship a draft on the strength of one screenshot. Read the recorded decision after making yours, then try a second proposal that shipped with an edit.",
     "github": "https://github.com/AthenaTheOwl/review-queue",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m review_queue show --record-id rec-2026-12-08-001",
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
     "example": {
-      "label": "pending review",
-      "path": "queue/rec-2026-12-08-001.md"
+      "label": "review exercise",
+      "path": "README.md#try-a-review"
     }
   },
   {
@@ -115,7 +131,11 @@
     "github": "https://github.com/AthenaTheOwl/capital-build-reconciler",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m capital_reconcile ingest --provider anthropic --raw tests/fixtures --out reports/2026-M06.fixture.parquet"
+    "demo_cmd": "python -m capital_reconcile ingest --provider anthropic --raw tests/fixtures --out reports/2026-M06.fixture.parquet",
+    "example": {
+      "label": "attribution example",
+      "path": "docs/telemetry-attribution.md"
+    }
   },
   {
     "name": "channel-atlas",
@@ -233,21 +253,29 @@
     "name": "starforge-choicescript-demo",
     "domain": "creative-narrative",
     "maturity": "lab",
-    "hook": "full released act 1 route of starforge canticles adapted into a stat-forward choicescript browser game, with a source-to-scene generator and quicktest/randomtest harness. runnable via a local static server.",
+    "hook": "Unzip the reader and open Play Starforge.html. The prologue starts with five attributes at 50%. Follow your choices through Act 1 and check the stats as you go.",
     "github": "https://github.com/AthenaTheOwl/starforge-choicescript-demo",
     "live": null,
     "deploy_target": "vercel",
-    "demo_cmd": "python tools/check_release.py"
+    "demo_cmd": "python tools/check_release.py",
+    "example": {
+      "label": "offline reader (ZIP)",
+      "path": "docs/starforge-act-1.zip"
+    }
   },
   {
     "name": "starforge-narrative-tools",
     "domain": "creative-narrative",
     "maturity": "lab",
-    "hook": "python toolkit behind the starforge canticles serial: prose-to-game conversion schemas plus deterministic validation gates that keep the act 1 game adaptation in sync with published prose. for the author and anyone reviewing the cluster's tooling.",
+    "hook": "Turn the prologue of Starforge Canticles into a Ren’Py scene. Compare speakers and pauses against the manuscript, or try your own paragraph.",
     "github": "https://github.com/AthenaTheOwl/starforge-narrative-tools",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python tools/check_release.py"
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
+    "example": {
+      "label": "prologue manuscript",
+      "path": "prose/act1/00_prologue_floors_not_thrones.md"
+    }
   },
   {
     "name": "starforge-renpy-demo",
@@ -257,7 +285,11 @@
     "github": "https://github.com/AthenaTheOwl/starforge-renpy-demo",
     "live": null,
     "deploy_target": "local-only",
-    "demo_cmd": "python tools/check_release.py"
+    "demo_cmd": "python tools/check_release.py",
+    "example": {
+      "label": "tested route",
+      "path": "docs/verification-scope.md"
+    }
   },
   {
     "name": "starforge-rpg-prototype",
@@ -267,17 +299,25 @@
     "github": "https://github.com/AthenaTheOwl/starforge-rpg-prototype",
     "live": null,
     "deploy_target": "local-only",
-    "demo_cmd": "python tools/check_release.py"
+    "demo_cmd": "python tools/check_release.py",
+    "example": {
+      "label": "tutorial encounter",
+      "path": "data/encounters/act1_tutorial.json"
+    }
   },
   {
     "name": "starforge-twine-demo",
     "domain": "creative-narrative",
     "maturity": "lab",
-    "hook": "full act 1 route of starforge canticles as a single-html twine/sugarcube interactive-fiction demo, built with tweego and smoke-tested with playwright. a prebuilt build/index.html is checked in and playable in a browser.",
+    "hook": "Download the raw HTML and open it in a browser. Start from the prologue or choose a chapter on the Act 1 route map.",
     "github": "https://github.com/AthenaTheOwl/starforge-twine-demo",
     "live": null,
     "deploy_target": "vercel",
-    "demo_cmd": "npm run build"
+    "demo_cmd": "npm run build",
+    "example": {
+      "label": "game file",
+      "path": "build/index.html"
+    }
   },
   {
     "name": "interconnect-alpha",
@@ -287,17 +327,21 @@
     "github": "https://github.com/AthenaTheOwl/interconnect-alpha",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m interconnect_alpha validate"
+    "demo_cmd": "python -m interconnect_alpha validate",
+    "example": {
+      "label": "PJM survival example",
+      "path": "reports/2026-08-pjm-survival.md"
+    }
   },
   {
     "name": "policy-replay",
     "domain": "energy-grid",
     "maturity": "lab",
-    "hook": "replay four observed PJM auctions by delivery year. compare their clearing prices and cleared capacity against a reserve-margin stress with assumed elasticities. the two auctions held in 2025 stay separate.",
+    "hook": "At a $325/MW-day limit, two reported auction prices are already over. A third crosses under the illustrative stress. Set it to zero to see the difference.",
     "github": "https://github.com/AthenaTheOwl/policy-replay",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m policy_replay show --result reports/pjm-observed-bra/replay_result.json",
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
     "example": {
       "label": "auction replay",
       "path": "reports/pjm-observed-bra/report.md"
@@ -307,7 +351,7 @@
     "name": "ratepayer-exposure",
     "domain": "energy-grid",
     "maturity": "active",
-    "hook": "compare household capacity-charge scenarios for Richmond and Chicago using 2025 EIA residential data. the data-center attribution is an assumption fixed by zone. the calculator shows it alongside the total change.",
+    "hook": "Pick a supported ZIP code and vary the share of capacity costs attributed to new demand. Compare the annual estimate with the original using the same price and household load.",
     "github": "https://github.com/AthenaTheOwl/ratepayer-exposure",
     "live": null,
     "deploy_target": "vercel",
@@ -349,13 +393,13 @@
     "name": "brief-calibration",
     "domain": "eval-observability",
     "maturity": "lab",
-    "hook": "audit whether a published forecast has a prospective probability and a resolution criterion. five November–December Field Briefs yielded no eligible pair. the synthetic scored set illustrates the Brier calculation.",
+    "hook": "Seven issues screened. Zero forecasts with a probability and a resolution test set in advance. Inspect the exclusions before scoring the synthetic sample.",
     "github": "https://github.com/AthenaTheOwl/brief-calibration",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m brief_calibration coverage",
     "example": {
-      "label": "five-issue review",
+      "label": "seven-issue review",
       "path": "brief_calibration/issue_coverage.json"
     }
   },
@@ -363,11 +407,15 @@
     "name": "brief-matrix",
     "domain": "eval-observability",
     "maturity": "active",
-    "hook": "a multi-tenant control plane that scores weekly briefs from other repos on three axes (voice discipline, citation coverage, section conformance) and appends a calibration row per run; a scorer, not a generator. for editors/platform leads running spec-driven brief workflows.",
+    "hook": "Try a Markdown reference link, then move it into a code sample. See what the brief scorer counts as a citation in each section.",
     "github": "https://github.com/AthenaTheOwl/brief-matrix",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m brief_matrix validate"
+    "demo_cmd": "python -m brief_matrix validate",
+    "example": {
+      "label": "calibration method",
+      "path": "decisions/DEC-BM-002-three-axis-calibration.md"
+    }
   },
   {
     "name": "eval-forge",
@@ -391,20 +439,24 @@
     "github": "https://github.com/AthenaTheOwl/mcp-security-lab",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m mcp_security_lab scan examples/claude-desktop-config.json --out report.json"
+    "demo_cmd": "python -m mcp_security_lab scan examples/claude-desktop-config.json --out report.json",
+    "example": {
+      "label": "read-only example",
+      "path": "examples/safe-readonly-server.json"
+    }
   },
   {
     "name": "modelswap-replay",
     "domain": "eval-observability",
     "maturity": "active",
-    "hook": "tighten the HarnessTax success margin from ten points to five. 36 qualifying harness comparisons fall to nine, and Terminal-Bench 2 loses all eleven. the six-request local replay keeps its own defer verdict.",
+    "hook": "Switch between the starting agent and the tuned agent in the paper’s 16 comparisons. Then decide whether six local support tickets justify a model swap.",
     "github": "https://github.com/AthenaTheOwl/modelswap-replay",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m streamlit run streamlit_app.py",
     "example": {
-      "label": "comparison margins",
-      "path": "docs/harness-change-experiment.md#how-much-evidence-survives-the-margin"
+      "label": "published scores",
+      "path": "docs/agent-comparisons.csv"
     }
   },
   {
@@ -415,17 +467,25 @@
     "github": "https://github.com/AthenaTheOwl/proof-gate-runner",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "bash scripts/run_gates.sh --gates voice_lint,spec_check --path ."
+    "demo_cmd": "python scripts/lib/gates.py demo --compare-path examples/repaired-demo",
+    "example": {
+      "label": "original example",
+      "path": "examples/demo-repo/README.md"
+    }
   },
   {
     "name": "source-decay-ledger",
     "domain": "eval-observability",
     "maturity": "lab",
-    "hook": "typed registry over a high-volume reading list (~170 brief sources) that scores each source weekly by signal-yield against the author's published brief items, keeps an append-only item-to-source provenance ledger, and emits a KEEP/DROP/PROBATION memo. a personal forcing function for the author plus a reusable discipline for anyone running a large source list.",
+    "hook": "Compare research papers with vendor and project releases across eight recent Field Brief leads. A citation shows what got published. Subscription yield needs a separate count.",
     "github": "https://github.com/AthenaTheOwl/source-decay-ledger",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m source_decay_ledger validate"
+    "demo_cmd": "python -m source_decay_ledger validate",
+    "example": {
+      "label": "citation review",
+      "path": "decisions/citation-review/2026-W51.md"
+    }
   },
   {
     "name": "trace-ledger-spec",
@@ -435,7 +495,11 @@
     "github": "https://github.com/AthenaTheOwl/trace-ledger-spec",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m trace_ledger_spec validate"
+    "demo_cmd": "python -m trace_ledger_spec report",
+    "example": {
+      "label": "validation examples",
+      "path": "examples/README.md"
+    }
   },
   {
     "name": "trace-to-eval-cli",
@@ -451,14 +515,14 @@
     "name": "trace-to-eval-harness",
     "domain": "eval-observability",
     "maturity": "flagship",
-    "hook": "turn a failing agent trace into a replayable test case. five published Field Brief packets let you check which Git revision contains each run, event ledger and artifact.",
+    "hook": "Follow a published issue through 21 recorded events. Validate its evidence packet offline or recheck the artifacts against the two pinned revisions.",
     "github": "https://github.com/AthenaTheOwl/trace-to-eval-harness",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m trace_to_eval evidence validate examples/run_evidence/run-w49-20261208.packet.json",
+    "demo_cmd": "python -m trace_to_eval evidence validate examples/run_evidence/run-w51-20261220.packet.json",
     "example": {
-      "label": "W49 evidence packet",
-      "path": "examples/run_evidence/run-w49-20261208.packet.json"
+      "label": "W51 evidence packet",
+      "path": "examples/run_evidence/run-w51-20261220.packet.json"
     }
   },
   {
@@ -479,11 +543,11 @@
     "name": "Robust-Facility-Location",
     "domain": "optimization-or",
     "maturity": "active",
-    "hook": "apply the Port of Los Angeles’s observed 25.47% import increase to a simulated warehouse network. under that assumption, two sites leave 6.51 demand units unserved. three sites cover all 38.02.",
+    "hook": "November loaded imports grew 22.35% at the Port of Los Angeles. In a simulated network two warehouses cover demand at 17% pass-through. Try 18%.",
     "github": "https://github.com/AthenaTheOwl/Robust-Facility-Location",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m reports.port_import_stress",
+    "demo_cmd": "python -m reports.port_import_stress --month November --pass-through 18",
     "example": {
       "label": "warehouse comparison",
       "path": "README.md#how-much-room-did-two-warehouses-leave"
@@ -497,17 +561,21 @@
     "github": "https://github.com/AthenaTheOwl/robust-siting-lab",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m robust_siting_lab validate"
+    "demo_cmd": "python -m robust_siting_lab validate",
+    "example": {
+      "label": "joint risks",
+      "path": "docs/joint-risk-benchmark.md"
+    }
   },
   {
     "name": "world-food-program-robust-simulator",
     "domain": "optimization-or",
     "maturity": "active",
-    "hook": "reprice the 2021 Syria teaching network using WFP’s reported diesel shock. compare the existing sourcing plan with an optimized plan at the same nutrition target and change the assumed fuel share.",
+    "hook": "Set a switching cost and a diesel shock duration in the Syria teaching network. Find the first day that a new plan earns back the changeover cost.",
     "github": "https://github.com/AthenaTheOwl/world-food-program-robust-simulator",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m reports.syria_diesel",
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
     "example": {
       "label": "fuel comparison",
       "path": "README.md#a-fuel-shock-in-the-same-network"
@@ -517,11 +585,15 @@
     "name": "AthenaTheOwl",
     "domain": "portfolio-tooling",
     "maturity": "archive",
-    "hook": "the github profile README repo — the portfolio's front-door index linking active/solved/drawer repos, plus a check_no_bom.py guard. not an application.",
+    "hook": "Start with a seven-pair review, the two-warehouse capacity test or a printable game about the hazards of promotion.",
     "github": "https://github.com/AthenaTheOwl/AthenaTheOwl",
     "live": null,
     "deploy_target": "none",
-    "demo_cmd": "python check_no_bom.py"
+    "demo_cmd": "python check_no_bom.py",
+    "example": {
+      "label": "start here",
+      "path": "README.md"
+    }
   },
   {
     "name": "athena-site",
@@ -531,7 +603,11 @@
     "github": "https://github.com/AthenaTheOwl/athena-site",
     "live": null,
     "deploy_target": "vercel",
-    "demo_cmd": "npm run dev"
+    "demo_cmd": "npm run dev",
+    "example": {
+      "label": "latest essay source",
+      "path": "src/pages/essays/the-eighth-module.mdx"
+    }
   },
   {
     "name": "pattern-index",
@@ -541,7 +617,11 @@
     "github": "https://github.com/AthenaTheOwl/pattern-index",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m pattern_index validate"
+    "demo_cmd": "python -m pattern_index validate",
+    "example": {
+      "label": "follow-up test",
+      "path": "patterns/eval-as-gate/applications/ai-field-brief-DEC-MTRX-009.md"
+    }
   },
   {
     "name": "portfolio-manifest",
@@ -551,17 +631,25 @@
     "github": "https://github.com/AthenaTheOwl/portfolio-manifest",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m portfolio_manifest validate --manifest manifests/example.yaml"
+    "demo_cmd": "python -m portfolio_manifest show",
+    "example": {
+      "label": "sample audit",
+      "path": "reports/2026-W34.md"
+    }
   },
   {
     "name": "portfolio-thesis-plane",
     "domain": "portfolio-tooling",
     "maturity": "lab",
-    "hook": "generates a weekly machine-computed report card per portfolio repo (thesis-alive score from five typed factors, last-run-evidence date, eval-coverage delta, decision staleness) and forces an ATTEND/FREEZE/RETIRE verdict, plus a top-2/bottom-3 rollup. for the user's weekly portfolio planning.",
+    "hook": "Why did two projects receive attention when both fell in the freeze band? Unpack the five scores and the weekly allocation rule.",
     "github": "https://github.com/AthenaTheOwl/portfolio-thesis-plane",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m portfolio_thesis_plane generate --week 2026-W25"
+    "demo_cmd": "python -m portfolio_thesis_plane show --week 2026-W51",
+    "example": {
+      "label": "W51 decision table",
+      "path": "reports/2026-W51/_rollup.md"
+    }
   },
   {
     "name": "pre-mortem-ledger",
@@ -571,17 +659,25 @@
     "github": "https://github.com/AthenaTheOwl/pre-mortem-ledger",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m uv run premortem ledger list"
+    "demo_cmd": "python -m uv run premortem ledger list",
+    "example": {
+      "label": "example review",
+      "path": "examples/premortem-EXAMPLE-2026-M07.md"
+    }
   },
   {
     "name": "release-pillar-mapper",
     "domain": "portfolio-tooling",
     "maturity": "lab",
-    "hook": "maps one major frontier-model release into a typed report against three downstream systems the user runs — the repo portfolio, the published brief corpus, and investing thesis pillars — emitting a per-target action queue. for vignesh's release-triage.",
+    "hook": "A background agent can still owe you an answer when the parent finishes. Trace one SDK change to four proposed checks and the one target left alone.",
     "github": "https://github.com/AthenaTheOwl/release-pillar-mapper",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m release_pillar_mapper validate"
+    "demo_cmd": "python -m release_pillar_mapper validate",
+    "example": {
+      "label": "background results",
+      "path": "releases/2026-12-15-claude-agent-sdk-background-results.md"
+    }
   },
   {
     "name": "repo-position-coupling-index",
@@ -591,7 +687,11 @@
     "github": "https://github.com/AthenaTheOwl/repo-position-coupling-index",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m uv run coupling validate coupling_index/2026-M07.md"
+    "demo_cmd": "python -m uv run coupling validate coupling_index/2026-M07.md",
+    "example": {
+      "label": "exposure example",
+      "path": "examples/2026-M08-EXAMPLE.md"
+    }
   },
   {
     "name": "repo-triage",
@@ -607,14 +707,14 @@
     "name": "thesis-pillar-tracker",
     "domain": "portfolio-tooling",
     "maturity": "lab",
-    "hook": "the December review proposes two tags for the thesis owner. accepting Micron’s disclosure would move HBM allocation from +2 to +3. accepting the PJM auction result would move capacity from 0 to +1.",
+    "hook": "Two Micron disclosures cover the same 2027 allocation. Try accepting the observation once, then add the July PJM result. The official scores stay put.",
     "github": "https://github.com/AthenaTheOwl/thesis-pillar-tracker",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m thesis_pillar_tracker show",
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
     "example": {
       "label": "December proposals",
-      "path": "review_proposals/2026-12-08.md"
+      "path": "review_proposals/2026-12-20.md"
     }
   },
   {
@@ -625,7 +725,11 @@
     "github": "https://github.com/AthenaTheOwl/multitier-psi",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m mtpsi validate"
+    "demo_cmd": "python -m mtpsi validate",
+    "example": {
+      "label": "sample session",
+      "path": "examples/psi-session-baseline.jsonl"
+    }
   },
   {
     "name": "negotiation-mechanism-replay",
@@ -635,17 +739,25 @@
     "github": "https://github.com/AthenaTheOwl/negotiation-mechanism-replay",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m uv run replay validate"
+    "demo_cmd": "python -m uv run replay validate",
+    "example": {
+      "label": "worked negotiation",
+      "path": "examples/2026-07-procurement-EXAMPLE.md"
+    }
   },
   {
     "name": "power-ppa-forge",
     "domain": "procurement-mechanism",
     "maturity": "lab",
-    "hook": "an open mechanism spec, reference simulator, and white paper for multi-hyperscaler power-purchase-agreement syndication on long-duration generation, using a multi-buyer Vickrey-like auction with bounded leakage so co-offtakers never reveal load profiles. for energy project-finance and mechanism-design audiences.",
+    "hook": "Compare a steady load with a curtailable one. Check the Comanche Peak order before counting demand-response revenue for the proposed data center.",
     "github": "https://github.com/AthenaTheOwl/power-ppa-forge",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m power_ppa_forge validate"
+    "demo_cmd": "python -m power_ppa_forge validate",
+    "example": {
+      "label": "contract comparison",
+      "path": "reports/capital_impact.md"
+    }
   },
   {
     "name": "procurement-negotiation-lab",
@@ -679,11 +791,15 @@
     "name": "sealed-bid-sourcing",
     "domain": "procurement-mechanism",
     "maturity": "lab",
-    "hook": "reference benchmark for sealed-bid reverse procurement: compares a sealed receipt-producing runtime (opens only winning bids, keeps losing bids out of buyer output) against an unsealed markup baseline on the same 10-supplier/5-lot scenario, and reports the surplus delta. for mechanism-design researchers and procurement-tooling teams.",
+    "hook": "At the original weights, four suppliers take turns winning lot L4 as assumed markups rise. By the 1.3× sample nobody clears the lot. Change the weights and compare.",
     "github": "https://github.com/AthenaTheOwl/sealed-bid-sourcing",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m sealed_bid_sourcing validate scenarios/v0_10x5.json"
+    "demo_cmd": "python -m streamlit run streamlit_app.py",
+    "example": {
+      "label": "lot scenario",
+      "path": "scenarios/v0_10x5.json"
+    }
   },
   {
     "name": "binding-constraint",
@@ -721,7 +837,11 @@
     "github": "https://github.com/AthenaTheOwl/fab-risk-radar",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python frr.py validate"
+    "demo_cmd": "python frr.py validate",
+    "example": {
+      "label": "December review",
+      "path": "reports/2026-12-substrate-osat.md"
+    }
   },
   {
     "name": "facility-war",
@@ -731,17 +851,25 @@
     "github": "https://github.com/AthenaTheOwl/facility-war",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m facility_war validate"
+    "demo_cmd": "python -m facility_war validate",
+    "example": {
+      "label": "substrate shock",
+      "path": "reports/2026-Q3-h100-substrate-shock/report.md"
+    }
   },
   {
     "name": "semiconductor-e2e-manufacturing-optimization",
     "domain": "semis",
     "maturity": "active",
-    "hook": "an interactive streamlit app for fabless wafer sourcing under uncertainty: nominal, static-robust (bertsimas-sim), two-stage adaptive (vertex enumeration), and approximate ellipsoidal models over a 5d uncertainty set, with monte carlo on yield/cost/revenue. for studying robust supply-chain decisions in semis.",
+    "hook": "Change the demand assumption and rerun the wafer allocation. Compare a fixed plan with one that can adjust after yields are known.",
     "github": "https://github.com/AthenaTheOwl/semiconductor-e2e-manufacturing-optimization",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "pip install -r requirements.txt; python -m streamlit run app.py"
+    "demo_cmd": "pip install -r requirements.txt; python -m streamlit run app.py",
+    "example": {
+      "label": "yield experiment",
+      "path": "docs/correlated-yield-experiment.md"
+    }
   },
   {
     "name": "wafer-to-watt",
@@ -751,7 +879,11 @@
     "github": "https://github.com/AthenaTheOwl/wafer-to-watt",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python wtw.py validate"
+    "demo_cmd": "python wtw.py validate",
+    "example": {
+      "label": "Q4 allocations",
+      "path": "reports/2026q4-allocations.md"
+    }
   },
   {
     "name": "agent-key-inventory",
@@ -761,20 +893,24 @@
     "github": "https://github.com/AthenaTheOwl/agent-key-inventory",
     "live": null,
     "deploy_target": "none",
-    "demo_cmd": "agent-key-inventory --help"
+    "demo_cmd": "agent-key-inventory --help",
+    "example": {
+      "label": "synthetic usage log",
+      "path": "examples/usage-2026-09.jsonl"
+    }
   },
   {
     "name": "judge-kappa",
     "domain": "agent-runtime",
     "maturity": "lab",
-    "hook": "replay 100 published LLMBar Natural pairs. the saved GPT-4 judge matched 95 preferred answers, and five choices changed when answer order reversed. inspect the confusion counts behind agreement.",
+    "hook": "Five disagreements with the human. Five choices that change when the answers swap places. See why there are seven pairs to read in the saved LLMBar run.",
     "github": "https://github.com/AthenaTheOwl/judge-kappa",
     "live": null,
     "deploy_target": "none",
-    "demo_cmd": "python -m judge_kappa examples/llmbar_natural/gold.csv examples/llmbar_natural/judge.csv --swapped examples/llmbar_natural/swapped.csv",
+    "demo_cmd": "python -m judge_kappa examples/llmbar_natural/gold.csv examples/llmbar_natural/judge.csv --swapped examples/llmbar_natural/swapped.csv --review",
     "example": {
-      "label": "label comparison",
-      "path": "examples/llmbar_natural/README.md"
+      "label": "review walkthrough",
+      "path": "README.md#which-five"
     }
   }
 ]

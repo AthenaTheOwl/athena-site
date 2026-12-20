@@ -69,9 +69,8 @@ const filters = [
     <p class="eyebrow">Labs</p>
     <h1 class="mt-3 text-4xl font-semibold sm:text-5xl">Every project, grouped by what it touches</h1>
     <p class="mt-6 max-w-3xl text-lg leading-8 text-stone-700">
-      {counts.all} public projects across {byDomain.length} areas. Each card says what the project does
-      in one line, links the code, and &mdash; where one exists &mdash; a live demo you can click.
-      Most are small, runnable systems with a real artifact, not slideware.
+      {counts.all} public projects across {byDomain.length} areas. Open a worked example, read the code
+      or choose a live demo to try in your browser.
     </p>
     <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-[0.14em] text-stone-500">
       <span>{counts.flagship} flagship</span>
@@ -84,6 +83,10 @@ const filters = [
     <label for="project-search" class="mt-8 block text-sm font-semibold">Find a project</label>
     <input id="project-search" type="search" placeholder="Search by project, subject or area"
       class="focus-ring mt-2 w-full max-w-lg border border-line bg-white px-3 py-2" />
+    <label class="mt-4 flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input id="live-only" type="checkbox" class="focus-ring h-4 w-4 accent-current" />
+      Live demos only ({liveCount})
+    </label>
     <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by maturity">
       {filters.map((filter) => (
         <button
@@ -132,6 +135,7 @@ const filters = [
     const buttons = document.querySelectorAll<HTMLButtonElement>(".lab-filter");
     const domains = document.querySelectorAll<HTMLElement>(".lab-domain");
     const search = document.querySelector<HTMLInputElement>("#project-search")!;
+    const liveOnly = document.querySelector<HTMLInputElement>("#live-only")!;
     const status = document.querySelector<HTMLElement>("#project-results")!;
     const clear = document.querySelector<HTMLButtonElement>("#clear-filters")!;
     const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -153,6 +157,7 @@ const filters = [
         let visible = 0;
         for (const { card, text } of cards) {
           card.hidden = !(selected === "all" || card.dataset.maturity === selected)
+            || (liveOnly.checked && card.dataset.live !== "true")
             || !terms.every(term => text.includes(term));
           if (!card.hidden) visible++;
         }
@@ -165,18 +170,20 @@ const filters = [
         button.dataset.active = active;
         button.setAttribute("aria-pressed", active);
       }
-      clear.hidden = !search.value && selected === "all";
+      clear.hidden = !search.value && selected === "all" && !liveOnly.checked;
       status.textContent = clear.hidden ? "" : matches ? `${matches} matching project${matches === 1 ? "" : "s"}` : "No matching projects.";
       if (syncUrl) {
         const url = new URL(location.href);
         if (search.value.trim()) url.searchParams.set("q", search.value.trim()); else url.searchParams.delete("q");
         if (selected !== "all") url.searchParams.set("maturity", selected); else url.searchParams.delete("maturity");
+        if (liveOnly.checked) url.searchParams.set("live", "1"); else url.searchParams.delete("live");
         history.replaceState(history.state, "", url);
       }
     }
     function readUrl() {
       const params = new URLSearchParams(location.search);
       search.value = params.get("q") ?? "";
+      liveOnly.checked = params.get("live") === "1";
       const requested = params.get("maturity");
       selected = Array.from(buttons).some(btn => btn.dataset.filter === requested) ? requested! : "all";
       render(false);
@@ -188,8 +195,10 @@ const filters = [
       });
     });
     search.addEventListener("input", () => render());
+    liveOnly.addEventListener("change", () => render());
     clear.addEventListener("click", () => {
       search.value = "";
+      liveOnly.checked = false;
       selected = "all";
       render();
       search.focus();
