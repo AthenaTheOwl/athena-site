@@ -1,4 +1,4 @@
-# Portfolio health — 2026-12-15
+# Portfolio health — 2026-12-21
 
 ## Deploys
 
@@ -17,30 +17,30 @@
 | athena-site | https://athena-site-six.vercel.app | `Portfolio doors`, `entry points` | PASS |
 | chip-supply-chain-map | https://chip-supply-chain-map.vercel.app | `chip-supply-chain-map` | PASS |
 | supplier-risk-rag-agent | https://supplier-risk-rag-agent.streamlit.app | `streamlit` | PASS |
-| ai-field-brief | https://ai-field-brief.vercel.app | `ai-field-brief`, `2026-W50` | PASS |
+| ai-field-brief | https://ai-field-brief.vercel.app | `ai-field-brief`, `2026-W51` | PASS |
 
 ## File freshness
 
 | Repo | Path | Age (days) | Threshold | Status |
 |---|---|---|---|---|
-| chip-supply-chain-map | src/data/nodes.csv | 5 | 180 | ✅ |
-| supplier-risk-rag-agent | reports/baseline_eval_report.html | 134 | 90 | ⚠️ |
-| ai-field-brief | briefs/INDEX.md | 5 | 14 | ✅ |
+| chip-supply-chain-map | src/data/nodes.csv | 1 | 180 | ✅ |
+| supplier-risk-rag-agent | reports/baseline_eval_report.html | 141 | 90 | ⚠️ |
+| ai-field-brief | briefs/INDEX.md | 1 | 14 | ✅ |
 
 ## Stale active repos (threshold: 90d)
 
 | Repo | Last commit (days ago) | Status |
 |---|---|---|
-| athena-site | 5 | ✅ |
-| chip-supply-chain-map | 5 | ✅ |
-| supplier-risk-rag-agent | 6 | ✅ |
-| ai-field-brief | 5 | ✅ |
+| athena-site | 0 | ✅ |
+| chip-supply-chain-map | 1 | ✅ |
+| supplier-risk-rag-agent | 1 | ✅ |
+| ai-field-brief | 1 | ✅ |
 | procurement-negotiation-lab | 5 | ✅ |
-| ai-supply-chain-copilot-prd | 5 | ✅ |
-| mcp-security-lab | 56 | ✅ |
-| trace-to-eval-harness | 5 | ✅ |
-| sports-prediction-os | 6 | ✅ |
-| LLM-evaluation-framework | 5 | ✅ |
+| ai-supply-chain-copilot-prd | 0 | ✅ |
+| mcp-security-lab | 62 | ✅ |
+| trace-to-eval-harness | 1 | ✅ |
+| sports-prediction-os | 1 | ✅ |
+| LLM-evaluation-framework | 1 | ✅ |
 
 ## Starforge cluster forks
 
