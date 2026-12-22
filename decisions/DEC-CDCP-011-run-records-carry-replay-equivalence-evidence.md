@@ -85,9 +85,9 @@ owner: editorial
 
 ## decision
 
-Run records SHOULD carry replay-equivalence evidence —
+Run records SHOULD carry replay-equivalence evidence:
 `prompt_snapshot_hash`, `tool_schemas_snapshot_hash`, `determinism`,
-`checkpoint_ref`, `sandbox_image_ref`, `gate_results_summary` —
+`checkpoint_ref`, `sandbox_image_ref`, `gate_results_summary`,
 populated where the runtime can derive them at run completion. The six
 fields land as optional properties on
 `athena-site/ops/schemas/run.schema.json` so existing runs validate
@@ -110,7 +110,7 @@ emit it.
 
 The thesis: run evidence is the bridge between agents and
 engineering-grade trust. Without prompt and tool-schema hashes, two
-runs against the "same" prompt are not provably the same — and a
+runs against the "same" prompt are not provably the same, and a
 reviewer cannot validate that a Run + Events + Artifacts bundle is
 genuinely replay-equivalent. Without a gate rollup at the Run root,
 the question "did this run pass its gates?" requires scanning every
@@ -129,11 +129,11 @@ answerable without the fields.
 
 Two complementary schemas, one source-of-truth and one review packet:
 
-- `athena-site/ops/schemas/run.schema.json` (amended here) — the
+- `athena-site/ops/schemas/run.schema.json` (amended here): the
   source-of-truth Run record, written as the run executes. Fields here
   are populated by the runtime at run completion.
 - `trace-to-eval-harness/schemas/run-evidence.schema.json` (Codex's
-  `bfd1d48`) — the review packet derived from the Run plus its events
+  `bfd1d48`), the review packet derived from the Run plus its events
   and artifacts. The `trace-to-eval evidence from-cdcp-events` CLI
   reads CDCP event logs and assembles the packet for review.
 
@@ -155,16 +155,16 @@ discipline that propagates this amendment to product repos.
 
 ## evidence
 
-- `ops/schemas/run.schema.json` — the amended schema with the six new
+- `ops/schemas/run.schema.json`: the amended schema with the six new
   optional properties.
-- `ops/event-types.md` — two new event types
+- `ops/event-types.md`: two new event types
   (`gate.run.evidence_recorded`, `run.evidence.replayed`) that name
   the moments the evidence is recorded and verified.
 - `../trace-to-eval-harness/decisions/DEC-TTE-007-run-evidence-packet-as-review-boundary.md`
-  — the complementary review-packet DEC.
-- `../trace-to-eval-harness/schemas/run-evidence.schema.json` — the
+  (the complementary review-packet DEC).
+- `../trace-to-eval-harness/schemas/run-evidence.schema.json`: the
   review packet schema that derives from these source fields.
-- `../trace-to-eval-harness/trace_to_eval/run_evidence.py` — the
+- `../trace-to-eval-harness/trace_to_eval/run_evidence.py`: the
   packet generator that reads the source fields.
 
 ## follow-on

@@ -192,8 +192,8 @@ adoption_ladder:
 
 The portfolio adopts a systems-thinking discipline for every
 substantial DEC, dream candidate, and Run record. Four optional
-fields — `systems_map`, `transferable_principle`,
-`falsification_test`, `adoption_ladder` — land on
+fields (`systems_map`, `transferable_principle`,
+`falsification_test`, `adoption_ladder`) land on
 `ops/schemas/decision.schema.json`,
 `ops/schemas/dream-output.schema.json` (under each candidate), and
 `ops/schemas/run.schema.json`. The fields are optional during the
@@ -246,13 +246,13 @@ packets. Same pattern applies to any pipeline where evidence is the
 join key."
 
 `transferable_principle` names what generalizes beyond the specific
-decision — the principle that applies in other contexts or repos.
+decision, the principle that applies in other contexts or repos.
 Example: "Every agent-driven pipeline should emit a typed run
 record + event ledger; consumers operate on the ledger, not the
 raw pipeline state."
 
 `falsification_test` names the observation or experiment that would
-prove the decision wrong — the empirical condition that would
+prove the decision wrong, the empirical condition that would
 invalidate the decision. Example: "If the chaos test suite finds a
 mutation class the validator does NOT catch, the typed-event-payload
 claim is falsified for that class."

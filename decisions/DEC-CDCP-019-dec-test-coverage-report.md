@@ -188,8 +188,8 @@ ships the result alongside the other portfolio audits.
 ## probe contract
 
 For each active CDCP repo declared in `ops/portfolio-manifest.yml`
-(plus the two named in the task — `trace-to-eval-harness` and
-`mcp-security-lab` — even when they fall outside the manifest's
+(plus the two named in the task: `trace-to-eval-harness` and
+`mcp-security-lab`: even when they fall outside the manifest's
 active set):
 
 1. Walk `<repo>/decisions/DEC-*.md` and parse the YAML

@@ -130,7 +130,7 @@ on the listed gates are forbidden.
   that main cannot accept unverifiable work.
 - Enforce only schema cache freshness. Rejected: misses typed event
   payload validation, Run/Event cross-checks, packet generation,
-  packet validation, and replay smoke — the cases Codex's review
+  packet validation, and replay smoke, the cases Codex's review
   flagged.
 - Copy one monolithic workflow across repos. Rejected: copy-paste
   drift. The contract lives here; each product repo ships a per-repo
@@ -142,33 +142,33 @@ on the listed gates are forbidden.
 
 ### universal gates (apply to every repo with run-evidence)
 
-1. **schema-cache-freshness** — `python scripts/check_schema_cache_freshness.py`
+1. **schema-cache-freshness**: `python scripts/check_schema_cache_freshness.py`
    exits 0. Catches schema drift between athena-site and the
    consumers' `ops/schemas-cache/` copies.
-2. **voice-lint** — `python scripts/voice_lint.py` clean. Public-facing
+2. **voice-lint**: `python scripts/voice_lint.py` clean. Public-facing
    copy stays within the editorial voice contract.
-3. **bom-check** — `python scripts/check_no_bom.py` OK. No UTF-8 BOM
+3. **bom-check**: `python scripts/check_no_bom.py` OK. No UTF-8 BOM
    in tracked text files.
-4. **spec-check** — `python scripts/spec_check.py` OK. Spec ledger
+4. **spec-check**: `python scripts/spec_check.py` OK. Spec ledger
    shape holds.
-5. **decisions-validation** — `python scripts/validate_decisions.py` OK
+5. **decisions-validation**: `python scripts/validate_decisions.py` OK
    (where the script is present). Every DEC's frontmatter validates
    against `ops/schemas/decision.schema.json`.
-6. **typed-event-payload-validation** — `python scripts/validate_run_evidence.py`
+6. **typed-event-payload-validation**: `python scripts/validate_run_evidence.py`
    exits 0. Validates the JSONL ledger entries against the typed
    `event.schema.json` (the DEC-CDCP-013 oneOf discriminator) AND
    runs the Round 3 Run/Event cross-checks (hash agreement,
    `fields_populated` agreement, `gate_results_summary` scan).
-7. **language-test-runner** — `pytest` (Python) or `npm test`
+7. **language-test-runner**: `pytest` (Python) or `npm test`
    (TypeScript) exits 0.
-8. **packet-generation-from-canonical-sample** (product repos only) —
+8. **packet-generation-from-canonical-sample** (product repos only):
    the workflow checks out `trace-to-eval-harness` as a sibling,
    pip-installs it, then runs
    `python -m trace_to_eval evidence from-cdcp-events ops/event-ledger/<canonical-sample>.jsonl --out /tmp/packet.json`.
    Must exit 0.
-9. **packet-validation** (product repos only) —
+9. **packet-validation** (product repos only):
    `python -m trace_to_eval evidence validate /tmp/packet.json` exits 0.
-10. **replay-smoke** (product repos only) — extract the sandbox SHA
+10. **replay-smoke** (product repos only): extract the sandbox SHA
     from the canonical sample's Run record
     (`jq -r .sandbox_image_ref ops/run-records/<sample>.json` plus
     a `[a-f0-9]{40}` regex extract). Run
@@ -178,22 +178,22 @@ on the listed gates are forbidden.
 
 ### trace-to-eval-harness-specific gates
 
-11. **all-example-packets-validate** — for each
+11. **all-example-packets-validate**: for each
     `examples/run_evidence/*.packet.json`, run
     `python -m trace_to_eval evidence validate <path>`. All exit 0.
-12. **uri-resolver-tests** — `pytest tests/test_uri.py
+12. **uri-resolver-tests**: `pytest tests/test_uri.py
     tests/test_run_evidence.py` covering the Round 6 URI handling.
 
 ### athena-site-specific gates
 
-13. **dec-frontmatter-validation** — every DEC's frontmatter matches
+13. **dec-frontmatter-validation**: every DEC's frontmatter matches
     `ops/schemas/decision.schema.json`.
-14. **ops-doc-link-integrity** — `ops/event-types.md` references
+14. **ops-doc-link-integrity**: `ops/event-types.md` references
     valid DEC files.
 
 ### mcp-security-lab-specific gates
 
-15. **mcp-surface-drift** — `python scripts/validate_athena_mcp_surface.py`
+15. **mcp-surface-drift**: `python scripts/validate_athena_mcp_surface.py`
     exits 0. Requires a sibling `athena-site` checkout; the workflow
     sets that up.
 

@@ -210,7 +210,7 @@ substrate plus its sandbox semantics into a precise wording
 correction. Exact determinism requires frozen prompts, frozen
 model and version, frozen sandbox image, frozen dependency
 versions, mounted files preserved, network state pinned, random
-seeds pinned, and tool side effects reproducible — too many
+seeds pinned, and tool side effects reproducible, too many
 inputs for the substrate to contract on. The substrate emits
 capture + resume evidence; the control plane decides whether the
 captured evidence is valid enough for CI. "Bounded replay with
@@ -273,8 +273,8 @@ DEC-CDCP-011 named the six run-evidence fields on
 `sandbox_image_ref`, `gate_results_summary`). DEC-CDCP-021 added
 `sandbox_manifest_ref` and a sibling
 `sandbox-manifest.schema.json`. This DEC sharpens the framing
-those fields advance — the fields are what is captured; the
-acceptance policy is the verdict over the capture — and adds the
+those fields advance: the fields are what is captured; the
+acceptance policy is the verdict over the capture, and adds the
 runtime-lockin guard so the evidence shape does not drift to
 track a vendor's SDK.
 
@@ -293,7 +293,7 @@ Delete `ops/policies/replay-acceptance-v1.yaml`. Delete
 `ops/policies/runtime-lockin-v1.yaml`. Remove the `ops/policies/`
 directory if no other policy has landed. Mark this DEC reversed.
 DEC-CDCP-011 is unaffected by the reversal because the amendment
-never altered its body — the older wording ("replay-equivalence")
+never altered its body: the older wording ("replay-equivalence")
 becomes the canonical phrasing again. No Run record, no manifest,
 and no event-ledger entry is invalidated by the rollback; the
 policies are advisory and have no validator dependency.

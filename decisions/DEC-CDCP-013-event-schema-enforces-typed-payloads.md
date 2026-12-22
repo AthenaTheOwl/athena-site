@@ -186,7 +186,7 @@ its event ledger with no manual re-walks.
 
 Running the new schema against existing production ledgers surfaced
 eleven non-conformant events across the four product repos with
-ledgers — the audit is the round's evidence that the gap was real:
+ledgers. The audit is the round's evidence that the gap was real:
 
 - `ai-field-brief`: three `pipeline.complete` events that use
   `outcome` instead of `status`.
