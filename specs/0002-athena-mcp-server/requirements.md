@@ -3,7 +3,7 @@
 ## Scope
 
 athena-site ships a read-only MCP server at `apps/mcp-server/` that exposes
-the portfolio's authoritative model — decisions, schemas, runs, events — to
+the portfolio's authoritative model (decisions, schemas, runs, events) to
 any MCP client over stdio. The tool surface is snapshot-controlled and
 drift-gated by `mcp-security-lab`.
 

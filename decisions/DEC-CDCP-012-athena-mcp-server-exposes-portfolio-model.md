@@ -103,7 +103,7 @@ owner: editorial
 ## decision
 
 athena-site ships an MCP server under `apps/mcp-server/` that exposes
-seven read-only tools over the portfolio's authoritative model —
+seven read-only tools over the portfolio's authoritative model:
 `decisions_list`, `decisions_get`, `schemas_list`, `schemas_get`,
 `runs_list`, `runs_get`, `events_query`. The server speaks the Model
 Context Protocol over stdio. The tool surface is fingerprinted in
@@ -143,19 +143,19 @@ small enough to audit; the snapshot is the contract.
 
 ## evidence
 
-- `apps/mcp-server/src/server.ts` — the Server class and request
+- `apps/mcp-server/src/server.ts`: the Server class and request
   handlers for `tools/list` and `tools/call`.
-- `apps/mcp-server/src/tools/*.ts` — one file per tool family
+- `apps/mcp-server/src/tools/*.ts`: one file per tool family
   (decisions, schemas, runs, events) declaring input schemas and
   pure-function handlers.
-- `apps/mcp-server/src/schemas/tool-surface.json` — the JSON Schema
+- `apps/mcp-server/src/schemas/tool-surface.json`: the JSON Schema
   describing what a snapshot file looks like.
-- `apps/mcp-server/tool-surface.snapshot.json` — the current snapshot
+- `apps/mcp-server/tool-surface.snapshot.json`: the current snapshot
   (seven tools, version 0.1.0).
-- `specs/0002-athena-mcp-server/requirements.md` — R-CDCP-MCP-001..006
+- `specs/0002-athena-mcp-server/requirements.md`: R-CDCP-MCP-001..006
   the server satisfies.
 - `../mcp-security-lab/decisions/DEC-MCPSEC-007-athena-mcp-surface-drift-gate.md`
-  — the complementary gate that fails CI on surface drift.
+  (the complementary gate that fails CI on surface drift).
 
 ## relationship to mcp-security-lab
 
@@ -182,7 +182,7 @@ phase:
   files (logs and skips).
 - R-CDCP-MCP-005: server config supports portfolio-root override via
   env var or config file.
-- R-CDCP-MCP-006: snapshot regeneration is reproducible — running the
+- R-CDCP-MCP-006: snapshot regeneration is reproducible, running the
   snapshot script twice in a row with no source changes produces
   byte-identical output.
 

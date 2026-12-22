@@ -183,8 +183,8 @@ The portfolio adds a `sandbox_manifest_ref` optional field to
 `ops/schemas/sandbox-manifest.schema.json` that names the manifest
 body shape, and adds two new event types
 (`sandbox.manifest.recorded`, `runstate.checkpoint.persisted`) to
-`ops/event-types.md`. Runtime adapters — starting with the
-procurement-lab Agents-SDK adapter scaffolded in Phase 3 — emit
+`ops/event-types.md`. Runtime adapters (starting with the
+procurement-lab Agents-SDK adapter scaffolded in Phase 3) emit
 conformant manifests, persist RunState checkpoints, and emit the two
 new event types into the existing event ledger.
 

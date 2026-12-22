@@ -6,7 +6,7 @@ date: "2026-09-22"
 readingTime: "10 min read"
 ---
 
-RECOVERY RECORD — MANAGED AGENT, AFTER A HARNESS CRASH
+RECOVERY RECORD: MANAGED AGENT, AFTER A HARNESS CRASH
 
 Harness: gone. Replacement: started with `wake(sessionId)`.
 Container: gone. Replacement: provisioned on the next tool call that needs one.
@@ -28,7 +28,7 @@ Claude Sonnet 4.5, the post says, would wrap up tasks prematurely as its context
 
 "The resets had become dead weight."
 
-That is the whole problem with harnesses in one anecdote. Every component encodes an assumption about what the model cannot do on its own, and the assumptions go stale on the model's schedule, not yours. The post links its expectation to the bitter lesson: harness assumptions will keep going stale as models improve.
+The anecdote shows the problem with harnesses. Every component encodes an assumption about what the model cannot do on its own, and the assumptions go stale on the model's schedule, not yours. The post links its expectation to the bitter lesson: harness assumptions will keep going stale as models improve.
 
 The answer was to stop asking the harness to be the record. Split the agent into interfaces that can each be swapped without disturbing the others, in explicit analogy to how operating systems virtualised hardware into `process` and `file` so they could run "programs as yet unthought of."
 
@@ -172,7 +172,7 @@ Keep the key to the filing room.
 
 ·   ·
 
-RECOVERY RECORD — REMAINING FIELDS
+RECOVERY RECORD: REMAINING FIELDS
 
 Custodian of the session log: the vendor, the team, or unexamined.
 Events re-read by the model since the last crash: countable, if anyone asks.
