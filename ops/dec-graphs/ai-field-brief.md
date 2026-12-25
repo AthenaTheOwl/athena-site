@@ -1,6 +1,6 @@
 # DEC dependency graph — ai-field-brief
 
-- Total DECs: **71**
+- Total DECs: **72**
 - Amendment chains: **3**
 - Deepest chain depth (edges): **6**
 
@@ -63,6 +63,7 @@
 | `DEC-PUB-012-action-surface-taxonomy-v2` | approved | — | 2026-09-04 |
 | `DEC-PUB-013-brief-top-signal-conformance-gate` | approved | — | 2026-09-04 |
 | `DEC-PUB-014-cadence-coverage-gaps` | approved | — | 2026-10-18 |
+| `DEC-PUB-015-editorial-evidence-integrity` | approved | — | 2026-10-21 |
 | `DEC-SRC-001-source-registry-table-per-workspace` | approved | — | 2026-05-24 |
 | `DEC-SRC-002-tenant-scoped-source-crud-helpers` | approved | — | 2026-05-24 |
 | `DEC-SRC-003-connector-contract-pure-inputs` | approved | — | 2026-05-24 |

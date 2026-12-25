@@ -6,6 +6,7 @@ digraph dec_chains_supplier_risk_rag_agent {
   "DEC-CIT-002-citations-carry-filing-level-identifiers" [shape=box, style=solid];
   "DEC-CIT-003-verifier-accepts-search-result-and-document-chunk-shapes" [shape=box, style=solid];
   "DEC-CIT-004-deterministic-investor-rollup-over-verified-evidence" [shape=box, style=solid];
+  "DEC-CIT-005-amendment-fenced-json-and-cli-dotenv" [shape=box, style=dashed];
   "DEC-CIT-005-live-evidence-order-only" [shape=box, style=solid];
   "DEC-DEP-001-byok-streamlit-no-committed-keys" [shape=box, style=solid];
   "DEC-DEP-002-missing-key-falls-back-to-deterministic-retrieval" [shape=box, style=solid];
@@ -35,6 +36,8 @@ digraph dec_chains_supplier_risk_rag_agent {
   "DEC-RET-004-opt-in-reranker-via-constructor-and-runner-flag" [shape=box, style=solid];
   "DEC-RET-005-chroma-persistence-developer-local-only" [shape=box, style=solid];
   "DEC-RET-006-cross-encoder-reranker-shipped-opt-in" [shape=box, style=solid];
+  "DEC-CIT-005-amendment-fenced-json-and-cli-dotenv" -> "DEC-CIT-005-live-evidence-order-only" [label="amends"];
+  "DEC-CIT-005-live-evidence-order-only" -> "DEC-DEP-002-missing-key-falls-back-to-deterministic-retrieval" [label="amends"];
   "DEC-EVL-007-eval-runner-run-evidence-cross-checks" -> "DEC-EVL-006-eval-runner-emits-conformant-run-evidence" [label="amends"];
   "DEC-EVL-008-eval-replay-command" -> "DEC-EVL-007-eval-runner-run-evidence-cross-checks" [label="amends"];
   "DEC-EVL-009-supplier-risk-rag-agent-portable-repo-uri-migration" -> "DEC-EVL-008-eval-replay-command" [label="amends"];

@@ -1,17 +1,5 @@
 [
   {
-    "n": "01",
-    "name": "dispatch-optimizer",
-    "status": "solved",
-    "url": "https://github.com/AthenaTheOwl/dispatch-optimizer",
-    "hook": "vehicle dispatch optimization with operational constraints. python, OR-tools.",
-    "for": {
-      "ops": "see how hard constraints survive real dispatch",
-      "builder": "fork the OR-tools model layout",
-      "leads": "operations-research depth, not just ML"
-    }
-  },
-  {
     "n": "02",
     "name": "LLM-evaluation-framework",
     "status": "active",
@@ -237,9 +225,9 @@
     "name": "agent-notary-layer",
     "status": "active",
     "url": "https://github.com/AthenaTheOwl/agent-notary-layer",
-    "hook": "signed receipts for agent-to-agent actions. ed25519 hash-chained receipts in, a replayable dispute trail out, payload never exposed.",
+    "hook": "the sender signs the action hash, both parties’ identities and the previous receipt’s ID. an auditor can verify the chain without seeing the underlying order.",
     "for": {
-      "security": "prove what an agent did without trusting its logs",
+      "security": "verify who signed each receipt and how it links to its predecessor",
       "builder": "verify a receipt chain with the CLI",
       "ai-agents": "tamper-evident provenance between agents",
       "leads": "applied crypto and provenance design"

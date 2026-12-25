@@ -1,7 +1,7 @@
 # athena-mcp-server
 
 A read-only Model Context Protocol server that exposes the athena-site
-portfolio's authoritative model — decisions, schemas, runs, events — to any
+portfolio's authoritative model (decisions, schemas, runs, events) to any
 MCP client (Claude Code, Codex CLI, Claude desktop, automation).
 
 This is the "protocol standardization" layer of the portfolio's

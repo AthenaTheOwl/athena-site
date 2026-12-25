@@ -204,7 +204,7 @@
     "target": "streamlit"
   },
   "News-Bias-Multi-Agent-Pipeline": {
-    "live": null,
+    "live": "https://news-bias-multi-agent-pipeline.streamlit.app/",
     "target": "streamlit"
   },
   "ai-field-brief": {
@@ -220,7 +220,7 @@
     "target": "vercel"
   },
   "supplier-risk-rag-agent": {
-    "live": null,
+    "live": "https://supplier-risk-rag-agent.streamlit.app/",
     "target": "streamlit"
   },
   "LLM-evaluation-framework": {
@@ -228,10 +228,6 @@
     "target": "streamlit"
   },
   "Robust-Facility-Location": {
-    "live": null,
-    "target": "streamlit"
-  },
-  "dispatch-optimizer": {
     "live": null,
     "target": "streamlit"
   },

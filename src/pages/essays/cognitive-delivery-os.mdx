@@ -12,7 +12,7 @@ That scene has cousins. A prompt change ships without an eval suite, and the reg
 
 ## The thesis
 
-The durable system is specs, decisions, traces, ledgers, tests, evals, and deployment evidence — not the agent framework. Frameworks change. The record contract should say what a replacement must preserve before the team chooses it. The records survive every framework swap because they describe what happened in terms the next framework also has to honor. If the records have shape, agents can write them, gates can check them, humans can audit them, and the team can answer the only questions that matter at scale: what did we ship, why did we choose this, what evidence supports it, what will break if we change it.
+The durable system is specs, decisions, traces, ledgers, tests, evals, and deployment evidence, not the agent framework. Frameworks change. The record contract should say what a replacement must preserve before the team chooses it. The records survive every framework swap because they describe what happened in terms the next framework also has to honor. If the records have shape, agents can write them, gates can check them, humans can audit them, and the team can answer the only questions that matter at scale: what did we ship, why did we choose this, what evidence supports it, what will break if we change it.
 
 Each artifact type carries weight for a specific reader. A `specs/NNNN-<slug>/` ledger tells the engineer what got built and the customer what got promised. A `decisions/DEC-*.md` file tells the hiring manager how the maker reasons under uncertainty and tells future-self why the obvious alternative was rejected. An eval report tells the science guild whether retrieval quality survived the latest reranker swap and tells the commercial reader whether the citation faithfulness number is still defensible. A run trace tells the operations guild what the agent did versus what the workflow said it should do. A dream report tells the learning guild what patterns recurred enough to deserve promotion to a skill. A policy file tells the security guild which tool calls require human approval at which threshold.
 
@@ -22,14 +22,14 @@ The records are framework-neutral on purpose. A JSON-schema-validated decision r
 
 Each plane carries one piece of the discipline. Read the deep dive for the plane you care about; each sub-page names the schema, the validator, and a concrete file in one of the four repos.
 
-- [Plane 1 — Spec](/essays/cognitive-delivery-os/spec/). What we're building, in a numbered ledger the team can point at.
-- [Plane 2 — Agent Guild](/essays/cognitive-delivery-os/agent-guild/). Who does what, declared as YAML role files under `.agents/roles/`.
-- [Plane 3 — Workspace](/essays/cognitive-delivery-os/workspace/). Where the work happens, isolated via worktrees plus per-repo factory scripts.
-- [Plane 4 — Artifact](/essays/cognitive-delivery-os/artifact/). What was made, typed, with provenance back to a spec and a decision.
-- [Plane 5 — Proof Gate](/essays/cognitive-delivery-os/proof-gate/). What's safe to ship. A gate is a script, not a meeting.
-- [Plane 6 — Decision](/essays/cognitive-delivery-os/decision/). Why we chose this path, with alternatives, evidence, and reversibility.
-- [Plane 7 — Runtime](/essays/cognitive-delivery-os/runtime/). Where the agent runs and what it did at run-time, logged as JSONL events.
-- [Plane 8 — Dream](/essays/cognitive-delivery-os/dream/). What we learned, offline, with typed promotion candidates and human review by default.
+- [Plane 1: Spec](/essays/cognitive-delivery-os/spec/). What we're building, in a numbered ledger the team can point at.
+- [Plane 2: Agent Guild](/essays/cognitive-delivery-os/agent-guild/). Who does what, declared as YAML role files under `.agents/roles/`.
+- [Plane 3: Workspace](/essays/cognitive-delivery-os/workspace/). Where the work happens, isolated via worktrees plus per-repo factory scripts.
+- [Plane 4: Artifact](/essays/cognitive-delivery-os/artifact/). What was made, typed, with provenance back to a spec and a decision.
+- [Plane 5: Proof Gate](/essays/cognitive-delivery-os/proof-gate/). What's safe to ship. A gate is a script, not a meeting.
+- [Plane 6: Decision](/essays/cognitive-delivery-os/decision/). Why we chose this path, with alternatives, evidence, and reversibility.
+- [Plane 7: Runtime](/essays/cognitive-delivery-os/runtime/). Where the agent runs and what it did at run-time, logged as JSONL events.
+- [Plane 8: Dream](/essays/cognitive-delivery-os/dream/). What we learned, offline, with typed promotion candidates and human review by default.
 
 ## What we deliberately don't build
 

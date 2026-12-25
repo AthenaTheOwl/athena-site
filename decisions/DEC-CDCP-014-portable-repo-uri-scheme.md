@@ -120,9 +120,9 @@ owner: editorial
 The portfolio adopts a portable URI scheme for cross-repo refs in
 run-evidence artifacts. Two URI forms are defined:
 
-- `repo://<repo-name>@<sha>/<rel-path>` — a file at a specific commit
+- `repo://<repo-name>@<sha>/<rel-path>`: a file at a specific commit
   in a portfolio repo.
-- `artifact://<repo-name>/<artifact-id>` — a logical artifact
+- `artifact://<repo-name>/<artifact-id>`: a logical artifact
   reference that does not resolve to a fixed file path.
 
 Producers SHOULD emit URIs in run-evidence ref fields
@@ -230,7 +230,7 @@ producer and consumer boundary, not at the source schema.
   repo's recent run-evidence outputs and fails the build on a
   malformed URI.
 - Round 8 (`ai-supply-chain-copilot-prd` install) adopts the URI
-  scheme from day one — the new product repo ships with URI emitters
+  scheme from day one. The new product repo ships with URI emitters
   and the validator gates on the URI grammar from its first run.
 - A future DEC may tighten the producer contract from SHOULD to MUST
   and deprecate the legacy free-form-path branch once portfolio-wide
