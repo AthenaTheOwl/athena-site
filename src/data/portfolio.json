@@ -47,7 +47,7 @@
     "name": "News-Bias-Multi-Agent-Pipeline",
     "domain": "agent-runtime",
     "maturity": "lab",
-    "hook": "Read how PJM and two newsrooms framed the same outage warning, then remove each source in turn to see whether the judgment changes.",
+    "hook": "PJM, its market monitor and a coal trade group explain the same auction shortfall three ways. Read them side by side and check what evidence each source offers.",
     "github": "https://github.com/AthenaTheOwl/News-Bias-Multi-Agent-Pipeline",
     "live": null,
     "deploy_target": "streamlit",
@@ -141,21 +141,21 @@
     "name": "channel-atlas",
     "domain": "ai-infra",
     "maturity": "lab",
-    "hook": "read financing terms from the SEC filings. separate a signed property deal’s gross value from the expected cash investment, retained equity and mortgage financing before adding exposure.",
+    "hook": "Follow $4.3 billion paid out when a two-campus venture closed on December 18. The trust put in $1.9 billion for a 75.1% interest, and mortgages brought in $2.5 billion. See which amounts must not be added together.",
     "github": "https://github.com/AthenaTheOwl/channel-atlas",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m channel_atlas show",
     "example": {
       "label": "filing review",
-      "path": "data/filing-reviews/2026-12-08.json"
+      "path": "data/filing-reviews/2026-12-25.json"
     }
   },
   {
     "name": "grid-silicon",
     "domain": "ai-infra",
     "maturity": "active",
-    "hook": "Compare ERCOT’s approval to draw 9,456 MW with the sum of individual load peaks. Approved MW held steady as the peaks fell from 5,115 MW in October to 4,833 MW in November.",
+    "hook": "Compare ERCOT’s approval to draw 9,456 MW with the sum of individual load peaks, which fell from 5,115 MW in October to 4,833 MW in November. ERCOT had paused data center approvals, and on December 18 it said it would take some requests again.",
     "github": "https://github.com/AthenaTheOwl/grid-silicon",
     "live": null,
     "deploy_target": "streamlit",
@@ -169,7 +169,7 @@
     "name": "sovereign-compute",
     "domain": "ai-infra",
     "maturity": "active",
-    "hook": "compare published GPU-hour authorizations in India and an award in the UK with the five-program feasibility scenario. distinguish access awarded, equipment installed and electricity consumed.",
+    "hook": "Two official totals for India's subsidised GPU-hours disagree for the same 237 users. Read those records beside a UK award and the five-program feasibility scenario.",
     "github": "https://github.com/AthenaTheOwl/sovereign-compute",
     "live": null,
     "deploy_target": "streamlit",
@@ -183,7 +183,7 @@
     "name": "supplier-risk-rag-agent",
     "domain": "ai-infra",
     "maturity": "flagship",
-    "hook": "Compare two NVIDIA filings without an API key. One direct customer accounted for 16% of July-quarter revenue. Three accounted for 14%, 11% and 11% in October. The filings leave their identities open.",
+    "hook": "Did any customer reach 10% of Micron's revenue last quarter? The filing says no, after one stood at 17% a year earlier. Compare that with two NVIDIA filings, without an API key.",
     "github": "https://github.com/AthenaTheOwl/supplier-risk-rag-agent",
     "live": null,
     "deploy_target": "streamlit",
@@ -211,7 +211,7 @@
     "name": "site-atlas",
     "domain": "civic-data",
     "maturity": "active",
-    "hook": "Which planned data centers already had customers for all their computing capacity? ERCOT counted 55 of 169 seeking service before 2028 and 49 of 260 seeking service later. Compare the same survey by facility size.",
+    "hook": "IREN says 600 MW of its 750 MW Childress grid agreement was classed as base load. In ERCOT's survey, 55 of 169 facilities seeking service before 2028 had customers for all their computing capacity, against 49 of 260 seeking service later.",
     "github": "https://github.com/AthenaTheOwl/site-atlas",
     "live": null,
     "deploy_target": "vercel",
@@ -323,21 +323,21 @@
     "name": "interconnect-alpha",
     "domain": "energy-grid",
     "maturity": "active",
-    "hook": "queue-survival and capacity-curve analytics module for grid interconnection queues — kaplan-meier probability-of-COD forecasts with a brier backtest and a 2027-2030 capacity-price fan chart, shipped as the analytics layer inside gridsilicon. for power hedge funds, ipp developers, and infra debt funds.",
+    "hook": "Estimate a grid project's chance of reaching operation, then hold capacity-price scenarios against auction results. The 2029 scenario ran from $210 to $358 per MW-day. PJM cleared $337.83 on December 22.",
     "github": "https://github.com/AthenaTheOwl/interconnect-alpha",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m interconnect_alpha validate",
     "example": {
-      "label": "PJM survival example",
-      "path": "reports/2026-08-pjm-survival.md"
+      "label": "auction outcomes",
+      "path": "data/pjm_bra_outcomes.json"
     }
   },
   {
     "name": "policy-replay",
     "domain": "energy-grid",
     "maturity": "lab",
-    "hook": "At a $325/MW-day limit, two reported auction prices are already over. A third crosses under the illustrative stress. Set it to zero to see the difference.",
+    "hook": "At a $325/MW-day limit, three reported auction prices are already over, including December's $337.83. A fourth crosses under the illustrative stress. Set it to zero to see the difference.",
     "github": "https://github.com/AthenaTheOwl/policy-replay",
     "live": null,
     "deploy_target": "streamlit",
@@ -351,7 +351,7 @@
     "name": "ratepayer-exposure",
     "domain": "energy-grid",
     "maturity": "active",
-    "hook": "Pick a supported ZIP code and vary the share of capacity costs attributed to new demand. Compare the annual estimate with the original using the same price and household load.",
+    "hook": "Pick a supported ZIP code and vary the share of capacity costs attributed to new demand. The 2029 estimate uses the $337.83 price PJM's December auction cleared.",
     "github": "https://github.com/AthenaTheOwl/ratepayer-exposure",
     "live": null,
     "deploy_target": "vercel",
@@ -379,27 +379,27 @@
     "name": "ai-field-brief",
     "domain": "eval-observability",
     "maturity": "flagship",
-    "hook": "A weekly, sourced report on AI systems. In Week 51, four of seven teams beat the starter agent. None beat the tuned single agent. Read the comparison and its limits.",
+    "hook": "A weekly, sourced report on AI systems. In Week 52, METR sent 861 planted attacks through Anthropic's agent monitoring. 2% reached a human reviewer and none was flagged. Read the count and its limits.",
     "github": "https://github.com/AthenaTheOwl/ai-field-brief",
     "live": null,
     "deploy_target": "special",
     "demo_cmd": "pnpm --filter @aifieldbrief/web dev",
     "example": {
-      "label": "Week 51 evidence",
-      "path": "briefs/2026-W51/brief.md"
+      "label": "Week 52 brief",
+      "path": "briefs/2026-W52/brief.md"
     }
   },
   {
     "name": "brief-calibration",
     "domain": "eval-observability",
     "maturity": "lab",
-    "hook": "Seven issues screened. Zero forecasts with a probability and a resolution test set in advance. Inspect the exclusions before scoring the synthetic sample.",
+    "hook": "Eight issues screened. Zero forecasts with a probability and a resolution test set in advance. Inspect the exclusions before scoring the synthetic sample.",
     "github": "https://github.com/AthenaTheOwl/brief-calibration",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m brief_calibration coverage",
     "example": {
-      "label": "seven-issue review",
+      "label": "eight-issue review",
       "path": "brief_calibration/issue_coverage.json"
     }
   },
@@ -477,14 +477,14 @@
     "name": "source-decay-ledger",
     "domain": "eval-observability",
     "maturity": "lab",
-    "hook": "Compare research papers with vendor and project releases across eight recent Field Brief leads. A citation shows what got published. Subscription yield needs a separate count.",
+    "hook": "Who supplied the six lead sources in the December 25 Field Brief? OpenAI and Anthropic supplied two each. A citation shows what got published. Subscription yield needs a separate count.",
     "github": "https://github.com/AthenaTheOwl/source-decay-ledger",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m source_decay_ledger validate",
     "example": {
       "label": "citation review",
-      "path": "decisions/citation-review/2026-W51.md"
+      "path": "decisions/citation-review/2026-W52.md"
     }
   },
   {
@@ -515,28 +515,28 @@
     "name": "trace-to-eval-harness",
     "domain": "eval-observability",
     "maturity": "flagship",
-    "hook": "Follow a published issue through 21 recorded events. Validate its evidence packet offline or recheck the artifacts against the two pinned revisions.",
+    "hook": "Follow a published issue through 15 recorded events. Validate its evidence packet offline or recheck the artifacts against the two pinned revisions.",
     "github": "https://github.com/AthenaTheOwl/trace-to-eval-harness",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m trace_to_eval evidence validate examples/run_evidence/run-w51-20261220.packet.json",
+    "demo_cmd": "python -m trace_to_eval evidence validate examples/run_evidence/run-w52-20261225.packet.json",
     "example": {
-      "label": "W51 evidence packet",
-      "path": "examples/run_evidence/run-w51-20261220.packet.json"
+      "label": "W52 evidence packet",
+      "path": "examples/run_evidence/run-w52-20261225.packet.json"
     }
   },
   {
     "name": "sports-prediction-os",
     "domain": "misc",
     "maturity": "active",
-    "hook": "Ipswich put four of six shots on target and lost 4–0. Compare shot volume and accuracy across three December 20 games, or take a match of your own into the shot lab.",
+    "hook": "Chelsea took 19 shots to Aston Villa's eight and lost 2–0. See when the shots came, compare three December 20 games, or take a match of your own into the shot lab.",
     "github": "https://github.com/AthenaTheOwl/sports-prediction-os",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "uv run sports-os show",
     "example": {
-      "label": "Brighton–Ipswich report",
-      "path": "src/sports_os/reports/2026-12-20-brighton-ipswich.md"
+      "label": "Chelsea–Villa report",
+      "path": "src/sports_os/reports/2026-12-21-chelsea-aston-villa.md"
     }
   },
   {
@@ -645,10 +645,10 @@
     "github": "https://github.com/AthenaTheOwl/portfolio-thesis-plane",
     "live": null,
     "deploy_target": "streamlit",
-    "demo_cmd": "python -m portfolio_thesis_plane show --week 2026-W51",
+    "demo_cmd": "python -m portfolio_thesis_plane show --week 2026-W52",
     "example": {
-      "label": "W51 decision table",
-      "path": "reports/2026-W51/_rollup.md"
+      "label": "W52 decision table",
+      "path": "reports/2026-W52/_rollup.md"
     }
   },
   {
@@ -669,14 +669,14 @@
     "name": "release-pillar-mapper",
     "domain": "portfolio-tooling",
     "maturity": "lab",
-    "hook": "A background agent can still owe you an answer when the parent finishes. Trace one SDK change to four proposed checks and the one target left alone.",
+    "hook": "Claude Sonnet 5.6 starts at medium effort where 5.5 started at high. Fix that setting before you compare them, then trace the release to the checks it changes.",
     "github": "https://github.com/AthenaTheOwl/release-pillar-mapper",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m release_pillar_mapper validate",
     "example": {
-      "label": "background results",
-      "path": "releases/2026-12-15-claude-agent-sdk-background-results.md"
+      "label": "Claude 5.6 map",
+      "path": "releases/2026-12-21-claude-opus-sonnet-5-6.md"
     }
   },
   {
@@ -707,14 +707,14 @@
     "name": "thesis-pillar-tracker",
     "domain": "portfolio-tooling",
     "maturity": "lab",
-    "hook": "Two Micron disclosures cover the same 2027 allocation. Try accepting the observation once, then add the July PJM result. The official scores stay put.",
+    "hook": "PJM's December auction cleared at its $337.83 cap. Preview what accepting that would do to the capacity pillar, beside July's result and Micron's 2027 allocation. The official scores stay put.",
     "github": "https://github.com/AthenaTheOwl/thesis-pillar-tracker",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m streamlit run streamlit_app.py",
     "example": {
-      "label": "December proposals",
-      "path": "review_proposals/2026-12-20.md"
+      "label": "December 25 proposals",
+      "path": "review_proposals/2026-12-25.md"
     }
   },
   {
@@ -749,14 +749,14 @@
     "name": "power-ppa-forge",
     "domain": "procurement-mechanism",
     "maturity": "lab",
-    "hook": "Compare a steady load with a curtailable one. Check the Comanche Peak order before counting demand-response revenue for the proposed data center.",
+    "hook": "Compare Amazon's 1,872 MW Beaver Valley contract with the other nuclear deals, and keep a 960 MW reactor study out of the total. Check the Comanche Peak order before counting demand-response revenue.",
     "github": "https://github.com/AthenaTheOwl/power-ppa-forge",
     "live": null,
     "deploy_target": "streamlit",
     "demo_cmd": "python -m power_ppa_forge validate",
     "example": {
-      "label": "contract comparison",
-      "path": "reports/capital_impact.md"
+      "label": "nuclear deal table",
+      "path": "README.md"
     }
   },
   {
@@ -819,7 +819,7 @@
     "name": "chip-supply-chain-map",
     "domain": "semis",
     "maturity": "flagship",
-    "hook": "Trace 89 nodes and 211 edges against 119 sources across 11 scenarios. Micron fixed pricing and volumes for 2027 HBM, while its Apple modem-memory agreement targets Virginia production in 2028.",
+    "hook": "Trace 89 nodes and 211 edges against 120 sources across 11 scenarios. Micron reports $172 billion of remaining contract obligations and gives no HBM share. Its Apple modem-memory agreement targets Virginia production in 2028.",
     "github": "https://github.com/AthenaTheOwl/chip-supply-chain-map",
     "live": null,
     "deploy_target": "vercel",
@@ -875,7 +875,7 @@
     "name": "wafer-to-watt",
     "domain": "semis",
     "maturity": "lab",
-    "hook": "parses a checked-in edgar 8-k html fixture into a typed accelerator-commitment graph (cowos/hbm allocation edges with citations), writes a jsonl snapshot and a quarterly markdown report, and validates it. for semis analysts wanting a citation-anchored allocation snapshot.",
+    "hook": "Exascale ordered 16 GPU servers and has sold 12 of the same model. Trace both deals to the SEC filings without counting the hardware twice.",
     "github": "https://github.com/AthenaTheOwl/wafer-to-watt",
     "live": null,
     "deploy_target": "streamlit",
