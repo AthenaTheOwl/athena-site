@@ -1,0 +1,18 @@
+{
+  "owner": "AthenaTheOwl",
+  "branch": "main",
+  "files": [
+    {
+      "canonical": "ops/vendored/check_schema_cache_freshness.py",
+      "consumers": [
+        {"repo": "ai-field-brief", "path": "scripts/check_schema_cache_freshness.py"},
+        {"repo": "ai-supply-chain-copilot-prd", "path": "scripts/check_schema_cache_freshness.py"},
+        {"repo": "chip-supply-chain-map", "path": "scripts/check_schema_cache_freshness.py"},
+        {"repo": "mcp-security-lab", "path": "scripts/check_schema_cache_freshness.py"},
+        {"repo": "procurement-negotiation-lab", "path": "scripts/check_schema_cache_freshness.py"},
+        {"repo": "supplier-risk-rag-agent", "path": "scripts/check_schema_cache_freshness.py"},
+        {"repo": "trace-to-eval-harness", "path": "scripts/check_schema_cache_freshness.py"}
+      ]
+    }
+  ]
+}

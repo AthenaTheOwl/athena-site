@@ -4,13 +4,35 @@ on:
   schedule:
     - cron: "0 9 * * 1"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "ops/vendored/**"
+      - "scripts/check_vendored_copies.py"
 
 permissions:
   contents: write
   issues: write
 
 jobs:
+  vendored-copies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Check vendored copies
+        env:
+          VENDORED_REMOTE: "1"
+        run: python scripts/check_vendored_copies.py
+
   audit:
+    # The audit commits its reports, so pull requests run only the job above.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
