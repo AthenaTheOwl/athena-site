@@ -24,6 +24,20 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@tailwindcss/typography"
         update-types: ["version-update:semver-major"]
+    # Packages that have to move together arrive in one pull request.
+    # Groups cover minor and patch updates only: a major is either ignored
+    # above or arrives alone.
+    groups:
+      astro:
+        patterns:
+          - "astro"
+          - "@astrojs/*"
+        update-types: ["minor", "patch"]
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: github-actions
     directory: "/"
