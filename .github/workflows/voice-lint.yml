@@ -26,6 +26,14 @@ jobs:
           gates: voice_lint
         continue-on-error: true   # advisory, not a merge gate
 
+      - name: Check for pasted chatbot residue
+        # Fails on tracking parameters, citation tokens, INSERT_X slots and
+        # unfilled dates. Unfilled square-bracket slots in prose only warn.
+        # Pinned to the commit that added the gate; the v0 tag predates it.
+        uses: AthenaTheOwl/proof-gate-runner@9c78a9c5a7fb53b83061c471eefd3e64fa67bf9e
+        with:
+          gates: chat_residue
+
       - name: Check factory QA
         run: |
           python scripts/factory_qa_index.py --check
