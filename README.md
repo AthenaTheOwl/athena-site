@@ -44,6 +44,19 @@ removing a value in a later commit still leaves the earlier change subject to re
 - `scripts/portfolio_audit.py` checks live deployments, content fingerprints, data freshness, stale active repos, and declared CDCP state.
 - `scripts/factory_snapshot.py` and `scripts/factory_qa_index.py` rebuild the checked-in evidence used by `/factory`.
 
+### Vendored copies
+
+Some scripts are copied into product repos so their gates run on their own.
+The canonical text lives in `ops/vendored/`, and `ops/vendored/manifest.json`
+lists the repos that hold a copy. `python scripts/check_vendored_copies.py`
+compares each copy, ignoring only CRLF, and fails on a difference or a missing
+file. It reads sibling checkouts first; `VENDORED_REMOTE=1` reads `main` on
+GitHub instead, as CI does. An unreachable source is a warning unless
+`VENDORED_STRICT=1`. The check never writes to another repo: to change a shared
+script, edit the canonical file and open a pull request in each consumer. The
+`vendored-copies` job in `portfolio-audit.yml` runs weekly, on demand, and on
+pull requests that touch `ops/vendored/` or the checker.
+
 ## Stack
 
 Astro 7, MDX, Tailwind CSS 4, TypeScript, and Vercel.
