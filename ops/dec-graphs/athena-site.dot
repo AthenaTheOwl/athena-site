@@ -13,5 +13,6 @@ digraph dec_chains_athena_site {
   "DEC-CDCP-021-sandbox-manifest-and-agent-runtime-adapter" [shape=box, style=solid];
   "DEC-CDCP-022-bounded-replay-discipline" [shape=box, style=solid];
   "DEC-CDCP-023-sensitive-disclosure-discipline" [shape=box, style=solid];
+  "DEC-CDCP-024-canonical-home-for-vendored-scripts" [shape=box, style=solid];
   "DEC-CDCP-022-bounded-replay-discipline" -> "DEC-CDCP-011-run-records-carry-replay-equivalence-evidence" [label="amends"];
 }

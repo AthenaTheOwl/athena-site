@@ -1,6 +1,6 @@
 # DEC dependency graph — ai-field-brief
 
-- Total DECs: **72**
+- Total DECs: **73**
 - Amendment chains: **3**
 - Deepest chain depth (edges): **6**
 
@@ -49,6 +49,7 @@
 | `DEC-MTRX-007-pipeline-systems-thinking-upgrade` | approved | DEC-MTRX-006-brief-os-refinement-on-matrix-plane | 2026-05-29 |
 | `DEC-MTRX-008-scout-runner-action-packet-discipline` | approved | DEC-SRC-021-frontier-scout-lane-for-early-actionable-sources | 2026-05-30 |
 | `DEC-MTRX-009-matrix-cell-vocabulary-normalization` | approved | — | 2026-09-04 |
+| `DEC-MTRX-010-source-ref-read-depth` | approved | — | 2026-12-26 |
 | `DEC-PUB-001-public-feeds-from-build-snapshot` | approved | — | 2026-05-25 |
 | `DEC-PUB-002-resend-contacts-plus-broadcast-cron` | approved | — | 2026-05-25 |
 | `DEC-PUB-003-credential-safe-subscriber-ops-page` | approved | — | 2026-05-25 |

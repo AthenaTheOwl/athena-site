@@ -35,6 +35,7 @@ digraph dec_chains_ai_field_brief {
   "DEC-MTRX-007-pipeline-systems-thinking-upgrade" [shape=box, style=solid];
   "DEC-MTRX-008-scout-runner-action-packet-discipline" [shape=box, style=solid];
   "DEC-MTRX-009-matrix-cell-vocabulary-normalization" [shape=box, style=solid];
+  "DEC-MTRX-010-source-ref-read-depth" [shape=box, style=solid];
   "DEC-PUB-001-public-feeds-from-build-snapshot" [shape=box, style=solid];
   "DEC-PUB-002-resend-contacts-plus-broadcast-cron" [shape=box, style=solid];
   "DEC-PUB-003-credential-safe-subscriber-ops-page" [shape=box, style=solid];
