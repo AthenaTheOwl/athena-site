@@ -11,17 +11,25 @@ test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]));
 
 const ready = (page: Page) => expect(page.locator("[data-play-world]")).toHaveAttribute("data-ready", "true");
 const x = (page: Page) => page.evaluate(() => window.__sample!.x);
-// Checks every frame, because the walker can pass a place between slower checks.
+// Register before keydown. The browser can pass the entire sign while a slow
+// runner waits for its first animation frame. Observe the prompt in the page.
 const walkUntil = async (page: Page, key: string, prompt: string) => {
-  const seen = page.waitForFunction((text) => {
-    const shown = document.querySelector(".stage-prompt")?.textContent === text;
-    if (shown) dispatchEvent(new Event("blur")); // lets go of every key
-    return shown;
-  }, prompt, { polling: "raf" });
+  const marker = page.locator(".stage-prompt");
+  await marker.evaluate((node, text) => {
+    const seen = new MutationObserver(() => {
+      if (node.textContent !== text) return;
+      seen.disconnect();
+      dispatchEvent(new Event("blur")); // the engine releases held keys
+    });
+    seen.observe(node, { childList: true, characterData: true, subtree: true });
+  }, prompt);
   await page.keyboard.down(key);
-  await seen;
-  await page.keyboard.up(key);
-  await expect(page.locator(".stage-prompt")).toHaveText(prompt);
+  try {
+    await page.waitForFunction(text => document.querySelector(".stage-prompt")?.textContent === text, prompt, { polling: "raf" });
+  } finally {
+    await page.keyboard.up(key);
+  }
+  await expect(marker).toHaveText(prompt);
 };
 const log = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("athena.play") ?? '{"log":[]}').log);
 

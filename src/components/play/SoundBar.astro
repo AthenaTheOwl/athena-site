@@ -22,6 +22,10 @@
     #play-hud input { accent-color: #9fe0d6; }
     #play-caption:not(:empty) { position: fixed; top: .6rem; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(36rem, 92vw); padding: .6rem .9rem; background: #0c111bf5; border-left: 3px solid #ffd479; pointer-events: none; }
     #play-hud:has(details[open]) #play-caption { top: .5rem; }
+    @media (min-width: 48.01rem) {
+      html:has(#play-hud:not([hidden])) { scroll-padding-bottom: 4.5rem; }
+      .play:has(#play-hud:not([hidden])) main { padding-bottom: 4.5rem; }
+    }
     @media (max-width: 48rem) {
       html:has(#play-hud:not([hidden])) { overflow: hidden; }
       body:has(#play-hud:not([hidden])) {

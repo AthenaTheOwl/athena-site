@@ -6,17 +6,30 @@ const port = Number(process.env.PLAY_PORT ?? 4331);
 export default defineConfig({
   testDir: "tests-web",
   fullyParallel: true,
-  workers: process.env.CI ? 4 : 2,
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? "github" : "line",
-  use: { baseURL: `http://localhost:${port}` },
+  workers: process.env.CI ? 4 : 2,
+  // A retried pass is listed as flaky in the log.
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["list"]] : "line",
+  use: { baseURL: `http://127.0.0.1:${port}`, trace: "retain-on-failure" },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], ...(process.platform === "win32" ? { channel: "chromium" } : {}) } },
-    { name: "firefox", use: devices["Desktop Firefox"] },
+    {
+      name: "chromium",
+      testIgnore: "phone.spec.ts",
+      // On Windows the standalone headless shell intermittently hangs on local navigation.
+      use: { ...devices["Desktop Chrome"], ...(process.platform === "win32" ? { channel: "chromium" } : {}) },
+    },
+    { name: "firefox", testIgnore: "phone.spec.ts", use: devices["Desktop Firefox"] },
+    { name: "webkit", testIgnore: "phone.spec.ts", use: devices["Desktop Safari"] },
+    {
+      name: "touch",
+      testMatch: "phone.spec.ts",
+      use: { ...devices["iPhone 13 mini"], viewport: { width: 375, height: 812 } },
+    },
   ],
   webServer: {
-    command: `npm run preview -- --port ${port}`,
-    url: `http://localhost:${port}/play/`,
+    command: `npm run preview -- --host 127.0.0.1 --port ${port}`,
+    url: `http://127.0.0.1:${port}/play/`,
     reuseExistingServer: false,
   },
 });

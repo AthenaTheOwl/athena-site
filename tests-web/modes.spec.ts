@@ -57,7 +57,7 @@ for (const touch of [true, false]) {
         const act = (l: Locator) => touch ? l.tap() : l.click();
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(error.message));
-        page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+        page.on("console", (message) => { if (message.type() === "error") errors.push(message.text() + " at " + message.location().url); });
         await start(page, mode);
         const quick = mode === "quick";
         await expect(page.locator(".stage")).toHaveCount(quick ? 0 : 1);

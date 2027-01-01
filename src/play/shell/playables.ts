@@ -36,7 +36,7 @@ export async function mountPlayable(slot: HTMLElement, place: PlayableContext["p
     return running;
   } catch (error) {
     host.remove();
-    if (!signal.aborted) console.error(error);
+    if (!signal.aborted) console.error("Could not mount " + id + ": " + String(error));
     return null;
   }
 }
@@ -85,12 +85,16 @@ function startAll(): void {
 export function startPlayables(): void {
   startAll();
   document.addEventListener("astro:page-load", startAll);
-  document.addEventListener("astro:before-swap", () => {
+  const stop = () => {
     leaving?.abort();
     leaving = null;
     for (const item of running) item.destroy();
     running = [];
-  });
+  };
+  document.addEventListener("astro:before-swap", stop);
+  // A direct navigation can interrupt an essay import without an Astro swap.
+  // Keep mounted forms alive while their document is in the back/forward cache.
+  addEventListener("pagehide", (event) => { if (!event.persisted) stop(); });
   document.addEventListener("visibilitychange", () => {
     for (const item of running) document.hidden ? item.pause() : item.resume();
   });

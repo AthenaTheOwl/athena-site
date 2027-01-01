@@ -1,0 +1,100 @@
+name: Site quality
+
+# Web checks for the play section. The other gates stay in their own workflows.
+on:
+  pull_request:
+    branches: [play]
+  push:
+    branches: [play]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Newer npm rejects the lock file as missing two optional packages. This is the version the lock was written with.
+      - run: npm install -g npm@11.6.2
+
+      - run: npm ci
+
+      - name: Every job and machine has a source and a reply per choice
+        run: node scripts/play/check-content.mjs
+
+      - name: Plain copy in the play files
+        run: node scripts/play/check-copy.mjs
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build the site as it ships
+        id: build
+        run: npm run build
+
+      - name: Bundle and file budgets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/play/check-budgets.mjs
+
+      - name: Check out the reference site
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: reference
+          persist-credentials: false
+
+      - name: Build the reference with its own dependencies
+        working-directory: reference
+        run: |
+          npm ci
+          npm run build
+
+      - name: Compare every existing page with the reference and check scripts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/play/check-classic.mjs dist reference/dist
+
+      - name: Internal links on the play and door pages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/play/check-links.mjs
+
+      - name: Install browsers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Build with the test page
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run build:test
+
+      - name: Browser tests in Chromium, Firefox, WebKit and a 375px touch viewport
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:web
+
+      - name: Browser audio, including the offline render
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PLAY_PORT: 4752
+        run: npx playwright test -c src/play/audio/browser --workers=2
+
+      - name: Keep pictures and failure traces
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-quality
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14

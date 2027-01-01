@@ -279,11 +279,11 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     walker,
     invalidate,
     get quality() { return meter.quality; },
-    ask(spec) {
+    async ask(spec) {
       held.clear();
       endWalk();
       invalidate();
-      return dialogue.ask(spec, signal).finally(invalidate);
+      try { return await dialogue.ask(spec, signal); } finally { invalidate(); }
     },
     async goTo(id) {
       const spot = spots.find((candidate) => candidate.id === id);

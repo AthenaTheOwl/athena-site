@@ -80,6 +80,7 @@ test("back works after reloading an essay reached from a play page", async ({ pa
   await page.locator('.play-nav a[href="/"]').click();
   await clickHref(page, "/essays/the-eighth-module/");
   await expect(page.locator("h1")).toHaveText("The eighth module");
+  await expect(page.locator("[data-playable] .playable-host")).toBeVisible();
   await page.reload();
   await expect(page.locator("#play-hud")).toHaveCount(0);
   await page.goBack();
