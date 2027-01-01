@@ -2,18 +2,27 @@
 import Play from "../../layouts/Play.astro";
 import DoorLinks from "../../components/play/DoorLinks.astro";
 import { manifest } from "../../play/manifest/build";
+import { plainName } from "../../play/sky/names";
 import "../../play/sky/sky.css";
 
-const name = (id: string) => `${id} ${manifest.doors.find((door) => door.id === id)?.name}`;
+const name = (id: string) => `${id} ${plainName(manifest.doors.find((door) => door.id === id)?.name ?? "")}`;
+const unlinked = manifest.doors.filter((door) => !door.linked.length);
 ---
 
 <Play title="The sky" description="Every door is a star. Lines join doors whose projects are connected.">
-  <h1>The sky</h1>
-  <p>Every door is a star. Lines join doors whose projects are connected.</p>
-  <div data-play-panel="sky"></div>
-  <ul>
-    {manifest.links.map(([a, b]) => <li>{name(a)} and {name(b)}</li>)}
-  </ul>
-  <h2>All doors</h2>
-  <DoorLinks doors={manifest.doors} />
+  <div class="sky-page">
+    <h1>The sky</h1>
+    <p>Every door is a star, and a star lights when you visit its door. A line joins two doors whose projects are connected, and it brightens when both ends are lit. Gold outlines belong to the city, pale blue ones to the deck. The road you walked is drawn in rose.</p>
+    <div data-play-panel="sky"></div>
+    <noscript><p>The lights need JavaScript, because the record lives in your browser. Every star and line is listed below.</p></noscript>
+    <h2 data-play-text>Every line</h2>
+    <p>{manifest.links.length} pairs of doors are recorded as connected.</p>
+    <ul class="sky-pairs">
+      {manifest.links.map(([a, b]) => <li>{name(a)}, {name(b)}</li>)}
+    </ul>
+    <h2>Stars without lines</h2>
+    <p>{unlinked.length} doors have no recorded link, so nothing is drawn between them: {unlinked.map((door) => door.id).join(", ")}.</p>
+    <h2>Every star</h2>
+    <DoorLinks doors={manifest.doors} />
+  </div>
 </Play>
