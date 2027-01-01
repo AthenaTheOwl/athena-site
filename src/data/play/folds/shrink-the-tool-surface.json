@@ -1,0 +1,21 @@
+{
+  "essay": "shrink-the-tool-surface",
+  "keep": [1, 2, 3, 6, 15, 16, 17, 18, 35, 36, 40, 66, 67, 76, 77],
+  "openings": [
+    "tool manifest cloudflare api exposed to",
+    "endpoints over 2500 schema if every",
+    "the last line is the one",
+    "every tool definition attached to an",
+    "the second tax is worse and",
+    "the fix is to let the",
+    "the transcript never enters the models",
+    "everything else follows from that one",
+    "two generic tools lose endpointlevel permissions",
+    "cloudflares answer is to push the",
+    "the guarantee can survive the move",
+    "objection weaker models cannot write code",
+    "reply that is a real failure",
+    "give the model a shell and",
+    "keep the data in the room"
+  ]
+}

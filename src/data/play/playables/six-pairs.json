@@ -1,0 +1,21 @@
+{
+  "id": "six-pairs",
+  "title": "Which answer is better?",
+  "summary": "Judge a handful of short answer pairs, then find out how steady a judge you are.",
+  "doors": [
+    "25"
+  ],
+  "essay": "the-ruler-fails-its-own-gate",
+  "sources": [
+    {
+      "label": "Answer pairs and verdicts: LMSYS, MT-Bench human judgments, CC BY 4.0",
+      "url": "https://huggingface.co/datasets/lmsys/mt_bench_human_judgments",
+      "date": "read 2026-12-31"
+    },
+    {
+      "label": "Zheng and colleagues, Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "url": "https://arxiv.org/abs/2306.05685",
+      "date": "2023"
+    }
+  ]
+}

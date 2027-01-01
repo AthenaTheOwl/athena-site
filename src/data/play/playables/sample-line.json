@@ -1,0 +1,19 @@
+{
+  "id": "sample-line",
+  "title": "Twenty clean parts",
+  "summary": "Check parts on a line until you have seen enough, set a rule, and find out what gets past it when the machine drifts.",
+  "doors": [],
+  "essay": "sample-never-skip",
+  "sources": [
+    {
+      "label": "H. F. Dodge, A Sampling Inspection Plan for Continuous Production",
+      "url": "https://doi.org/10.1214/aoms/1177731420",
+      "date": "1943"
+    },
+    {
+      "label": "MIL-STD-1235B, which tabulates the plan",
+      "url": "https://everyspec.com/MIL-STD/MIL-STD-1100-1299/MIL-STD-1235B_25929/",
+      "date": "1981"
+    }
+  ]
+}
