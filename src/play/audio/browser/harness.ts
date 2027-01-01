@@ -16,9 +16,14 @@ async function render(seconds: number, plan: (mix: Mix, at: (time: number, run: 
   const jobs: [number, (now: number) => void][] = [];
   plan(mix, (time, run) => jobs.push([time, run]), ctx);
   jobs.sort((a, b) => a[0] - b[0]);
-  for (let now = 0; now < seconds; now += 0.2) {
+  const step = (now: number) => {
     while (jobs.length && jobs[0][0] <= now) jobs.shift()![1](now);
     mix.tick(now);
+  };
+  // Chromium can pause a render and schedule as it goes, as the live engine does. Firefox schedules it all first.
+  for (let now = 0; now < seconds; now += 0.25) {
+    if (now && "suspend" in ctx) void ctx.suspend(now).then(() => { step(ctx.currentTime); void ctx.resume(); });
+    else step(now);
   }
   return ctx.startRendering();
 }

@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // npx playwright test -c src/play/audio/browser
 // The harness tests use the source. The site tests use the built site, so run the build first.
 const root = "../../../..";
-const port = Number(process.env.PLAY_PORT ?? 4347);
+const port = Number(process.env.PLAY_PORT ?? 4387);
 
 export default defineConfig({
   testDir: ".",

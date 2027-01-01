@@ -29,7 +29,7 @@ export const city: Score = {
     },
   },
   pulse: {
-    level: 1.35, room: 0.08,
+    level: 1.07, room: 0.08,
     play(kit, { at }) {
       for (const beat of [0, 2]) thud(kit, { at: at + beat * BEAT, level: 0.14, note: 38, fade: 0.18 });
       for (let i = 0; i < 12; i++) { // three teeth to the beat
@@ -38,7 +38,7 @@ export const city: Score = {
     },
   },
   bass: {
-    level: 1.15, room: 0.05,
+    level: 1.02, room: 0.05,
     play(kit, { bar, at }) {
       const root = ROOTS[bar];
       const fifth = root + 7;
@@ -47,9 +47,9 @@ export const city: Score = {
       });
     },
   },
-  melody: { level: 4.68, room: 0.35, play: (kit, bar) => each(line, bar, (note, at) => strike(kit, { note: note + 12, at, level: 0.05, body: BOX, pan: -0.2 })) },
+  melody: { level: 3.72, room: 0.35, play: (kit, bar) => each(line, bar, (note, at) => strike(kit, { note: note + 12, at, level: 0.05, body: BOX, pan: -0.2 })) },
   lift: {
-    level: 2.43, room: 0.5,
+    level: 1.93, room: 0.5,
     play(kit, { bar, at }) {
       const chord = CHORDS[bar];
       [chord[3], chord[2], chord[1], chord[2]].forEach((note, beat) => strike(kit, { note: note + 12, at: at + beat * BEAT, level: 0.045, body: BELL, pan: beat % 2 ? 0.4 : -0.4 }));

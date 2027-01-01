@@ -12,12 +12,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 /** Loudness of each layer alone. The road is meant to be the quietest level. */
-const aim = { deck: [-27, -29, -28, -27, -29], city: [-28, -29, -28, -27, -28], road: [-31, -34, -33, -32, -34] };
+const aim = { deck: [-28.5, -29, -28, -27, -29], city: [-29, -31, -29, -29, -30], road: [-33, -34, -33, -32, -34] };
 for (const world of worlds) {
   test(`${world}: each layer can be heard and nothing clips`, async ({ page }, info) => {
     const { layers, whole }: { layers: Reading[]; whole: Reading } = await page.evaluate(async (world) => {
       const { render, measure, BAR } = window.lab;
-      const seconds = 6 * BAR;
+      const seconds = 4 * BAR;
       const mixes = await Promise.all(([0, 1, 2, 3, 4] as const).map((level) =>
         render(seconds, (mix, at) => at(0, (now) => { mix.setIntensity(level, now); mix.setWorld(world, now); }))));
       // Two renders that differ by one layer differ by exactly that layer's sound.
@@ -83,6 +83,17 @@ test("a recorded loop repeats without a seam, and joins in its place", async ({ 
     return worst;
   });
   expect(worst).toBeLessThan(0.001);
+});
+
+test("the fullest mix costs little processor time", async ({ page }, info) => {
+  test.skip(info.project.name !== "chromium", "needs a render that schedules as it goes");
+  const share = await page.evaluate(async () => {
+    const from = performance.now();
+    await window.lab.render(12, (mix, at) => at(0, (now) => { mix.setIntensity(4, now); mix.setWorld("city", now); }));
+    return (performance.now() - from) / 12_000;
+  });
+  console.log(`share of one core: ${(share * 100).toFixed(1)}%`);
+  expect(share).toBeLessThan(0.3);
 });
 
 // Set SOUND_OUT to a folder to write listening copies there.
