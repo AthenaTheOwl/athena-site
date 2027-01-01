@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:test": "astro build --mode test",
     "preview": "astro preview",
     "lint": "astro check",
     "test": "vitest run",

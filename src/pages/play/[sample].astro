@@ -1,0 +1,14 @@
+---
+// Built only in development and test modes, never for the live site.
+import Play from "../../layouts/Play.astro";
+
+export function getStaticPaths() {
+  return import.meta.env.MODE === "production" ? [] : [{ params: { sample: "sample" } }];
+}
+---
+
+<Play title="Sample" description="A plain scene for checking the engine.">
+  <h1>Sample</h1>
+  <div data-play-world="sample"></div>
+  <p data-play-text>The sample scene has a sign and a question.</p>
+</Play>

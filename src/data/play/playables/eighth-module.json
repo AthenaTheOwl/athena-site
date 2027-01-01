@@ -1,0 +1,11 @@
+{
+  "id": "eighth-module",
+  "title": "The second order",
+  "summary": "A shop lost $10 on its first item. The same customer wants another at the same price. Answer, then find out which shop you were in.",
+  "doors": [],
+  "essay": "the-eighth-module",
+  "sources": [
+    { "label": "FuelCell Energy, Form 10-K for fiscal 2026, Note 6", "url": "https://www.sec.gov/Archives/edgar/data/886128/000110465926138447/fcel-20261031x10k.htm", "date": "2026-12-17" },
+    { "label": "FuelCell Energy, fourth-quarter release", "url": "https://investor.fce.com/press-releases/press-release-details/2026/FuelCell-Energy-Reports-Full-Year-and-Fourth-Fiscal-Quarter-2026-Results-Advances-Data-Center-Deliveries-and-Manufacturing-Scale/default.aspx", "date": "2026-12-17" }
+  ]
+}
