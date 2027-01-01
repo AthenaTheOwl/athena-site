@@ -9,6 +9,8 @@ async function open(page: Page, setup: string): Promise<void> {
 }
 const state = (page: Page) => page.evaluate(() => window.engine.state);
 const level = (page: Page) => page.evaluate(() => window.lab.level());
+const waitForTone = (page: Page, peak: number) =>
+  expect.poll(() => page.evaluate((amplitude) => window.lab.toneError(amplitude), peak), { timeout: 20_000 }).toBeLessThan(0.005);
 const plain = "window.engine = new lab.SoundEngine(); engine.setWorld('deck')";
 
 test("is silent and makes no audio context before a gesture, then plays", async ({ page }) => {
@@ -84,7 +86,7 @@ test("volume runs from zero to one, and anything else is held to that", async ({
   await open(page, "window.engine = new lab.SoundEngine({ saveData: false, stems: () => [lab.stemSet({ bed: lab.toneStem() })] }); engine.setVolume(1); engine.setWorld('deck')");
   await page.click("#start");
   const full = 0.25 / Math.SQRT2; // the test tone
-  await expect.poll(() => level(page), { timeout: 20_000 }).toBeGreaterThan(full * 0.95);
+  await waitForTone(page, 0.25);
   for (const [volume, share] of [[5, 1], [0.5, 0.25], [NaN, 0.25], [-1, 0]]) {
     await page.evaluate((v) => window.engine.setVolume(v), volume);
     await expect.poll(async () => Math.abs((await level(page)) - full * share)).toBeLessThan(0.01);
@@ -115,9 +117,10 @@ test("recorded loops take over when ready, a fallback format is tried, and the s
   await open(page, `
     const missing = (n) => lab.stemSet({ bed: "/missing-" + n, pulse: "/missing-" + n + "-pulse" });
     window.engine = new lab.SoundEngine({ saveData: false, stems: (w) => w === "deck" ? [missing(1), lab.stemSet({ bed: lab.toneStem(0, 0.5) })] : w === "road" ? [missing(2)] : [] });
+    engine.setVolume(1);
     engine.setWorld("deck")`);
   await page.click("#start");
-  await expect.poll(() => level(page), { timeout: 20_000 }).toBeGreaterThan(0.2); // the tone is far louder than the score
+  await waitForTone(page, 0.5);
   await page.evaluate(() => window.engine.setWorld("road"));
   await expect.poll(() => level(page), { timeout: 20_000 }).toBeLessThan(0.1);
   await page.waitForTimeout(1000);

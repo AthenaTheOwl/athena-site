@@ -86,13 +86,14 @@ function wav(buffer: AudioBuffer): Blob {
   return new Blob([view], { type: "audio/wav" });
 }
 
+const toneHz = Math.round(hz(62) * LOOP) / LOOP;
+
 /** A steady tone as a stem file: a whole number of waves in the loop, with the repeat on both sides. */
 function toneStem(extra = 0, level = 0.25): string {
-  const cycles = Math.round(hz(62) * LOOP);
   const buffer = new AudioBuffer({ length: Math.round((LOOP + 2 * PAD) * RATE) + extra, numberOfChannels: 2, sampleRate: RATE });
   for (let c = 0; c < 2; c++) {
     const data = buffer.getChannelData(c);
-    for (let i = 0; i < data.length; i++) data[i] = level * Math.sin((2 * Math.PI * cycles * (i / RATE - PAD)) / LOOP);
+    for (let i = 0; i < data.length; i++) data[i] = level * Math.sin(2 * Math.PI * toneHz * (i / RATE - PAD));
   }
   return URL.createObjectURL(wav(buffer));
 }
@@ -122,7 +123,25 @@ function level(): number {
   return Math.sqrt(data.reduce((sum, x) => sum + x * x, 0) / data.length);
 }
 
-const lab = { render, measure, truePeak, Output, wav, toneStem, stemSet, loadSet, builtInStems, FileLayer, playCue, SoundEngine, Mix, onCaption, contexts, level, barTime, BAR, LOOP, PAD, RATE };
+/** Match the reference waveform at the output, independent of where the sample
+ * window starts. A loud note in the fallback score can match RMS alone. */
+function toneError(peak: number): number {
+  const tap = taps[taps.length - 1];
+  const data = new Float32Array(tap.fftSize);
+  tap.getFloatTimeDomainData(data);
+  const step = 2 * Math.PI * toneHz / tap.context.sampleRate;
+  let sine = 0, cosine = 0;
+  for (let i = 0; i < data.length; i++) {
+    sine += data[i] * Math.sin(i * step);
+    cosine += data[i] * Math.cos(i * step);
+  }
+  const phase = Math.atan2(cosine, sine);
+  let error = 0;
+  for (let i = 0; i < data.length; i++) error += (data[i] - peak * Math.sin(i * step + phase)) ** 2;
+  return Math.sqrt(error / data.length);
+}
+
+const lab = { render, measure, truePeak, Output, wav, toneStem, toneError, stemSet, loadSet, builtInStems, FileLayer, playCue, SoundEngine, Mix, onCaption, contexts, level, barTime, BAR, LOOP, PAD, RATE };
 export type Lab = typeof lab;
 declare global { interface Window { lab: Lab; engine: SoundEngine } }
 window.lab = lab;
