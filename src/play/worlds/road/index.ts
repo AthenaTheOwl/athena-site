@@ -120,7 +120,8 @@ const world: WorldModule = {
       scene.classList.remove("road-enter");
       void scene.offsetWidth;
       scene.classList.add("road-enter");
-      scene.querySelector<HTMLElement>(".stage-frame")?.focus({ preventScroll: true });
+      // On a phone the sign opens below the scene, so let focus bring the scene back into view.
+      scene.querySelector<HTMLElement>(".stage-frame")?.focus();
       const place = manifest.scenes.find((each) => each.id === `road-${here}`);
       next.announce(`${place?.title ?? ""}. Door ${here}, ${nameOf(here)}.`);
       void next.goTo("door");
