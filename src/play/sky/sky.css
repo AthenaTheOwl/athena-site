@@ -19,10 +19,11 @@
 .star:hover polygon, .star[aria-pressed="true"] polygon { transform: scale(1.35); }
 .star[aria-pressed="true"] { z-index: 2; }
 .star-number { margin-top: -2px; text-shadow: 0 1px 3px #120c5e, 0 0 3px #120c5e; }
-.star-name { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); display: none; padding: 0.25rem 0.6rem; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.25; font-weight: 600; width: max-content; max-width: 15rem; border-radius: 1.1em 0.7em 1.2em 0.6em / 0.8em 1.2em 0.7em 1.1em; pointer-events: none; }
-.star[data-edge="left"] .star-name { left: 0; transform: none; }
-.star[data-edge="right"] .star-name { left: auto; right: 0; transform: none; }
-.star:hover .star-name, .star:focus-visible .star-name, .star[aria-pressed="true"] .star-name { display: block; }
+/* Names stay readable to screen readers while they are out of sight. */
+.star-state, .star:not(:hover, :focus-visible, [aria-pressed="true"]) .star-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.star:is(:hover, :focus-visible, [aria-pressed="true"]) .star-name { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 0.25rem 0.6rem; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.25; font-weight: 600; width: max-content; max-width: 15rem; border-radius: 1.1em 0.7em 1.2em 0.6em / 0.8em 1.2em 0.7em 1.1em; pointer-events: none; }
+.star.star[data-edge="left"]:is(:hover, :focus-visible, [aria-pressed="true"]) .star-name { left: 0; transform: none; }
+.star.star[data-edge="right"]:is(:hover, :focus-visible, [aria-pressed="true"]) .star-name { left: auto; right: 0; transform: none; }
 .star:hover { z-index: 3; }
 
 .sky-side { display: grid; gap: 0.75rem; align-content: start; }
