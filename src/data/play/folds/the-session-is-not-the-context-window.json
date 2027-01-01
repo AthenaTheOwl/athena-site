@@ -1,0 +1,32 @@
+{
+  "essay": "the-session-is-not-the-context-window",
+  "keep": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 21, 24, 39, 40, 51, 52, 57, 58, 65, 66, 72, 73, 74],
+  "openings": [
+    "recovery record managed agent after a",
+    "harness gone replacement started with wakesessionid",
+    "anthropics engineers designed their managed agents",
+    "the design began with an anecdote",
+    "claude sonnet 45 the post says",
+    "the behavior was gone",
+    "the resets had become dead weight",
+    "the anecdote shows the problem with",
+    "the answer was to stop asking",
+    "a session the appendonly log of",
+    "a harness the loop that calls",
+    "a sandbox where code runs and",
+    "nothing in the loop is precious",
+    "compaction trimming and memoryfile writes are",
+    "a watch officer coming on duty",
+    "the design that makes the log",
+    "that can be a fine trade",
+    "the first explanation was that this",
+    "correct and the post says so",
+    "objection so the answer to compaction",
+    "reply keep the authorized record outside",
+    "objection the window is big enough",
+    "reply until the process dies",
+    "recovery record remaining fields",
+    "custodian of the session log the",
+    "the record ends there the next"
+  ]
+}
