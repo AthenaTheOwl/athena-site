@@ -1,0 +1,17 @@
+---
+import Play from "../../layouts/Play.astro";
+import DoorLinks from "../../components/play/DoorLinks.astro";
+import { manifest, worlds } from "../../play/manifest/build";
+import "../../play/worlds/city/city.css";
+
+const world = worlds.city;
+const doors = manifest.doors.filter((door) => door.world === "city");
+---
+
+<Play title={world.title} description={world.summary}>
+  <h1>{world.title}</h1>
+  <p>{world.summary}</p>
+  <div data-play-world="city"></div>
+  <h2>Doors here</h2>
+  <DoorLinks doors={doors} />
+</Play>

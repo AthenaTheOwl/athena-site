@@ -1,0 +1,9 @@
+---
+import type { DoorEntry } from "../../play/contracts";
+interface Props { doors: DoorEntry[] }
+const { doors } = Astro.props;
+---
+
+<ul>
+  {doors.map((door) => <li><a href={door.page}>Door {door.id}: {door.name}</a></li>)}
+</ul>

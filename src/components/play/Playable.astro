@@ -1,0 +1,14 @@
+---
+// Shows its slot as plain content. The interactive version replaces it once the script has mounted.
+import { manifest } from "../../play/manifest/build";
+
+interface Props { id: string }
+const { id } = Astro.props;
+if (!manifest.playables.some((playable) => playable.id === id)) {
+  throw new Error(`Playable "${id}" has no entry in src/data/play/playables`);
+}
+---
+
+<div data-playable={id}>
+  <div data-playable-fallback><slot /></div>
+</div>

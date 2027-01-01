@@ -1,0 +1,19 @@
+---
+import Play from "../../layouts/Play.astro";
+import DoorLinks from "../../components/play/DoorLinks.astro";
+import { manifest } from "../../play/manifest/build";
+import "../../play/sky/sky.css";
+
+const name = (id: string) => `${id} ${manifest.doors.find((door) => door.id === id)?.name}`;
+---
+
+<Play title="The sky" description="Every door is a star. Lines join doors whose projects are connected.">
+  <h1>The sky</h1>
+  <p>Every door is a star. Lines join doors whose projects are connected.</p>
+  <div data-play-panel="sky"></div>
+  <ul>
+    {manifest.links.map(([a, b]) => <li>{name(a)} and {name(b)}</li>)}
+  </ul>
+  <h2>All doors</h2>
+  <DoorLinks doors={manifest.doors} />
+</Play>

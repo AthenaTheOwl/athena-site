@@ -1,0 +1,18 @@
+---
+import Base from "../../layouts/Base.astro";
+import { manifest } from "../../play/manifest/build";
+
+export function getStaticPaths() {
+  return manifest.doors.map((door) => ({ params: { n: door.id }, props: { door } }));
+}
+const { door } = Astro.props;
+---
+
+<Base title={`Door ${door.id}: ${door.name} | Vignesh Gopalakrishnan`} description={door.hook}>
+  <article class="shell py-12 sm:py-16">
+    <p class="eyebrow">Door {door.id}</p>
+    <h1 class="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">{door.name}</h1>
+    <p class="mt-5 text-lg leading-8 text-stone-700">{door.hook}</p>
+    <p class="mt-6"><a href={door.repo}>View repository</a></p>
+  </article>
+</Base>

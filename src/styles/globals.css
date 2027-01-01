@@ -1,5 +1,12 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+@source not "../play";
+@source not "../pages/play";
+@source not "../components/play";
+@source not "../layouts/Play.astro";
+@source not "../data/play";
+@source not "../../tests-web";
+@source not "../../scripts/play";
 
 @theme {
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;

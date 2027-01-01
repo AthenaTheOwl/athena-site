@@ -1,0 +1,26 @@
+{
+  "deck": {
+    "title": "The deck",
+    "summary": "A rooftop at night. Look at the evidence at three stops, then make a call.",
+    "page": "/play/deck/"
+  },
+  "city": {
+    "title": "The clockwork city",
+    "summary": "Streets of brass and gaslight. Set the dials, run the model, then judge the result.",
+    "page": "/play/city/",
+    "doors": [
+      "03",
+      "04",
+      "05",
+      "06",
+      "10",
+      "17",
+      "21"
+    ]
+  },
+  "road": {
+    "title": "The road",
+    "summary": "A painted road under the stars. It passes every door and keeps the record.",
+    "page": "/play/road/"
+  }
+}
