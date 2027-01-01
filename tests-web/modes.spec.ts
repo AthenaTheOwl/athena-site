@@ -80,6 +80,10 @@ for (const touch of [true, false]) {
         const cases = page.locator(".city-act a").first();
         await act(cases);
         await expect(page.locator(".case :target")).toHaveCount(1);
+        // Opening the next URL aborts any outstanding import. First verify the actual
+        // door activity has mounted alongside the selected case and its fallback.
+        await expect(page.locator('[data-playable="settlement-rule"] .playable-host')).toBeAttached();
+        await expect(page.locator('[data-playable="settlement-rule"] [data-playable-fallback]')).toBeHidden();
         expect((await current(page)).log.filter((e) => e.k === "call.made")).toMatchObject([{ subject: "machine:shortfall-fee", confidence: 2 }]);
 
         await page.goto("/play/road/");

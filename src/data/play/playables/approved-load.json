@@ -1,0 +1,22 @@
+{
+  "id": "approved-load",
+  "title": "How much reached the meter?",
+  "summary": "Read two months of Texas approvals and metered peaks. Decide what a household can learn from that total.",
+  "doors": [
+    "22"
+  ],
+  "essay": "two-places-to-put-a-megawatt",
+  "sources": [
+    {
+      "label": "ERCOT Monthly Operational Overview, November 2026, page 9",
+      "url": "https://www.ercot.com/files/docs/2026/12/17/ERCOT-Monthly-Operational-Overview-November-2026.pdf#page=9",
+      "date": "2026-12-17"
+    },
+    {
+      "label": "ERCOT approvals and peaks, grid-silicon at 4247e91, October and November 2026",
+      "url": "https://github.com/AthenaTheOwl/grid-silicon/blob/4247e91cb04e3faef4dcd34995c830ecdfb02051/data/ercot-approved-load.json",
+      "date": "2026-12-25",
+      "commit": "4247e91cb04e3faef4dcd34995c830ecdfb02051"
+    }
+  ]
+}
