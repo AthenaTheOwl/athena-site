@@ -107,7 +107,13 @@ export function createStore(box: Box | null, now: () => string = () => new Date(
     record(world, event) {
       const item = structuredClone({ ...event, t: now(), world });
       if (!validEvent(item, false)) throw new TypeError("Invalid play event");
-      change((s) => ({ ...s, log: trimLog([...s.log, item]) }));
+      change((s) => {
+        // This forecast is scored only once. Check after reloading sibling tabs.
+        if (item.k === "call.made" && item.subject === "machine:extra-50"
+          && s.log.some(e => e.k === "call.made" && e.subject === item.subject
+            && (e.call === "keep" || e.call === "cut") && e.confidence)) return s;
+        return { ...s, log: trimLog([...s.log, item]) };
+      });
     },
     setPrefs(patch) {
       change((s) => {

@@ -1,5 +1,6 @@
 ---
 import { caseSection } from "../../play/cases";
+import * as extra from "../../play/extra-50/case";
 import Playable from "../../components/play/Playable.astro";
 import Base from "../../layouts/Base.astro";
 import { manifest } from "../../play/manifest/build";
@@ -15,6 +16,10 @@ const related = manifest.doors.filter((other) => door.linked.includes(other.id))
 const essays = manifest.essays.filter((essay) => essay.doors.includes(door.id));
 const lines = Object.entries(door.lines);
 const cases = [
+  ...(door.id === "17" ? [{
+    id: "extra-50", question: extra.question, calls: Object.values(extra.deals), sources: extra.sources,
+    evidence: "The extra 50. As the supplier you collect a fee on each part the buyer declines. A spare sells for $50, costs $30 to make and costs you $3 to hold. The simulation compares fees of $65 and $20.",
+  }] : []),
   ...manifest.jobs.filter((job) => job.caseDoor === door.id).map((job) => ({
     ...job, evidence: job.steps.find((step) => step.door === door.id)?.text,
     sources: job.steps.flatMap((step) => step.sources),
@@ -43,6 +48,7 @@ const playable = manifest.playables.find((item) => item.id === door.playable);
         <dl>
           {job.calls.map((call) => <div id={caseSection(job.id, call)} tabindex="-1"><dt>{call.label}</dt><dd>{call.reply}</dd></div>)}
         </dl>
+        {job.id === "extra-50" && <a href="/play/extra-50/">Open The extra 50</a>}
         <h3>Sources</h3>
         <ul>
           {job.sources.map((source) => <li><a href={source.url}>{source.label}</a>, {source.date}</li>)}

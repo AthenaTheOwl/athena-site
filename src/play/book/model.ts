@@ -1,5 +1,6 @@
-import type { Confidence, DoorEntry, DoorId, EssayEntry, Figures, Manifest, Save, SoundWorld } from "../contracts";
+import type { Choice, Confidence, DoorEntry, DoorId, EssayEntry, Figures, Manifest, Save, SoundWorld } from "../contracts";
 import { count, plainName } from "../sky/names";
+import * as extra from "../extra-50/case";
 import { eventsOf, visits, type Visit } from "./record";
 
 export interface DoorField { door: DoorEntry; visit?: Visit }
@@ -24,10 +25,15 @@ export function readBook(manifest: Source, save: Readonly<Save>): Book {
   const seen = visits(save.log);
   const doors = manifest.doors.map((door) => ({ door, visit: seen.get(door.id) }));
 
-  const asked = [
+  const asked: (Omit<CallField, "entries"> & { id: string; calls: Choice[] })[] = [
     ...manifest.jobs.map((job) => ({ ...job, subject: "job:" + job.id, href: `/play/${job.world}/?job=${encodeURIComponent(job.id)}` })),
     ...manifest.machines.map((machine) => ({ ...machine, subject: "machine:" + machine.id, href: "/play/city/?job=" + encodeURIComponent(machine.id) })),
   ];
+  // A single case joins the book once signed, without opening the other machines.
+  if (extra.signed(save)) asked.push({
+    id: "extra-50", title: extra.title, subject: extra.subject, question: extra.question,
+    href: "/play/extra-50/", calls: Object.values(extra.deals),
+  });
   const fields = new Map<string, CallField>();
   for (const { subject, title, question, href } of asked) fields.set(subject, { subject, title, question, href, entries: [] });
   for (const event of eventsOf(save.log, "call.made")) {

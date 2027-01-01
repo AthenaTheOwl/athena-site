@@ -31,6 +31,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Check the extra 50 media inventory and both notices
+        run: node scripts/play/extra-50/media.mjs
+
       - name: Every job and machine has a source and a reply per choice
         run: node scripts/play/check-content.mjs
 
