@@ -7,6 +7,7 @@ export default defineConfig({
   testDir: "tests-web",
   fullyParallel: true,
   workers: 4,
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "line",
   use: { baseURL: `http://localhost:${port}` },

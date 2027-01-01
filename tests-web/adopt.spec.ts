@@ -21,7 +21,7 @@ test("sound keeps running across play pages, home, an essay and the back button"
   await page.getByRole("link", { name: "Enter with sound" }).click();
   await expect(page.locator("h1")).toHaveText("The deck");
   await mark(page);
-  // The silent engine has no clock, so this test brings its own.
+  // The site's own audio clock is private, so this test adds one beside it.
   await page.locator("h1").click();
   await page.evaluate(async () => {
     const audio = ((window as any).__audio = new AudioContext());
@@ -33,6 +33,7 @@ test("sound keeps running across play pages, home, an essay and the back button"
     await expect.poll(() => page.evaluate(() => (window as any).__audio.currentTime)).toBeGreaterThan(before);
     before = await page.evaluate(() => (window as any).__audio.currentTime);
     expect(await page.evaluate(() => (window as any).__audio.state)).toBe("running");
+    await expect.poll(() => page.evaluate(() => window.__play!.sound.state)).toBe("running");
     await expect(page.locator("#play-hud [data-sound]")).toHaveText("Mute");
     await expect(page.locator("#play-hud")).toHaveCount(1);
   };
@@ -119,6 +120,9 @@ test("sound choices are kept, and a reload offers to resume", async ({ page }) =
   await button.click();
   await button.click();
   await expect(button).toHaveText("Turn sound on");
+  // The second press came while sound was still starting. It must stay off.
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.__play!.sound.state)).not.toBe("running");
   await page.reload();
   await expect(button).toHaveText("Turn sound on");
 });
