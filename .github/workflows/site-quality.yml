@@ -44,24 +44,31 @@ jobs:
         run: npm test
 
       - name: Build the site as it ships
+        id: build
         run: npm run build
 
       - name: Bundle and file budgets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/play/check-budgets.mjs
 
       - name: Existing pages carry no play script
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/play/check-classic.mjs
 
       - name: Internal links on the play and door pages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/play/check-links.mjs
 
       - name: Install browsers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npx playwright install --with-deps chromium firefox
 
       - name: Build with the test page
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run build:test
 
       - name: Browser tests in Chromium and Firefox
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:web
 
       - name: Keep pictures and failure traces
