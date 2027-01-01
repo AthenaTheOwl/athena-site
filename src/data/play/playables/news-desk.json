@@ -1,0 +1,22 @@
+{
+  "id": "news-desk",
+  "title": "This week's news",
+  "summary": "Run or hold eight headlines for one week's issue, with a date behind a button. Then take one more on deadline.",
+  "doors": [
+    "18"
+  ],
+  "essay": "the-date-is-the-first-fact",
+  "sources": [
+    {
+      "label": "ai-field-brief, 2026-W41 and 2026-W40 issues",
+      "url": "https://github.com/AthenaTheOwl/ai-field-brief/blob/main/briefs/2026-W41/brief.md",
+      "date": "2026-10",
+      "commit": "40c01cd"
+    },
+    {
+      "label": "The Register on the United Airlines story",
+      "url": "https://www.theregister.com/2008/09/10/online_news_farce_drops_united_stock/",
+      "date": "2008-09-10"
+    }
+  ]
+}

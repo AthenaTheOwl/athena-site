@@ -1,0 +1,14 @@
+{
+  "id": "late-furnace",
+  "title": "A furnace that takes four years",
+  "summary": "Order heat for a cold room when every order takes four years to arrive. Then try again with the order book open. An invented model.",
+  "doors": [],
+  "essay": "the-corrective-loop-is-slower",
+  "sources": [
+    {
+      "label": "The corrective loop is slower than the forcing loop, for the thermostat and furnace image. The model is invented.",
+      "url": "/essays/the-corrective-loop-is-slower/",
+      "date": "2026-09-22"
+    }
+  ]
+}
