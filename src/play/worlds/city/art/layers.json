@@ -1,1 +1,65 @@
-[]
+[
+ {
+  "file": "sky-01.webp",
+  "layer": "sky",
+  "depth": 0.1,
+  "x": 0,
+  "y": 0,
+  "width": 2240,
+  "height": 740
+ },
+ {
+  "file": "far-01.webp",
+  "layer": "far",
+  "depth": 0.3,
+  "x": 0,
+  "y": 0,
+  "width": 2300,
+  "height": 740
+ },
+ {
+  "file": "far-02.webp",
+  "layer": "far",
+  "depth": 0.3,
+  "x": 2300,
+  "y": 0,
+  "width": 400,
+  "height": 740
+ },
+ {
+  "file": "near-01.webp",
+  "layer": "near",
+  "depth": 0.62,
+  "x": 0,
+  "y": 0,
+  "width": 2300,
+  "height": 740
+ },
+ {
+  "file": "near-02.webp",
+  "layer": "near",
+  "depth": 0.62,
+  "x": 2300,
+  "y": 0,
+  "width": 1140,
+  "height": 740
+ },
+ {
+  "file": "street-01.webp",
+  "layer": "street",
+  "depth": 1,
+  "x": 0,
+  "y": 0,
+  "width": 2300,
+  "height": 900
+ },
+ {
+  "file": "street-02.webp",
+  "layer": "street",
+  "depth": 1,
+  "x": 2300,
+  "y": 0,
+  "width": 1900,
+  "height": 900
+ }
+]

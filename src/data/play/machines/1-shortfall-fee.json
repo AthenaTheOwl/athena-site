@@ -1,0 +1,41 @@
+{
+  "id": "shortfall-fee",
+  "door": "17",
+  "title": "The shortfall fee",
+  "question": "Where does the fee stop moving money and start costing both sides?",
+  "text": "A buyer needs 300 units but has promised to take more. For each unit short of the promise the buyer pays the supplier a fee. Units cost $50 each, and a spare one costs the buyer $5 to store. Set the fee and the promise, then see what the buyer orders. All of these amounts are invented for the exercise.",
+  "calls": [
+    {
+      "id": "moves-money",
+      "label": "The fee only moves money between them",
+      "outcome": "Right below $55",
+      "reply": "Below $55 a unit the buyer orders 300 and pays the fee. Every dollar the buyer pays, the supplier receives, so the pair keeps $21,000 whatever the fee is."
+    },
+    {
+      "id": "both-lose",
+      "label": "Both sides would do better with a lower fee",
+      "outcome": "Right above $55",
+      "reply": "Above $55 the buyer takes units nobody needs, because buying and storing one costs $55. With a promise of 350 the pair keeps $19,100 in place of $21,000. Any fee from $18 to $54 leaves each of them better off than that."
+    },
+    {
+      "id": "protects",
+      "label": "A higher fee protects the supplier",
+      "outcome": "True only up to $55",
+      "reply": "It does up to $55. One dollar more and the fee is never paid. With a promise of 350 the supplier drops from $8,750 to $6,850."
+    }
+  ],
+  "sources": [
+    {
+      "label": "procurement-negotiation-lab: 06-minimum-volume.json",
+      "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab/blob/8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad/scenarios/06-minimum-volume.json",
+      "date": "2026-12-22",
+      "commit": "8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad"
+    },
+    {
+      "label": "procurement-negotiation-lab: minimumVolume.ts",
+      "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab/blob/8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad/packages/engine/src/learn/minimumVolume.ts",
+      "date": "2026-12-22",
+      "commit": "8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "delivery-plan",
+  "door": "04",
+  "title": "The granary's delivery plan",
+  "question": "Fuel went up. Is it worth changing the plan?",
+  "text": "A plan feeds 77,000 people in Syria through 12 road legs at the lowest cost. Then diesel rises 40 percent, as the World Food Programme reported in September 2026. Nobody knows how much of the freight bill is fuel. Changing the plan costs $250 once. Set the fuel share and how long the prices last. The network is a teaching case from 2021, and the $250 is an assumption.",
+  "calls": [
+    {
+      "id": "keep",
+      "label": "Keep the plan",
+      "outcome": "Right for most settings",
+      "reply": "At half fuel, a new plan saves 31 cents a day. It would take 807 days to earn back $250."
+    },
+    {
+      "id": "change",
+      "label": "Change the plan",
+      "outcome": "Right when fuel is most of the bill",
+      "reply": "If the whole freight bill moves with diesel, a new plan saves $118.93 a day and has paid for itself after 3 days."
+    },
+    {
+      "id": "measure",
+      "label": "Get a better fuel figure first",
+      "outcome": "Right near the turning point",
+      "reply": "Over 7 days the answer turns between a 65 and a 70 percent fuel share. Near there, the fuel figure is worth more than a new route."
+    }
+  ],
+  "sources": [
+    {
+      "label": "world-food-program-robust-simulator: syria_diesel.py",
+      "url": "https://github.com/AthenaTheOwl/world-food-program-robust-simulator/blob/4b44e854380cc9b1e210281c46d4d0aa7ea3ba67/reports/syria_diesel.py",
+      "date": "2026-12-20",
+      "commit": "4b44e854380cc9b1e210281c46d4d0aa7ea3ba67"
+    },
+    {
+      "label": "world-food-program-robust-simulator: syria_wfp",
+      "url": "https://github.com/AthenaTheOwl/world-food-program-robust-simulator/tree/4b44e854380cc9b1e210281c46d4d0aa7ea3ba67/data/examples/syria_wfp",
+      "date": "2026-12-20",
+      "commit": "4b44e854380cc9b1e210281c46d4d0aa7ea3ba67"
+    },
+    {
+      "label": "World Food Programme, October 2026 brief, page 1",
+      "url": "https://docs.wfp.org/api/documents/WFP-0000176818/download/#page=1",
+      "date": "2026-10"
+    }
+  ]
+}

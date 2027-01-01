@@ -2,16 +2,55 @@
 import Play from "../../layouts/Play.astro";
 import DoorLinks from "../../components/play/DoorLinks.astro";
 import { manifest, worlds } from "../../play/manifest/build";
+import { MACHINES, type Values } from "../../play/worlds/city/machines";
 import "../../play/worlds/city/city.css";
 
 const world = worlds.city;
 const doors = manifest.doors.filter((door) => door.world === "city");
+
+// The same sums the machines run, worked out for a few settings each.
+const settings: Record<string, [string, Values][]> = {
+  "shortfall-fee": [["$35 fee, 350 promised", { fee: 35, minimum: 350 }], ["$55 fee, 350 promised", { fee: 55, minimum: 350 }], ["$65 fee, 350 promised", { fee: 65, minimum: 350 }]],
+  "delivery-plan": [["50% fuel, 7 days", { share: 50, days: 7 }], ["70% fuel, 7 days", { share: 70, days: 7 }], ["100% fuel, 2 days", { share: 100, days: 2 }], ["100% fuel, 7 days", { share: 100, days: 7 }]],
+  warehouses: [["Sites 4 and 7, 17% arrives", { open: 72, share: 17 }], ["Sites 4 and 7, 18% arrives", { open: 72, share: 18 }], ["Sites 2, 4 and 8, all of it arrives", { open: 138, share: 100 }]],
+  "two-fits": [["Price, copied one day late", { half: 0, lag: 1 }], ["Price, copied 30 days late", { half: 0, lag: 30 }], ["Computing power, copied 30 days late", { half: 1, lag: 30 }]],
+};
+const machines = MACHINES.flatMap((machine) => {
+  const copy = manifest.machines.find((m) => m.id === machine.id);
+  if (!copy) return [];
+  const rows = settings[machine.id].map(([name, values]) => {
+    const best = copy.calls.find((c) => machine.judge(values, c.id).outcome === "right") ?? copy.calls.find((c) => machine.judge(values, c.id).outcome === "partly")!;
+    return { name, reading: machine.reading(values), best: best.label, reply: machine.judge(values, best.id).reply };
+  });
+  return [{ copy, rows }];
+});
 ---
 
 <Play title={world.title} description={world.summary}>
-  <h1>{world.title}</h1>
-  <p>{world.summary}</p>
-  <div data-play-world="city"></div>
-  <h2>Doors here</h2>
-  <DoorLinks doors={doors} />
+  <div class="city">
+    <h1>{world.title}</h1>
+    <p>{world.summary}</p>
+    <div data-play-world="city"></div>
+    <section class="city-plain" data-play-text aria-labelledby="city-text">
+      <h2 id="city-text">The machines in plain text</h2>
+      <p>Each machine has settings, a result and a question. These are the same sums the machines run.</p>
+      {machines.map(({ copy, rows }) => (
+        <article>
+          <h3>{copy.title}</h3>
+          <p>{copy.text}</p>
+          <p><strong>{copy.question}</strong></p>
+          <div class="city-scroll" tabindex="0" role="region" aria-label={`Results: ${copy.title}`}>
+            <table>
+              <thead><tr><th scope="col">Setting</th><th scope="col">What happens</th><th scope="col">Best call, and why</th></tr></thead>
+              <tbody>{rows.map((row) => <tr><th scope="row">{row.name}</th><td>{row.reading}</td><td><strong>{row.best}.</strong> {row.reply}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <dl>{copy.calls.map((call) => <><dt>{call.label}</dt><dd>{call.outcome}. {call.reply}</dd></>)}</dl>
+          <p class="city-sources">Sources: {copy.sources.map((s) => <><a href={s.url}>{s.label}</a> ({s.commit ? `${s.commit.slice(0, 7)}, ` : ""}{s.date}) </>)}</p>
+        </article>
+      ))}
+    </section>
+    <h2>Doors here</h2>
+    <DoorLinks doors={doors} />
+  </div>
 </Play>
