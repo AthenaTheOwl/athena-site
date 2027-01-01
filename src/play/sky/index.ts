@@ -87,8 +87,8 @@ const panel: PanelModule = {
         if (!button) {
           button = h("button", { type: "button", class: "star", "data-door": id, onclick: () => pick(id, false) },
             s("svg", { viewBox: "0 0 40 40", "aria-hidden": "true" }, s("polygon", { points: SPARK })),
-            h("span", { class: "star-number", "aria-hidden": "true" }, id),
-            h("span", { class: "star-name", "aria-hidden": "true" }, plainName(name)));
+            h("span", { class: "star-number" }, id), " ",
+            h("span", { class: "star-name" }, plainName(name)), h("span", { class: "star-state" }));
           buttons.set(id, button);
           field.append(button);
         }
@@ -100,7 +100,7 @@ const panel: PanelModule = {
         button.dataset.edge = across < margin ? "left" : across > 1 - margin ? "right" : "";
         button.toggleAttribute("data-near", near.has(id));
         button.setAttribute("aria-pressed", String(id === selected));
-        button.setAttribute("aria-label", `Door ${id}, ${plainName(name)}, ${stateOf(star)}, ${star.door.linked.length ? count(star.door.linked.length, "link") : "no links"}`);
+        button.querySelector(".star-state")!.textContent = `, ${stateOf(star)}, ${star.door.linked.length ? count(star.door.linked.length, "link") : "no links"}`;
         button.tabIndex = id === first ? 0 : -1;
         // Stars lit since the last look arrive one after another.
         if (star.lit && !shown.has(id)) { button.style.setProperty("--wait", `${Math.min(order, 24) * 90}ms`); order += 1; }
