@@ -24,7 +24,7 @@ export default defineConfig({
     {
       name: "touch",
       testMatch: "phone.spec.ts",
-      use: { ...devices["iPhone 13 mini"], viewport: { width: 375, height: 812 } },
+      use: { ...devices["iPhone 13 Mini"], browserName: "webkit", hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } },
     },
   ],
   webServer: {

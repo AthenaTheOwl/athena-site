@@ -29,6 +29,7 @@ for (const route of [...playRoutes.filter((r) => r !== SAMPLE), ...doorPages]) {
       ...manifest.doors.filter(other => door.linked.includes(other.id)).map(other => other.page),
       ...manifest.essays.filter(essay => essay.doors.includes(door.id)).map(essay => `/essays/${essay.slug}/`),
       ...manifest.jobs.filter(job => job.caseDoor === door.id).flatMap(job => job.steps.flatMap(step => step.sources.map(source => source.url))),
+      ...manifest.machines.filter(machine => machine.door === door.id).flatMap(machine => machine.sources.map(source => source.url)),
       ...manifest.playables.filter(item => item.id === door.playable).flatMap(item => item.sources.map(source => source.url)),
     ].filter(Boolean);
     const actual = await article.locator("a[href]").evaluateAll(links => links.map(link => link.getAttribute("href")));

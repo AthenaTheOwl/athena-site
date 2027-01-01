@@ -5,6 +5,7 @@ import { playRoutes } from "./site";
 for (const route of [...playRoutes, "/doors/22/"]) {
   test(`touch at 375px on ${route}`, async ({ page }) => {
     await page.goto(route);
+    expect(await page.evaluate(() => navigator.maxTouchPoints)).toBeGreaterThan(0);
     await settle(page);
     const width = () => page.evaluate(() => document.documentElement.scrollWidth);
     expect(await width()).toBeLessThanOrEqual(375);

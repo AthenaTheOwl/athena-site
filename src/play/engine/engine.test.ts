@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cameraFor, ease, fit } from "./camera";
+import { cameraFor, ease, fit, travelSeconds } from "./camera";
 import { QualityMeter } from "./quality";
 
 const second = (meter: QualityMeter, ms: number) => Array.from({ length: 60 }, () => meter.push(ms)).pop();
@@ -38,4 +38,16 @@ test("easing covers the same ground at any frame rate", () => {
   for (let i = 0; i < 30; i += 1) slow = ease(slow, 100, 1 / 30);
   for (let i = 0; i < 60; i += 1) fast = ease(fast, 100, 1 / 60);
   expect(slow).toBeCloseTo(fast, 6);
+});
+
+test("a 1,120-unit deck crossing takes 2.8 seconds even at two frames per second", () => {
+  let distance = 0;
+  const start = 200;
+  for (let now = 500; now <= 3000; now += 500) {
+    distance += 400 * travelSeconds(now, now - 500, start);
+  }
+  expect(distance).toBeCloseTo(1120);
+  expect(travelSeconds(100, 50, start)).toBe(0);
+  // Returning from a hidden tab starts a new frame interval.
+  expect(travelSeconds(10_016, 10_000, start)).toBeCloseTo(0.016);
 });

@@ -16,7 +16,7 @@
 .play-mode label { display: inline-grid; grid-template-columns: auto 1fr; gap: 0 .6rem; min-height: 44px; margin: .2rem 1.25rem .2rem 0; cursor: pointer; }
 .play-mode span { grid-column: 2; font-size: .9rem; color: #b8c3d8; }
 .play-mode input { width: 1.2rem; height: 1.2rem; margin: .28rem 0 0; accent-color: #9fe0d6; }
-.play-mode input:focus-visible { outline: 3px solid #ffd479; outline-offset: 3px; }
+.play-mode input:focus { outline: 3px solid #ffd479; outline-offset: 3px; }
 .play-mode label:has(:checked) { color: #ffd479; }
 html[data-play-mode="reduced"] *, html[data-play-mode="reduced"] *::before, html[data-play-mode="reduced"] *::after {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;

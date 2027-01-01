@@ -1,5 +1,5 @@
 import type { CreateStage, LayerSpec, Spot, Stage, View, Walker } from "../contracts";
-import { cameraFor, ease, fit, HEIGHT } from "./camera";
+import { cameraFor, ease, fit, HEIGHT, travelSeconds } from "./camera";
 import { Dialogue } from "./dialogue";
 import { keyIsTaken } from "./keys";
 import { QualityMeter } from "./quality";
@@ -52,7 +52,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   const walker: Walker & { y: number } = { x: scene.start, y: scene.groundAt(scene.start), facing: 1, moving: false };
   const owl = { x: scene.start - 80, y: walker.y - 190, speaking: false };
   const held = new Set<string>();
-  let walk: { x: number; done: () => void } | null = null;
+  let walk: { x: number; started: number; done: () => void } | null = null;
   let near: Spot | null = null;
   let using = false;
   let box = { width: 1, height: 1 };
@@ -139,8 +139,10 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     prompt.hidden = !near || dialogue.open;
   };
 
-  const step = (dt: number) => {
+  const step = (animationDt: number, travelDt: number) => {
     const way = dialogue.open ? 0 : ([...held].some((k) => RIGHT.has(k)) ? 1 : 0) - ([...held].some((k) => LEFT.has(k)) ? 1 : 0);
+    // Held keys must not skip over a stop after a long frame.
+    const dt = way || !walk ? animationDt : travelDt;
     const before = walker.x;
     const reach = (scene.speed ?? 320) * dt;
     if (way) {
@@ -166,10 +168,11 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     request = reduced ? 0 : requestAnimationFrame(tick);
     const ms = now - last;
     if (meter.quality.fps === 30 && ms < 30) return;
+    const travelDt = walk ? travelSeconds(now, last, walk.started) : 0;
     last = now;
-    const dt = Math.min(ms / 1000, 0.1);
+    const dt = Math.min(Math.max(0, ms) / 1000, 0.1);
     if (!reduced) time += dt;
-    step(dt);
+    step(dt, travelDt);
     scene.update?.(dt, { x: camera, width: view.width, height: HEIGHT, time, motion: ctx.motion, quality: meter.quality });
     findNear();
     draw();
@@ -198,7 +201,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   const walkTo = (x: number): Promise<void> => {
     endWalk();
     if (reduced) { jump(x); return Promise.resolve(); }
-    return new Promise((done) => { walk = { x: Math.min(scene.width, Math.max(0, x)), done }; });
+    return new Promise((done) => { walk = { started: performance.now(), x: Math.min(scene.width, Math.max(0, x)), done }; });
   };
   const use = async (spot: Spot) => {
     if (using || signal.aborted) return;
