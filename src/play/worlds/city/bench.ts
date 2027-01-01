@@ -1,12 +1,14 @@
+// SPDX-License-Identifier: MIT
 // The workbench: set the dials, run the machine, make a call, hear why. All words and controls are HTML.
 import type { Confidence, MachineCopy, Running, WorldContext } from "../../contracts";
+import { BAR, BEAT, sceneClock } from "../../clock";
 import { caseSection } from "../../cases";
 import { box, gear, INK, type G } from "./brass";
 import { cityBeat, turning } from "./motion";
 import { startValues, type Control, type Machine, type Values, type Verdict } from "./machines";
 
 const SURE: [Confidence, string][] = [[1, "Not sure"], [2, "Fairly sure"], [3, "Sure"]];
-const RUN_SECONDS = 3, TELL_SECONDS = 1.6;
+const RUN_SECONDS = BAR, TELL_SECONDS = 2 * BEAT;
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
@@ -19,6 +21,7 @@ export interface BenchOptions { machine: Machine; copy: MachineCopy; page: strin
 
 export function openBench(host: HTMLElement, { machine, copy, page, ctx, onCall, onClose }: BenchOptions): Running {
   const ended = new AbortController(), { signal } = ended, reduced = ctx.mode !== "full";
+  const clock = sceneClock(ctx.sound);
   const values: Values = startValues(machine);
   const root = make("section", "city-bench");
   root.setAttribute("aria-label", copy.title);
@@ -55,7 +58,7 @@ export function openBench(host: HTMLElement, { machine, copy, page, ctx, onCall,
   const tick = (now: number) => {
     request = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
-    if (!reduced && phase !== "set") { time += dt; dirty = true; }
+    if (!reduced && phase !== "set") { time = clock.seconds(); dirty = true; }
     if (phase === "run") { run = Math.min(1, run + dt / RUN_SECONDS); if (run === 1) ask(); }
     if (phase === "told" && told < 1) told = Math.min(1, told + dt / TELL_SECONDS);
     if (dirty) { dirty = false; paint(); }
@@ -134,10 +137,10 @@ export function openBench(host: HTMLElement, { machine, copy, page, ctx, onCall,
     else if (/^[1-9]$/.test(e.key)) { const b = act.querySelectorAll<HTMLButtonElement>("ol button")[Number(e.key) - 1]; if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } else if (phase === "set" && e.key === "1") { e.preventDefault(); e.stopPropagation(); pull(); } }
   }, { signal });
   const sizes = new ResizeObserver(resize); sizes.observe(canvas);
-  const start = () => { last = performance.now(); request = requestAnimationFrame(tick); };
+  const start = () => { clock.resume(); last = performance.now(); request = requestAnimationFrame(tick); };
   resize(); set(); start(); root.scrollIntoView({ block: "start" });
   return {
-    pause() { if (!paused) { paused = true; cancelAnimationFrame(request); } },
+    pause() { if (!paused) { clock.pause(); paused = true; cancelAnimationFrame(request); } },
     resume() { if (paused && !signal.aborted) { paused = false; start(); } },
     destroy() { if (signal.aborted) return; ended.abort(); cancelAnimationFrame(request); sizes.disconnect(); canvas.width = canvas.height = 0; root.remove(); },
   };

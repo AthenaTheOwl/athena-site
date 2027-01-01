@@ -1,1 +1,51 @@
-<p class="shell pb-14 text-lg text-stone-700">You can also <a href="/play/">walk through the doors</a>.</p>
+---
+/* SPDX-License-Identifier: MIT */
+import tokens from "../../../packages/night-shift/tokens.css?raw";
+const art = "/play/extra-50/media/";
+---
+<style is:inline set:html={tokens}></style>
+<section class="entrance" aria-label="Night Shift">
+  <div class="harbour" aria-hidden="true">
+    {["harbour","clock","landing","tram","clerk"].map(layer => <img class={layer} alt="" src={art+layer+".webp"} />)}
+  </div>
+  <div class="invitation">
+    <p class="initials">Vignesh Gopalakrishnan &nbsp; / &nbsp; Portfolio</p>
+    <h2>Night Shift</h2>
+    <p>I build models and write about the people who live with the results. Make a call in one of my models. Then change a rule and see when you’d be right.</p>
+    <nav aria-label="Explore the portfolio">
+      <a tabindex="0" href="/play/#cases">Cases</a>
+      <a tabindex="0" title="Chips, grid, agents and mechanisms" href="/play/#subjects">Subjects</a>
+      <a tabindex="0" title="Find a project by its job" href="/play/#crew">Crew</a>
+      <a tabindex="0" href="#read">Just read</a>
+    </nav>
+  </div>
+</section>
+<style>
+@font-face{font-family:Barlow;src:url('/play/extra-50/media/BarlowSemiCondensed-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Barlow;src:url('/play/extra-50/media/BarlowSemiCondensed-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.entrance{position:relative;background:var(--ink);color:var(--paper);overflow:hidden;isolation:isolate;font:500 clamp(20px,1.7vw,29px)/1.38 var(--sans);display:grid;align-items:center;min-height:100svh}
+.invitation{padding:6vw;width:55%}
+.initials{text-transform:uppercase;letter-spacing:.12em;color:var(--ice);font-weight:700;font-size:max(16px,.71em)}
+h2{font:700 clamp(80px,8.6vw,174px)/.99 var(--sans);margin:.21em 0;letter-spacing:-.035em}
+.invitation p{max-width:27em;text-wrap:pretty}
+nav{display:flex;align-items:center;gap:1.15em;margin-top:1.5em;flex-wrap:wrap}
+nav a{display:flex;align-items:center;justify-content:center;font-size:max(18px,.9em);font-weight:700;color:var(--ice);min-height:48px;text-decoration:underline;text-underline-offset:6px}
+nav a:first-child{padding:.65em 1.45em;color:var(--ink);background:var(--paper);border-radius:5px;text-decoration:none}
+nav a:focus-visible{outline:3px solid var(--paper);outline-offset:5px}
+.harbour{position:absolute;width:55%;inset:0 0 0 auto;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 29%);overflow:hidden}
+.harbour img{position:absolute;height:100%;width:100%;object-fit:cover}
+.harbour .clock{height:79%;width:79%;object-fit:contain;top:6%;left:8%;opacity:.83}
+.harbour .landing{width:98%;height:auto;right:-2%;bottom:2%;object-fit:contain}
+.harbour .tram{width:59%;height:41%;top:42%;left:10%;object-fit:contain}
+.harbour .clerk{width:33%;height:60%;right:2%;bottom:calc(3% + 7.2vw);object-fit:contain;object-position:bottom}
+@media(max-width:880px){
+ .entrance{display:flex;flex-direction:column;min-height:100svh;justify-content:center}
+ .harbour{position:relative;width:100%;height:clamp(192px,38svh,380px);mask-image:linear-gradient(#000 80%,transparent)}
+ .invitation{width:100%;padding:18px 6vw 44px}.harbour .clerk{bottom:calc(2% + 12vw)}
+ .initials{letter-spacing:.055em}
+ h2{font-size:clamp(64px,14vw,92px)}
+ nav{gap:.9em;margin-top:1em}
+ nav a:first-child{padding:.5em .8em}
+}
+@media(max-width:380px){nav{gap:.64em}nav a:first-child{padding:.4em .6em}}
+</style>

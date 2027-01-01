@@ -1,189 +1,198 @@
 # SPDX-License-Identifier: MIT
-# Original geometry for the overnight port. Rendered artwork CC BY 4.0.
-"""The night tally clerk. Coordinates in local perch units, facing -Y."""
-
-from math import cos, sin, pi, radians
-import bpy
-import bmesh
+"""Original late-shift bookkeeper. Art CC BY 4.0. Coordinates face -Y."""
+from math import pi, sin, cos, radians
+import bpy, bmesh
 from mathutils import Matrix, Vector
 
 
-def build(m, turn=0):
-    """Add the freestanding clerk to the current collection using the host palette."""
-    collection = bpy.context.collection
-    head = Matrix.Translation((-.045, -.055, 2.165)) @ Matrix.Rotation(
-        radians(-16-24*turn), 4, 'Z') @ Matrix.Rotation(radians(-9+13*turn), 4, 'Y') @ Matrix.Rotation(
-        radians(17*turn), 4, 'X')
-    body = Matrix.Rotation(radians(5), 4, 'Z')
-    frame = body
+def build(m, box, rod, turn=0):
+    """Turn from the departing freight to the caller over one beat."""
+    def rot(angle, axis):
+        return Matrix.Rotation(radians(angle), 4, axis)
 
-    def solid(name, mat, rings):
-        # All rings are ordered alike, including mirrored pairs. Close both ends.
+
+    def solid(label, mat, rings, smooth=True):
         n = len(rings[0])
-        vertices = [frame @ Vector(p) for ring in rings for p in ring]
-        faces = [(i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j)
-                 for i in range(len(rings)-1) for j in range(n)]
-        faces += [tuple(range(n)), tuple(range(len(vertices)-n, len(vertices)))]
-        mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(vertices, [], faces)
+        verts = [frame @ Vector(q) for row in rings for q in row]
+        faces = [(i+j,i+(j+1)%n,i+(j+1)%n+n,i+j+n)
+                 for i in range(0,len(verts)-n,n) for j in range(n)]
+        faces.extend([tuple(range(n)),tuple(range(len(verts)-n,len(verts)))])
+        mesh = bpy.data.meshes.new(label)
+        mesh.from_pydata(verts, [], faces)
         bm = bmesh.new()
         bm.from_mesh(mesh)
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         bm.to_mesh(mesh)
         bm.free()
         mesh.materials.append(m[mat])
-        for p in mesh.polygons:
-            p.use_smooth = len(p.vertices) == 4
-        obj = bpy.data.objects.new(name, mesh)
-        collection.objects.link(obj)
+        if smooth:
+            for p in mesh.polygons:
+                p.use_smooth = len(p.vertices)==4
+        obj = bpy.data.objects.new(label, mesh)
+        bpy.context.collection.objects.link(obj)
         return obj
 
-    def oval(name, mat, x, y, z, a, b, c, slope=0):
+
+    def angles(n=64):
+        return [i*2*pi/n for i in range(n)]
+
+
+    def shell(color, profile, n=64):
+        solid('Turned shell', color, [[(w*cos(t),offset+d*sin(t),z) for t in angles(n)]
+                                     for z,w,d,offset in profile])
+
+
+    def lens(x,z,color,profile):
+        solid('Machined lens',color,[[(x+r*cos(t),-d,z+r*sin(t)) for t in angles()]
+                                     for d,r in profile])
+
+
+    def panel(s,color,points,front,thickness=.07,camber=.01,slope=0,curve=0):
+        # Fold around a cylinder, then roll the hem to catch the rim lights.
+        u,v = [sum(column)/len(points) for column in zip(*points)]
         rings = []
-        for j in range(-9, 10):
-            u = j * pi / 19
-            rings.append([(x+a*cos(u)*cos(t), y+b*cos(u)*sin(t)+slope*sin(u),
-                           z+c*sin(u)) for t in angles(40)])
-        return solid(name, mat, rings)
+        for scale, delta in [(.925,-thickness),(1,-.7*thickness),(1,-.012),
+                             (.967,0),(.8,.35*camber),(.45,.82*camber),(.1,camber)]:
+            row=[]
+            for x,z in points:
+                a,b = u+(x-u)*scale,v+(z-v)*scale
+                row.append((a*s,-front-delta+slope*a+curve*a*a,b))
+            rings.append(row)
+        solid('Folded plate',color,rings)
 
-    def angles(n):
-        return [2*pi*j/n for j in range(n)]
 
-    def roundel(name, mat, x, z, profile):
-        # Cross-section given as (distance forward, radius).
-        return solid(name, mat, [[(x+r*cos(t), -d, z+r*sin(t)) for t in angles(64)]
-                                  for d, r in profile])
+    def wire(p,q,r,c):
+        rod(frame@Vector(p),frame@Vector(q),r,c,24)
 
-    def curve(pts):
-        pts = [Vector(p) for p in pts]
-        result = []
-        for i, b in enumerate(pts):
-            a, c, d = pts[i-1], pts[(i+1) % len(pts)], pts[(i+2) % len(pts)]
-            for t in (0, .25, .5, .75):
-                result.append(b + .5*t*((c-a) + t*((2*a-5*b+4*c-d) +
-                                                        t*(3*b-a-3*c+d))))
-        return result
 
-    def plate(name, mat, s, pts, depth, thickness, crown=.055, bend=None):
-        # Soft pressed edge with a slightly domed face.
-        edge = curve(pts)
-        centre = sum(edge, Vector((0, 0))) / len(edge)
-        rings = []
-        for scale, h in ((.8, -thickness), (.95, -thickness*.9), (1, -thickness*.45),
-                         (1, -.018), (.976, 0), (.91, min(.014, crown*.37)), (.70, crown*.68),
-                         (.4, crown*.92), (.12, crown)):
-            ring = []
-            for p in edge:
-                x, z = centre.lerp(p, scale)
-                ring.append((s*x, -depth-h+(bend(x, z) if bend else 0), z))
-            rings.append(ring)
-        solid(name, mat, rings)
+    def rivet(x,d,z,r):
+        lens(x,z,'silver',[(d-.042,r),(d,r),(d+.009,.82*r)])
+        lens(x,z,'black',[(d+.008,.38*r),(d+.011,.38*r)])
 
-    oval('Abdomen', 'navy', 0, .04, .981, .704, .57, .794)
-    oval('Collar', 'silver', 0, 0, 1.485, .548, .478, .137)
-    oval('Crop', 'ivory', 0, -.192, .951, .59, .379, .658)
 
-    for s in (-1, 1):
-        # Ankle bushings, three articulated gripping toes and a rear claw.
-        x = s*.318
-        oval('Hock', 'navy', x, 0, .26, .145, .158, .213)
-        oval('Boot', 'silver', x, -.043, .176, .163, .179, .092)
-        oval('Heel', 'navy', x, .113, .075, .115, .207, .075)
-        for j in (-1, 0, 1):
-            rings = []
-            length = .442-.066*abs(j)
-            for t, width, z, height in ((0, .048, .119, .047), (.16, .074, .117, .081),
-                                         (.55, .082, .092, .092), (.82, .075, .074, .074),
-                                         (.96, .053, .047, .047), (1, .023, .019, .019)):
-                rings.append([(x+j*(.095+.085*t)+width*cos(a), -.04-length*t,
-                               z+height*sin(a)) for a in angles(20)])
-            solid('Talon', 'silver', rings)
-            oval('Instep', 'blue', x+.127*j, -.161, .161, .072, .115, .059, .043)
-
-        # A flipper-like stack of overlapping enamel flight covers.
-        def wing(x, z):
-            return 1.07*(x-.63) + .34*(z-1.1)**2
-        plate('Flight case', 'navy', s, [(.405, 1.564), (.687, 1.485), (.838, 1.148),
-              (.841, .732), (.754, .284), (.535, .444), (.414, .756), (.343, 1.207)],
-              .309, .245, .067, wing)
-        primary = [(.467, 1.36), (.775, 1.206), (.835, .79),
-                   (.751, .32), (.603, .457), (.467, .835)]
-        secondary = [(.426, 1.441), (.743, 1.388), (.849, 1.048),
-                     (.733, .566), (.537, .703), (.433, 1.057)]
-        mantle = [(.401, 1.526), (.632, 1.517), (.803, 1.325),
-                  (.762, 1.075), (.601, .865), (.421, 1.01), (.333, 1.289)]
-        for i, (name, edge) in enumerate((('Primary', primary), ('Secondary', secondary),
-                                         ('Mantle', mantle))):
-            d = .394+i*.081
-            plate(name+' seal', 'navy', s, [(x, z-.023) for x, z in edge],
-                  d-.022, .118, .036, wing)
-            plate(name, 'blue', s, edge, d, .09, .05, wing)
-
-        # Rounded metal fastener seated normal to the sloping wing.
-        frame = body @ Matrix.Translation((s*.649, -.576, 1.265)) @ Matrix.Rotation(
-            radians(49*s), 4, 'Z')
-        roundel('Shoulder pivot', 'silver', 0, 0, [(-.05, .069), (.009, .069),
-                                                   (.021, .057), (.024, .043)])
-        roundel('Shoulder recess', 'navy', 0, 0, [(.018, .031), (.026, .027)])
+    # Lean torso, overlap the breast shields like a folded fan.
+    body = frame = Matrix.Translation((.13,0,0)) @ rot(-11,'Z') @ rot(-3,'Y')
+    shell('navy',[(-.7,.26,.36,.2),(-.15,.63,.52,.15),(.85,1,.77,0),
+                  (1.66,1.16,.82,0),(1.96,1.09,.76,0),(2.18,.7,.57,0),(2.27,.31,.3,0)])
+    for z,w,c in [(2.02,.72,'black'),(2.15,.72,'silver'),(2.24,.69,'navy'),(2.32,.66,'silver')]:
+        shell(c,[(z-.09,w-.05,.58,0),(z-.03,w,.61,0),(z+.04,w,.61,0),(z+.06,w-.02,.58,0)])
+    for i in range(6):
+        w = .59+i*.055
+        z = .08+i*.316
+        pts=[(-w,z+.27),(-.9*w,z+.44),(0,z+.31),(.9*w,z+.44),(w,z+.27),
+             (.65*w,z+.07),(.13*w,z-.2),(0,z-.22),(-.13*w,z-.2),(-.65*w,z+.07)]
+        panel(1,'navy',pts,.8+i*.045,.17,.035,0,.47)
+        panel(1,'silver' if i<3 else 'ivory',[(x*.978,z+.031) for x,z in pts],.832+i*.045,.126,.038,0,.47)
+    for s in (-1,1):
+        # Tapered, overlapping flight covers with split tips.
+        for i in range(6):
+            z = -.2+i*.38
+            w = 1.22+i*.062
+            pts=[(.66,z+.47),(.84,z+.79),(1.18,z+.73),(w,z+.42),(w+.08,z-.23),
+                 (w+.06,z-.51),(w-.12,z-.23),(w-.14,z-.36),(.8,z+.06)]
+            if i==5:
+                pts=[(.58,2.04),(.8,2.26),(1.13,2.18),(1.38,2.01),(1.53,1.64),
+                     (1.5,1.3),(1.23,1.5),(1.26,1.33),(.86,1.63)]
+            d=1.24+i*.068
+            panel(s,'black',pts,d,.34,.08,.898)
+            panel(s,'blue' if i in (5,4) else 'navy',[(x-.01,y+.046) for x,y in pts],d+.04,.22,.079,.898)
+        frame = body @ Matrix.Translation((s*1.034,-.72,1.937)) @ rot(43*s,'Z')
+        lens(0,0,'silver',[(-.13,.179),(.046,.179),(.066,.153)])
+        lens(0,0,'black',[(.059,.12),(.074,.12)])
+        rivet(0,.088,0,.073)
+        if s>0:
+            for i in range(3):
+                z = -.264-i*.082
+                panel(1,'ivory',[(-.088,z),(.29,z-.088),(.303,z-.131),(-.086,z-.043)],.042,.046)
         frame = body
-        if s == 1:
-            for h in (1.057, 1.122):
-                plate('Service stripe', 'silver', s, [(.509, h), (.643, h+.053),
-                      (.654, h+.025), (.52, h-.029)], .605, .054, .004, wing)
 
-    # A stack of curved bib plates protects the counter mechanism.
-    for i, (z, w) in enumerate(((.745, .346), (.961, .406), (1.18, .428))):
-        pts = [(-w, z+.116), (0, z+.196), (w, z+.116), (.8*w, z-.019),
-               (0, z-.163), (-.8*w, z-.019)]
-        depth = .655+.048*i
-        def curl(x, z):
-            return .832*x*x+.691*(z-.99)**2
-        plate('Bib seal', 'navy', 1, [(x, h-.016) for x, h in pts],
-              depth-.019, .119, .022, curl)
-        plate('Bib', 'ivory', 1, pts, depth, .101, .029, curl)
-    roundel('Badge socket', 'navy', 0, 1.235, [(.715, .108), (.79, .11),
-                                               (.805, .099), (.809, .086)])
-    roundel('Ready light', 'light', 0, 1.235, [(.806, .052), (.82, .05), (.824, .032)])
+    # Chest counter and a brass-free bank of four mechanical drums.
+    for w,h,d,c in [(.826,.425,1.067,'black'),(.76,.372,1.103,'silver'),(.68,.298,1.133,'navy')]:
+        o=box(0,-d,1.53,w,.11,h,c,.036)
+        o.matrix_world = body @ Matrix.Translation(o.location)
+    for i in range(4):
+        x=(i-1.5)*.156
+        wire((x-.062,-1.158,1.54),(x+.062,-1.158,1.54),.119,'black')
+        for j in range(3):
+            z=1.54+.061*(j-1)
+            wire((x-.032,-1.28+abs(j-1)*.017,z),(x+.028,-1.28+abs(j-1)*.017,z),.008,'ivory' if i<3 else 'lit')
 
-    frame = head
-    oval('Helmet', 'blue', 0, .013, .015, .983, .667, .722)
-    for s in (-1, 1):
-        plate('Ear vane', 'navy', s, [(.392, .486), (.787, .746), (.965, .879),
-              (.934, .497), (.842, .199), (.604, .186)], .173, .235, .094)
-        plate('Ear inset', 'silver', s, [(.562, .497), (.851, .733), (.894, .731),
-              (.805, .366), (.668, .31)], .268, .119, .041)
-        oval('Receiver', 'navy', s*.912, .038, .006, .109, .245, .253)
-        oval('Receiver cap', 'silver', s*.993, .038, .006, .043, .175, .182)
-
-        # The cheeks nest inside the tufts, tapering to the beak at centre.
-        shield = [(-.043, .327), (.158, .516), (.487, .595), (.797, .504),
-                  (.944, .346), (.951, .025), (.82, -.298), (.534, -.504),
-                  (.217, -.567), (.017, -.456), (-.061, -.208)]
-        def wrap(x, z):
-            return .77*(x-.448)**2+.53*z*z
-        plate('Face gasket', 'navy', s, [(x*1.046, z*1.062) for x, z in shield],
-              .621, .236, .074, wrap)
-        plate('Faceplate', 'ivory', s, shield, .689, .158, .072, wrap)
-
-        x = s*.428
-        roundel('Gimbal', 'navy', x, 0, [(.399, .409), (.688, .421), (.716, .411),
-                                          (.731, .382)])
-        roundel('Lens bezel', 'silver', x, 0, [(.681, .392), (.728, .396),
-                                                (.763, .376), (.772, .356), (.771, .34)])
-        roundel('Eye cup', 'blue', x, 0, [(.732, .349), (.775, .35), (.805, .337),
-                                           (.824, .306), (.823, .29)])
-        roundel('Lens', 'black', x, 0, [(.8, .303), (.836, .3), (.873, .249),
-                                          (.897, .177), (.908, .119), (.914, .03)])
-        iris = x-.039
-        roundel('Iris', 'light', iris, .014, [(.872, .202), (.907, .204),
-                                               (.924, .19), (.929, .177)])
-        roundel('Aperture', 'black', iris, .014, [(.908, .151), (.933, .147),
-                                                   (.957, .108), (.967, .031)])
-        oval('Catchlight', 'light', iris-.059, -.957, .082, .039, .013, .039)
-    # Short, downturned bill with a raised central ridge.
-    rings = []
-    for z, half, d, length in ((-.083, .045, .724, .04), (-.125, .105, .756, .1),
-                                (-.186, .136, .815, .136), (-.26, .119, .845, .139),
-                                (-.34, .084, .87, .105), (-.446, .016, .891, .022)):
-        rings.append([(half*cos(a), -d+length*sin(a), z) for a in angles(12)])
-    solid('Bill', 'navy', rings)
+    # The wide shot includes locking feet with two forward claws and a heel.
+    for side in (-1,1):
+        frame = body @ Matrix.Translation((side*.46,0,0)) @ rot(side*12,'Z')
+        shell('navy',[(-.97,.22,.24,0),(-.74,.176,.2,0),(-.49,.19,.22,0),(-.24,.24,.25,0)])
+        shell('silver',[(-.82,.22,.225,0),(-.72,.22,.225,0),(-.68,.189,.2,0)])
+        shell('black',[(-1.072,.29,.452,-.092),(-.98,.309,.46,-.102),(-.884,.227,.39,-.086)])
+        lens(0,-.948,'silver',[(.426,.113),(.511,.113),(.526,.092)])
+        for toe in (-1,1):
+            wire((toe*.113,-.28,-.978),(toe*.212,-.583,-1.015),.089,'ivory')
+            wire((toe*.212,-.583,-1.015),(toe*.224,-.67,-1.086),.064,'silver')
+    head = frame = Matrix.Translation((-.093,-.15,2.934)) @ (
+        rot(-37+18*turn,'Z') @ rot(-1-4*turn,'Y') @ rot(13-9*turn,'X'))
+    shell('navy',[(-.71,.51,.44,0),(-.59,.81,.61,0),(-.18,1.06,.779,0),
+                  (.24,1.073,.81,0),(.509,.924,.693,0),(.69,.69,.511,0),
+                  (.759,.394,.334,0),(.79,.09,.159,0)])
+    for s in (-1,1):
+        # Crown vanes point back and up. The near ear has a bolted splice.
+        vane=[(.44,.517),(.78,.78),(1.27,1.258),(1.23,.87),(1.11,.542),
+              (1.218,.658),(1.13,.21),(.78,.046)]
+        panel(s,'navy',vane,.39,.26,.051,.31)
+        panel(s,'blue',[(.558,.554),(1.208,1.12),(1.133,.72),(.88,.304)],.44,.184,.048,.31)
+        panel(s,'silver',[(.777,.645),(1.147,1.047),(1.003,.671),(.816,.507)],.49,.097,.012,.31)
+        if s==1:
+            panel(s,'silver',[(.753,.76),(.812,.824),(1.199,.681),(1.169,.593)],.55,.18,.014,.31)
+            for x in [.864,1.095]:
+                rivet(x,.594-.31*x,.767-.34*(x-.864),.032)
+        # A dark facial disc under ivory feathers. Eyes recessed under a steel visor.
+        shield=[(-.05,.24),(.22,.544),(.63,.53),(.965,.44),(1.083,.19),
+                (.991,-.152),(.79,-.452),(.41,-.705),(.168,-.726),(-.059,-.479)]
+        panel(s,'silver',shield,.94,.27,.061,0,.499)
+        panel(s,'black',[(x*.975,z*.945+.025) for x,z in shield],.967,.14,.047,0,.499)
+        for i in range(3):
+            a=.235+i*.201
+            z=-.396+.102*i
+            pts=[(a-.111,z+.054),(a+.172,z+.171),(a+.287,z+.215),
+                 (a+.227,z-.03),(a-.028,z-.365),(a-.067,z-.134)]
+            panel(s,'ivory' if i!=1 else 'silver',pts,1.033+.022*i,.133,.043,0,.486)
+        x=s*.476
+        lens(x,0,'navy',[(.612,.385),(.92,.396),(.972,.36),(.991,.311)])
+        lens(x,0,'silver',[(.936,.329),(.984,.329),(1.016,.303),(1.021,.27)])
+        lens(x,0,'black',[(1,.282),(1.031,.274),(1.076,.202),(1.097,.124),(1.105,.036)])
+        iris = x-.034+.088*turn
+        lens(iris,-.026,'lit',[(1.076,.127),(1.105,.131),(1.114,.123)])
+        lens(iris,-.026,'light',[(1.106,.102),(1.117,.098)])
+        lens(iris,-.026,'black',[(1.11,.09),(1.129,.085),(1.138,.059),(1.142,.018)])
+        lens(iris-.033,.001,'light',[(1.137,.018),(1.143,.018)])
+        brow=[(.003,.346),(.239,.485),(.629,.595),(1.214,.649),(1.097,.451),(.847,.228),
+              (.477,.114),(.142,.105)]
+        panel(s,'navy',[(x,z-.079) for x,z in brow],1.151,.267,.046,0,.279)
+        panel(s,'ivory',brow,1.19,.177,.048,0,.279)
+        panel(s,'blue',[(.04,.43),(.352,.703),(.753,.712),(1.159,.687),
+                         (.74,.564),(.286,.438),(.032,.303)],1.018,.4,.049,0,.331)
+        for i in range(3):
+            x=.697+.106*i
+            z=.436+.044*i
+            panel(s,'navy',[(x,z),(x+.058,z+.029),(x+.067,z-.036),(x+.011,z-.073)],1.268,.137,.005,0,.279)
+        frame=head @ Matrix.Translation((1.017*s,.003,-.039)) @ rot(90*s,'Z')
+        lens(0,0,'black',[(-.1,.396),(.106,.384),(.12,.332)])
+        lens(0,0,'silver',[(.073,.343),(.144,.333),(.17,.296)])
+        lens(0,0,'navy',[(.159,.248),(.189,.244)])
+        for t in angles(6):
+            rivet(.264*cos(t),.189,.264*sin(t),.026)
+        lens(0,0,'blue',[(.185,.151),(.204,.137)])
+        lens(0,0,'lit',[(.201,.059),(.218,.053)])
+        frame=head
+    # Hooked bill. Two shells meet in a fine seam.
+    shell('black',[(-.709,.006,.013,-1.265),(-.509,.11,.147,-1.257),
+                   (-.278,.187,.196,-1.206),(-.098,.172,.169,-1.151),
+                   (.127,.085,.104,-1.079),(.182,.025,.036,-1.031)],12)
+    for s in (-1,1):
+        wire((.117*s,-1.306,-.192),(.08*s,-1.293,-.092),.017,'silver')
+    # Swivel microphone, one exposed lead, dark windscreen.
+    for a,b in [((1.216,-.011,-.117),(1.198,-.28,-.48)),
+                ((1.198,-.28,-.48),(.992,-.699,-.693)),((.992,-.699,-.693),(.588,-1.05,-.663))]:
+        wire(a,b,.031,'silver')
+        wire((a[0]+.026,a[1],a[2]-.061),(b[0]+.026,b[1],b[2]-.061),.019,'black')
+    wire((.74,-.941,-.674),(.453,-1.163,-.653),.077,'navy')
+    wire((.514,-1.117,-.657),(.433,-1.178,-.651),.081,'silver')
+    wire((.433,-1.178,-.651),(.387,-1.216,-.646),.074,'black')

@@ -22,23 +22,32 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]));
 
-test("sound keeps running across play pages, home, an essay and the back button", async ({ page }) => {
-  await page.goto("/play/");
+test("sound keeps running across play pages, home, an essay and the back button", async ({ page, browserName }) => {
+  await page.goto("/play/#walk");
   await page.getByRole("link", { name: "Enter with sound" }).click();
   await expect(page.locator("h1")).toHaveText("The deck");
   await mark(page);
   // The site's own audio clock is private, so this test adds one beside it.
   await page.locator("h1").click();
-  await page.evaluate(async () => {
+  // Windows WebKit ships without Web Audio. Exercise its real silent port
+  // through the same navigation, and require the live clock on other engines.
+  const silent = browserName === "webkit" && process.platform === "win32"
+    && await page.evaluate(() => typeof AudioContext === "undefined");
+  if (!silent) await page.evaluate(async () => {
     const audio = ((window as any).__audio = new AudioContext());
     await audio.resume();
   });
   let before = 0;
   const running = async () => {
     expect(await same(page)).toBe(true);
-    await expect.poll(() => page.evaluate(() => (window as any).__audio.currentTime)).toBeGreaterThan(before);
-    before = await page.evaluate(() => (window as any).__audio.currentTime);
-    expect(await page.evaluate(() => (window as any).__audio.state)).toBe("running");
+    if (silent) {
+      expect(await page.evaluate(() => window.__play!.sound.beat)).toBeNull();
+      expect(await page.evaluate(() => typeof AudioContext)).toBe("undefined");
+    } else {
+      await expect.poll(() => page.evaluate(() => (window as any).__audio.currentTime)).toBeGreaterThan(before);
+      before = await page.evaluate(() => (window as any).__audio.currentTime);
+      expect(await page.evaluate(() => (window as any).__audio.state)).toBe("running");
+    }
     await expect.poll(() => page.evaluate(() => window.__play!.sound.state)).toBe("running");
     await expect(page.locator("#play-hud [data-sound]")).toHaveText("Mute");
     await expect(page.locator("#play-hud")).toHaveCount(1);

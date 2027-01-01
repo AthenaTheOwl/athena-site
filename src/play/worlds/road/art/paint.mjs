@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Painters for the sky and the road. Run by bake.mjs in a browser page; nothing here ships to visitors.
 let seed = 41;
 export const reseed = (n) => { seed = n >>> 0; };

@@ -1,0 +1,33 @@
+---
+/* SPDX-License-Identifier: MIT */
+import { stacks } from "../../play/shelf";
+---
+<section id="shelf" class="station">
+  <h2>The shelf</h2>
+  {stacks.map(stack => <a tabindex="0" href={"#" + stack.start}>{stack.heading}</a>)}
+  <a tabindex="0" href="#crew">Back to the crew</a>
+</section>
+{stacks.map(stack => (
+  <>
+    {stack.pages.map(page => (
+      <section id={page.id} class="station">
+        <h2>{page.question}</h2>
+        <p>{page.text}</p>
+        <a tabindex="0" href={page.left.url}>{page.left.label}</a>
+        <a tabindex="0" href={page.right.url}>{page.right.label}</a>
+        {page.next ? <a tabindex="0" href={"#" + page.nextId}>{page.next}</a> :
+          stack.entries.length > 0 && <a tabindex="0" href={"#" + stack.entries[0].id}>Favourites · {stack.heading}</a>}
+        <a tabindex="0" href="#shelf">Back to the shelf</a>
+      </section>
+    ))}
+    {stack.entries.map(entry => (
+      <section id={entry.id} class="station">
+        <h2>{stack.heading}</h2>
+        <a tabindex="0" href={entry.url}>{entry.title}</a>
+        {entry.next && <a tabindex="0" href={"#" + entry.nextId}>{entry.next}</a>}
+        <a tabindex="0" href={"#" + stack.start}>{stack.pages[0].question}</a>
+        <a tabindex="0" href="#shelf">Back to the shelf</a>
+      </section>
+    ))}
+  </>
+))}

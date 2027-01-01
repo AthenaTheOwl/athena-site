@@ -18,9 +18,10 @@ function doorField({ door, visit }: DoorField): HTMLElement {
 function sure(entry: CallEntry): HTMLElement {
   const level = entry.confidence;
   if (level === undefined) return blank();
+  if (typeof entry.figures.certaintyPercent === "number") return h("span", { class: "book-sure" }, entry.figures.certaintyPercent+"%");
   return h("span", { class: "book-sure" },
     h("span", { class: "book-boxes", "aria-hidden": "true" }, ...[1, 2, 3].map((n) => h("i", { "data-on": n <= level }))),
-    typeof entry.figures.certaintyPercent === "number" ? `${entry.figures.certaintyPercent}%` : `${SURE[level]}, ${level} of 3`);
+    `${SURE[level]}, ${level} of 3`);
 }
 
 function callField(field: CallField): HTMLElement {
@@ -29,7 +30,7 @@ function callField(field: CallField): HTMLElement {
     row(i ? `Your call, time ${i + 1}` : "Your call", h("span", { class: "book-ink" }, entry.choice)),
     row("How sure", sure(entry)),
     row("What came back", h("span", {}, h("strong", {}, `${capital(entry.outcome)}.`), entry.reply ? ` ${entry.reply}` : "")),
-    Object.keys(entry.figures).length ? row("Figures then", figureLine(entry.figures)) : null,
+    entry.figures.forecast !== 1 && Object.keys(entry.figures).length ? row("Figures then", figureLine(entry.figures)) : null,
     entry.doors.length ? row("Doors", entry.doors.join(", ")) : null,
     row("Made", `${plainDate(entry.t)}, ${PLACE[entry.world]}`),
   )) : [h("dl", { class: "book-entry" }, row("Your call", blank()), row("How sure", blank()))];
@@ -48,9 +49,19 @@ function alsoOnRecord(book: Book): HTMLElement | null {
   return items.length ? h("section", {}, h("h2", {}, "Also on record"), h("ul", {}, ...items.map((item) => item.node))) : null;
 }
 
+export function calibration(book: Book) {
+  const first = book.calls.map(f => f.entries[0]?.figures).filter(f => f?.forecast === 1 && (f.correct === 1 || f.correct === 0));
+  const lines = [50,60,80,95].flatMap(n => {
+    const group = first.filter(f => f.certaintyPercent === n);
+    return group.length ? [`At ${n}% confidence, ${group.filter(f => f.correct === 1).length} of ${group.length} held up.`] : [];
+  });
+  if (first.length < 2) lines.push("You need several first calls to see a pattern. Replays and practice stay out.");
+  return lines;
+}
+
 const panel: PanelModule = {
   mount(host, ctx) {
-    const owl = perchOwl(ctx.motion);
+    const owl = perchOwl(ctx.motion, ctx.sound);
     const foot = h("div", { class: "book-foot" });
 
     const offer = (focus = false) => {
@@ -86,6 +97,8 @@ const panel: PanelModule = {
             h("div", {}, h("dt", {}, "Started"), h("dd", {}, save.log.length ? plainDate(book.startedAt) : blank())),
             h("div", {}, h("dt", {}, "Kept in"), h("dd", {}, ctx.state.persistent ? "This browser only" : "This page only")))),
         ...(ctx.state.persistent ? [] : [h("p", { class: "book-warning", role: "status" }, "Your browser is blocking storage. This record will be lost when you close or reload the page. Save a copy if you want to keep it.")]),
+        h("section", {}, h("h2", {}, "How often did your calls hold up?"),
+          ...calibration(book).map(line => h("p", { class: "book-calibration" }, line))),
         h("section", {}, h("h2", {}, "Calls"),
           h("p", {}, book.calls.length ? `${answered} of ${book.calls.length} made. Each call keeps the choice and how sure you were.` : "No questions are open yet. Calls you make will be written here."),
           ...book.calls.map(callField)),

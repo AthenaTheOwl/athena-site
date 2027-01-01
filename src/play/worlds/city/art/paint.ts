@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Paints the street's still layers. Runs only in bake.mjs, never on the site.
 import { GROUND, QUAY, STREET, WIDTH } from "../plan";
 
@@ -101,9 +102,9 @@ const layers: Record<string, () => HTMLCanvasElement> = {
 };
 
 declare global { interface Window { paint(name: string): string[] } }
-/** Returns the layer as WebP strips no wider than 2300. */
+/** Returns the layer as lossless PNG strips no wider than 2300. */
 window.paint = (name) => {
   const whole = layers[name](), out: string[] = [];
-  for (let x = 0; x < whole.width; x += 2300) out.push(canvas(Math.min(2300, whole.width - x), whole.height, (c) => c.drawImage(whole, -x, 0)).toDataURL("image/webp", 0.8));
+  for (let x = 0; x < whole.width; x += 2300) out.push(canvas(Math.min(2300, whole.width - x), whole.height, (c) => c.drawImage(whole, -x, 0)).toDataURL("image/png"));
   return out;
 };

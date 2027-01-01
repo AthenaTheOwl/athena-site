@@ -11,20 +11,24 @@
     "upstream_url": null,
     "licence": "CC BY 4.0",
     "checked_on": "2027-01-01",
-    "sha256": "f8cae7c77991761f7f42e311311b925decb02da452b10fbdaf675654a44dfe9f",
-    "bytes": 36284,
+    "sha256": "ec2a035a5be3431d8cd3f22d66401eb895422d3792fe6592dac1b4aa318eee4a",
+    "bytes": 32350,
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
       },
       {
         "path": "scripts/play/extra-50/owl.py",
-        "sha256": "257f4b52f8b728194cc06838399bc51b3510ea3a0b33a2b98fa29f1fc6fbfe2a"
+        "sha256": "9281e47e80d833e67c6ea0b6cd0082e191351b79ed2ce61b3da000f3f136146f"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -45,11 +49,15 @@
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -74,11 +82,15 @@
       },
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -99,11 +111,15 @@
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -124,11 +140,15 @@
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -149,11 +169,15 @@
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -174,11 +198,15 @@
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -194,20 +222,24 @@
     "upstream_url": null,
     "licence": "CC BY 4.0",
     "checked_on": "2027-01-01",
-    "sha256": "24c34553e1b8f7c78f6c743b2477d861d8e058dced1f51bbb9fc04cbb53ec62a",
-    "bytes": 17482,
+    "sha256": "c23393b7b91eaf0fdd3609b72f2afa7dc104294a9b79c869ee229593c5904b8f",
+    "bytes": 78060,
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
       },
       {
         "path": "scripts/play/extra-50/owl.py",
-        "sha256": "257f4b52f8b728194cc06838399bc51b3510ea3a0b33a2b98fa29f1fc6fbfe2a"
+        "sha256": "9281e47e80d833e67c6ea0b6cd0082e191351b79ed2ce61b3da000f3f136146f"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -223,20 +255,24 @@
     "upstream_url": null,
     "licence": "CC BY 4.0",
     "checked_on": "2027-01-01",
-    "sha256": "e79dcb72dcecede2a34d68a33afb74db5b37b6a955dec05291df67700aaff8ad",
-    "bytes": 16948,
+    "sha256": "1cd92610194217adb85ab81b6e09f7301c64051eb8faa090dbda82ced8bf7e47",
+    "bytes": 78970,
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
       },
       {
         "path": "scripts/play/extra-50/owl.py",
-        "sha256": "257f4b52f8b728194cc06838399bc51b3510ea3a0b33a2b98fa29f1fc6fbfe2a"
+        "sha256": "9281e47e80d833e67c6ea0b6cd0082e191351b79ed2ce61b3da000f3f136146f"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -252,20 +288,24 @@
     "upstream_url": null,
     "licence": "CC BY 4.0",
     "checked_on": "2027-01-01",
-    "sha256": "e0ee94a4ac895eaede42dc8c74f705a2cf1e620d2ea413b93be771718f1ed11e",
-    "bytes": 16736,
+    "sha256": "4733666fc582a5b1fd79f687517d68c3a3a7dc5907b65d733a798b3f164c6e82",
+    "bytes": 79882,
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
       },
       {
         "path": "scripts/play/extra-50/owl.py",
-        "sha256": "257f4b52f8b728194cc06838399bc51b3510ea3a0b33a2b98fa29f1fc6fbfe2a"
+        "sha256": "9281e47e80d833e67c6ea0b6cd0082e191351b79ed2ce61b3da000f3f136146f"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -281,20 +321,24 @@
     "upstream_url": null,
     "licence": "CC BY 4.0",
     "checked_on": "2027-01-01",
-    "sha256": "609bb972169f0682bdf0e894e3a985b915f84cbe803889312ab01847dbc5ef25",
-    "bytes": 16666,
+    "sha256": "aae474854624167a1fbaf27b7f4edfa15d33f53d6d0e2a650e84e4daba3dd4af",
+    "bytes": 80300,
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
       },
       {
         "path": "scripts/play/extra-50/owl.py",
-        "sha256": "257f4b52f8b728194cc06838399bc51b3510ea3a0b33a2b98fa29f1fc6fbfe2a"
+        "sha256": "9281e47e80d833e67c6ea0b6cd0082e191351b79ed2ce61b3da000f3f136146f"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -310,20 +354,24 @@
     "upstream_url": null,
     "licence": "CC BY 4.0",
     "checked_on": "2027-01-01",
-    "sha256": "a5b51867b986a75cd284efa0c152dfc29677c2f358a8a8703a77cc0071029687",
-    "bytes": 16210,
+    "sha256": "a61108b74f247b7e3de8dda4dd7d990031540695136c8f9020b1d060fe3e48ca",
+    "bytes": 80578,
     "derived_from": [
       {
         "path": "scripts/play/extra-50/models.py",
-        "sha256": "45852b76b2f4ce916ed80066968eabdede2b4f226b967b6ed1542638f5444ffd"
+        "sha256": "dd6262730d0cc6e70b795e8800da3785e91dc7b38a8623bfea1b39492e7ff053"
       },
       {
         "path": "scripts/play/extra-50/look.py",
-        "sha256": "93ad3edead059a708006e7464fe834a92dc6309e9d37dee246ff0a303e60b17a"
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
       },
       {
         "path": "scripts/play/extra-50/owl.py",
-        "sha256": "257f4b52f8b728194cc06838399bc51b3510ea3a0b33a2b98fa29f1fc6fbfe2a"
+        "sha256": "9281e47e80d833e67c6ea0b6cd0082e191351b79ed2ce61b3da000f3f136146f"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   },
@@ -345,6 +393,14 @@
       {
         "path": "scripts/play/extra-50/typecase.py",
         "sha256": "103e75fb062b47b05915736d46540e5e79590f58b542a5444b36d7c22ad6f36c"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       },
       {
         "path": "scripts/play/extra-50/faces/BarlowSemiCondensed-Bold.ttf",
@@ -376,6 +432,14 @@
         "sha256": "103e75fb062b47b05915736d46540e5e79590f58b542a5444b36d7c22ad6f36c"
       },
       {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      },
+      {
         "path": "scripts/play/extra-50/faces/BarlowSemiCondensed-Medium.ttf",
         "sha256": "4998b693a190b76f2b11315844345a8546c1e2e6a320905507a9eed04edf8b48"
       },
@@ -402,11 +466,19 @@
     "derived_from": [
       {
         "path": "scripts/play/extra-50/score.py",
-        "sha256": "108f1c4af3e3586aa198b5416d91f5b0c7a1c1db2c1f9f24ebf36022035caaf4"
+        "sha256": "b4f373a4387638ecd0905c6b3fd7bc04f447430a27980aa2965e73a5bcce3f76"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
       },
       {
         "path": "scripts/play/extra-50/build.py",
         "sha256": "3af17d5208922be9bbb4b223cdf7f7ddade22f793f6d3a0359ec9365145014c2"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
       }
     ]
   }

@@ -31,7 +31,8 @@ export function validEvent(e: unknown, restored: boolean): e is PlayEvent {
     case "playable.done": return text(e.id) && figures(e.figures);
     case "call.made": return text(e.call) && text(e.outcome) && text(e.subject)
       && (/^(job|machine):[\w-]+$/.test(e.subject) || (restored && /^[\w-]+$/.test(e.subject)))
-      && (e.confidence === 1 || e.confidence === 2 || e.confidence === 3 || (restored && e.confidence === undefined))
+      && (e.confidence === 1 || e.confidence === 2 || e.confidence === 3 || (restored && e.confidence === undefined)
+        || (e.confidence === 0 && e.subject.startsWith("machine:") && object(e.figures) && e.figures.certaintyPercent === 50))
       && figures(e.figures) && Array.isArray(e.doors) && e.doors.every(door);
     default: return false;
   }

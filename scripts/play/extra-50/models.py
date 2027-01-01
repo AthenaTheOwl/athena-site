@@ -208,9 +208,10 @@ if __name__=='__main__':
      'tram':(car,(1000,460),9.75,(-8,-24,5.6),(0,0,1.15)),
      'load':(freight,(680,286),6.48,(-8,-24,4.45),(0,0,0)),
      'landing':(dock,(1260,366),11.9,(0,-24,4.91),(0,0,.46)),
-     'clerk':(lambda:owl.build(m),(550,636),3.81,(0,-13,2.6),(0,0,1.5))}
+     'clerk':(lambda:owl.build(m,box,rod),(384,552),5.8,(0,-16,2.47),(0,0,1.56))}
     for i in range(1,6):
-        layouts[f'look-{i}']=(lambda i=i:owl.build(m,i/5),(310,359),3.81,(0,-13,2.6),(0,0,1.5))
+        layouts[f'look-{i}']=(lambda i=i:owl.build(m,box,rod,(i-1)/4),
+                              (800,980),4.32,(0,-16,3.17),(0,0,2.26))
     for name in sys.argv[1:] or layouts:
         fn,sz,sp,eye,focus=layouts[name]
         m=L.rig(sz,sp,eye,focus)

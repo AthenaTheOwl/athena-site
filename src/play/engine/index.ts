@@ -1,4 +1,6 @@
+// SPDX-License-Identifier: MIT
 import type { CreateStage, LayerSpec, Spot, Stage, View, Walker } from "../contracts";
+import { sceneClock } from "../clock";
 import { cameraFor, ease, fit, HEIGHT, travelSeconds } from "./camera";
 import { Dialogue } from "./dialogue";
 import { keyIsTaken } from "./keys";
@@ -58,6 +60,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   let box = { width: 1, height: 1 };
   let view = fit(1, 1);
   let camera = 0;
+  const clock = sceneClock(ctx.sound);
   let time = 0;
   let last = 0;
   let request = 0;
@@ -171,7 +174,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     const travelDt = walk ? travelSeconds(now, last, walk.started) : 0;
     last = now;
     const dt = Math.min(Math.max(0, ms) / 1000, 0.1);
-    if (!reduced) time += dt;
+    if (!reduced) time = clock.seconds();
     step(dt, travelDt);
     scene.update?.(dt, { x: camera, width: view.width, height: HEIGHT, time, motion: ctx.motion, quality: meter.quality });
     findNear();
@@ -274,6 +277,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   }, { signal });
 
   const start = () => {
+    clock.resume();
     last = performance.now();
     if (reduced) invalidate();
     else request = requestAnimationFrame(tick);
@@ -299,6 +303,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     },
     pause() {
       if (paused) return;
+      clock.pause();
       paused = true;
       held.clear();
       cancelAnimationFrame(request);

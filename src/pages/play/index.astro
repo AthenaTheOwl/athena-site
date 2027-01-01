@@ -1,47 +1,83 @@
 ---
+// SPDX-License-Identifier: MIT
+import Shelf from "../../components/play/Shelf.astro";
 import Play from "../../layouts/Play.astro";
-import { worlds } from "../../play/manifest/build";
-
-const open = Object.values(worlds).filter((world) => world.open);
-const first = open[0];
+import { crew } from "../../play/crew";
+import { cartridge } from "../../play/extra-50/case";
+import portfolio from "../../data/portfolio.json";
+import doors from "../../data/doors.json";
+const repo = (name:string) => portfolio.find(p => p.name===name)!.github;
+const subjects = [
+  ["chips","Chips","Which commitments buy memory?", "/doors/12/","Chip supply chain map", "/doors/05/","Semiconductor manufacturing","the-eighth-module","The eighth module"],
+  ["grid","Grid","Whose bill carries the load?", repo("ratepayer-exposure"),"Ratepayer exposure", "/doors/22/","Grid silicon","two-places-to-put-a-megawatt","Two places to put a megawatt"],
+  ["agents","Agents","Who gave the agent permission?", "/doors/23/","Agent notary", "/doors/19/","MCP security lab","subagents-as-firewalls","Subagents as firewalls"],
+  ["mechanisms","Mechanisms","Who pays for the last 50 parts?", cartridge.place_on_map,"The extra 50", "/doors/17/","Procurement negotiation lab","the-flip-point-is-the-finding","The flip point is the finding"],
+];
+const teams=[
+  ["find","Find or check",["Scout","Inspector"]],
+  ["make","Model or make",["Modeller","Mechanic"]],
+  ["hear","Hear from someone",["Witness"]],
+] as const;
+const groups=teams.flatMap(([group,,roles])=>roles.flatMap(role=>{
+  const jobs=crew.filter(row=>row[1]===role);
+  return Array.from({length:Math.ceil(jobs.length/2)},(_,i)=>({
+    group,role,offset:i,rows:jobs.slice(i*2,i*2+2),more:i*2+2<jobs.length
+  }));
+}));
+const work=(name:string)=>{
+  const door=doors.find(d=>d.name===name);
+  return name==="procurement-negotiation-lab" ? cartridge.place_on_map : door ? "/doors/"+door.n+"/" : repo(name);
+};
 ---
-
-<Play title="Start" description="Walk through the doors, or just read.">
-  <header class="night-entry">
-    <div>
-      <p class="entry-count">25 doors · The night shift</p>
-      <h1>Walk through the doors</h1>
-      <p>The grid operator approved new power connections in Texas. How much electricity would you plan to supply? Check the meters, trace the chips and date the headlines. Then make your call.</p>
-    </div>
-    <svg viewBox="0 0 348 180" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="night-glass" x2="0" y2="1">
-          <stop stop-color="#11141c"/><stop offset="1" stop-color="#452874"/>
-        </linearGradient>
-        <pattern id="night-lights" width="10" height="13" patternUnits="userSpaceOnUse">
-          <path d="M1 1h4v6H1z" fill="#e8ac73"/><path d="M6 6h2v3H6z" fill="#87cde6"/>
-        </pattern>
-      </defs>
-      <path d="M0 0h348v180H0z" fill="url(#night-glass)"/>
-      <path d="M15 66 65 28 129 53 214 16 294 41 326 15" fill="none" stroke="#8176b4" stroke-dasharray="2 5"/>
-      {[[15,66],[65,28],[129,53],[214,16],[294,41],[326,15]].map(([x,y]) => <path fill="#a2f5e5" d={`M${x} ${y-6}l1.5 4.5L${x+6} ${y}l-4.5 1.5L${x} ${y+6}l-1.5-4.5L${x-6} ${y}l4.5-1.5Z`}/>)}
-      <circle cx="231" cy="80" r="46" fill="#ffc589"/>
-      {[[0,120,32],[33,96,30],[66,138,38],[101,74,29],[132,118,22],[156,90,37],[191,125,35],[225,135,47],[275,88,26],[302,65,30],[334,104,14]].map(([x,y,w]) => (
-        <g>
-          <rect x={x} y={y} width={w} height={180-y} fill="#171632"/>
-          <rect x={x+3} y={y+5} width={w-6} height={175-y} fill="url(#night-lights)" opacity={x%2 ? ".7" : ".4"}/>
-        </g>
-      ))}
-      <path d="M0 169h127v-8h62v-7h84v9h75v17H0Z" fill="#11141c"/>
-      <path d="M190 154h83" stroke="#49e4d2" stroke-width="2"/>
-      <g transform="translate(231 103)" stroke-linejoin="round">
-        <path d="M-19 -3 -55 -17 -33 11 -17 14M19 -3 55 -17 33 11 17 14" fill="#37317e" stroke="#c6adff" stroke-width="2"/>
-        <path d="M-23 -31 -10 -19Q0 -23 10 -19L23 -31 25 0Q25 25 0 32Q-25 25 -25 0Z" fill="#11132b" stroke="#d1beff" stroke-width="2"/>
-        {[-11,11].map((x) => <g><circle cx={x} cy="0" r="9" fill="#10233a" stroke="#47f5e2" stroke-width="2.5"/><circle cx={x} cy="0" r="3" fill="#ffd479"/></g>)}
-        <path d="M-4 10h8l-4 6z" fill="#ff977b"/>
-      </g>
-    </svg>
-  </header>
+<Play title="Night Shift" description="Try a decision in Vignesh Gopalakrishnan’s models and find the term that changes it.">
+  <div class="port-map" id="map">
+    <header>
+      <p>Vignesh Gopalakrishnan &nbsp; / &nbsp; Portfolio</p>
+      <h1>Night Shift</h1>
+    </header>
+    <section class="station" id="cases">
+      <h2>Cases</h2>
+      <p>Follow an order from the Deck to the City. On the Road, the bookkeeper hands you both accounts.</p>
+      <a tabindex="0" href={cartridge.place_on_map} data-astro-reload>The extra 50 <span>Set the fee on a buyer’s order</span></a>
+      <a tabindex="0" href="#walk">Visit the Deck <span>Inspect electricity, chips and headlines</span></a>
+      <a tabindex="0" href="/play/book/">Shift book <span data-record>First calls and receipts</span></a>
+      <a tabindex="0" href="#map">All routes</a>
+    </section>
+    <section class="station" id="subjects">
+      <h2>Subjects</h2>
+      {subjects.map(([id,name,question])=><a tabindex="0" href={"#"+id}>{name}<span>{question}</span></a>)}
+    </section>
+    {subjects.map(([id,name,question,first,title,second,two,essay,story])=>(
+      <section class="station" id={id}>
+        <h2>{name}</h2>
+        <p>{question}</p>
+        <a tabindex="0" href={first} data-astro-reload={first===cartridge.place_on_map}>{title}<span>{first===cartridge.place_on_map?"Take the supplier’s shift":"Open the project"}</span></a>
+        <a tabindex="0" href={second}>{two}<span>Related project</span></a>
+        <a tabindex="0" href={"/essays/"+essay+"/"}>{story}<span>Essay</span></a>
+        <a tabindex="0" href="#subjects">All subjects</a>
+      </section>
+    ))}
+    <section class="station" id="crew">
+      <h2>Crew</h2>
+      <p>Find the person you need for the next part of the job.</p>
+      {teams.map(([id,label,roles])=><a tabindex="0" href={"#"+id}>{label}<span>{roles.join(" · ")}</span></a>)}
+      <a tabindex="0" href="#shelf">After hours<span>Stories and games</span></a>
+    </section>
+    {teams.map(([id,label,roles])=><section class="station" id={id}>
+      <h2>{label}</h2>
+      {roles.map(role=><a tabindex="0" href={"#"+role+"-0"}>{role}<span>{crew.filter(row=>row[1]===role).length} projects</span></a>)}
+      <a tabindex="0" href="#crew">Crew</a>
+    </section>)}
+    {groups.map(({group,role,offset,rows,more})=><section class="station" id={role+"-"+offset}>
+      <h2>{role}</h2>
+      {rows.map(([name,,desc])=><a tabindex="0" href={work(name)} data-astro-reload={work(name)===cartridge.place_on_map}>{name}<span>{desc}</span></a>)}
+      {more&&<a tabindex="0" href={"#"+role+"-"+(offset+1)}>More</a>}
+      <a tabindex="0" href={"#"+group}>Change roles</a>
+    </section>)}
+    <Shelf />
+    <section class="station" id="walk">
+      <h2>Visit the Deck</h2>
+      <p>Check the Texas power readings, trace the chips and date the headlines. Decide how much of the buildout you believe.</p>
   <fieldset class="play-mode" hidden>
     <legend>Play mode</legend>
     <label><input type="radio" name="play-mode" value="full" /> Full <span>Walk between stops</span></label>
@@ -49,22 +85,33 @@ const first = open[0];
     <label><input type="radio" name="play-mode" value="reduced" /> Reduced motion <span>Keep the scene still</span></label>
   </fieldset>
   <ul class="start-choices">
-    <li><a href={first.page} data-enter="sound"><strong>Enter with sound</strong><span>Press M to mute at any time.</span></a></li>
-    <li><a href={first.page} data-enter="quiet"><strong>Enter quietly</strong><span>The same places without sound.</span></a></li>
-    <li><a href="/" data-astro-reload><strong>Just read</strong><span>Go to the projects and essays.</span></a></li>
-  </ul>
-  <p class="entry-note">Your choices and settings stay in this browser.</p>
-  <h2>Where you can go</h2>
-  <ul>
-    <li><a href="/play/extra-50/" data-astro-reload>The extra 50</a>. Take the supplier’s shift and choose a contract.</li>
-    {open.map((world) => <li><a href={world.page}>{world.title}</a>. {world.summary}</li>)}
-    <li><a href="/play/sky/">The sky</a>. A map of every door.</li>
-    <li><a href="/play/book/">The book</a>. The record of your calls.</li>
-  </ul>
-  <h2>Controls</h2>
-  <p>
-    Arrow keys or A and D move. Enter uses what is near you. Number keys choose, O asks the owl,
-    B opens the book, L opens the sky, M mutes and Escape closes. On a touch screen, tap where you
-    want to go.
-  </p>
+    <li><a tabindex="0" href="/play/deck/" data-enter="sound"><strong>Enter with sound</strong><span>Press M to mute at any time.</span></a></li>
+    <li><a tabindex="0" href="/play/deck/" data-enter="quiet"><strong>Enter quietly</strong><span>Mute the score and effects.</span></a></li>
+      </ul>
+      <a tabindex="0" href="#cases">Cases</a>
+    </section>
+    <section class="arrivals">
+      <h2>What would you do?</h2>
+      <p>Make a call, see who else pays for it, then change one term in the model and try again.</p>
+      <a tabindex="0" href="#cases">Cases<span>Start with The extra 50</span></a>
+      <a tabindex="0" href="#subjects">Subjects<span>Chips, grid, agents and mechanisms</span></a>
+      <a tabindex="0" href="#crew">Crew<span>Find a project by the job it does</span></a>
+      <a tabindex="0" href="/#read" data-astro-reload>Just read<span>Projects, essays and fiction</span></a>
+    </section>
+  </div>
 </Play>
+<style is:global>
+.port-map{max-width:38rem;margin:clamp(1.5rem,6vh,6rem) auto;font-size:clamp(18px,1.6vw,25px);line-height:1.35}
+.port-map header p{font-size:max(.76em,16px);text-transform:uppercase;letter-spacing:.1em;color:var(--ice)}
+.port-map h1{font-size:clamp(56px,7.5vw,104px);line-height:1;margin:.16em 0 .4em;letter-spacing:-.04em}
+.port-map h2{font-size:clamp(30px,3vw,52px);line-height:1.06;margin:.4em 0}
+.port-map p{margin:.6rem 0 1.3rem}
+.port-map .station{display:none;scroll-margin-top:35vh}
+.port-map .station:target{display:block}
+.port-map:has(.station:target) .arrivals{display:none}
+.port-map section>a{display:flex;justify-content:space-between;gap:.5em 1.25em;align-items:center;min-height:48px;padding:.55em 0;border-top:1px solid var(--rule);text-decoration:none;font-weight:bold;color:var(--paper);overflow-wrap:anywhere}
+.port-map section>a span{font-weight:500;color:var(--ice);font-size:max(.86em,16px);text-align:right;max-width:57%}
+.port-map section>a:hover{text-decoration:underline;text-underline-offset:5px}
+.port-map fieldset{font-size:1rem}
+@media(max-width:600px){.port-map section>a{align-items:start;flex-direction:column;gap:4px;justify-content:center}.port-map section>a span{max-width:100%;text-align:left}}
+</style>

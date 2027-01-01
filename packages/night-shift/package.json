@@ -1,0 +1,19 @@
+{
+  "name": "@athenatheowl/night-shift",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.ts",
+    "./tokens.css": "./tokens.css",
+    "./look": "./look.py",
+    "./social": "./social.py",
+    "./icons/*": "./icons/*",
+    "./manifest.json": "./manifest.json"
+  },
+  "scripts": {
+    "bundle": "node pack.mjs",
+    "check": "node cards.mjs --check",
+    "generate": "node cards.mjs --write"
+  }
+}

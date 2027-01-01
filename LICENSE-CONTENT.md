@@ -16,3 +16,9 @@ Some audio may be marked "not for reuse" because the terms of the service that s
 
 The 12 original Blender layers and the original score are CC BY 4.0. The 2 self-hosted font subsets retain [SIL OFL 1.1](scripts/play/extra-50/faces/OFL.txt). The scripts are MIT.
 <!-- extra-50 -->
+
+<!-- district-art -->
+## Deck, City and Road
+
+The 27 [district plates](scripts/play/blender/manifest.json), three original scores and effects are CC BY 4.0. The source code is MIT.
+<!-- district-art -->

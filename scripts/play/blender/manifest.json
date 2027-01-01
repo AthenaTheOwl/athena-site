@@ -1,0 +1,1565 @@
+[
+  {
+    "id": "deck/relay",
+    "file": "src/play/worlds/deck/art/relay.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/deck.py",
+    "seed": 1731,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "72b10000a2309b5725b9b2832f48395894351a24cf48f84cd6f142d258ed1404",
+    "bytes": 116200,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/deck.py",
+        "sha256": "9686907ff19b8c7a64e4b42e99779fb837b882a92cf8a887e3fa6bd2bdb65d95"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "deck/uplink",
+    "file": "src/play/worlds/deck/art/uplink.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/deck.py",
+    "seed": 1731,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "2e6424f9d3940be10b48094843d23f2c2c7b046b7af6767eae3b14279b40abce",
+    "bytes": 122440,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/deck.py",
+        "sha256": "9686907ff19b8c7a64e4b42e99779fb837b882a92cf8a887e3fa6bd2bdb65d95"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "deck/cooler",
+    "file": "src/play/worlds/deck/art/cooler.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/deck.py",
+    "seed": 1731,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "460ce603c3c408d0d8e2839919a16c5aa3fa9d87e28e722155b2b1a37397030b",
+    "bytes": 86184,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/deck.py",
+        "sha256": "9686907ff19b8c7a64e4b42e99779fb837b882a92cf8a887e3fa6bd2bdb65d95"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/clock-dial",
+    "file": "src/play/worlds/city/art/clock-dial.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/city.py",
+    "seed": 1731,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "cc9b79dd2d4c630368bdc8d9977cafd72d0c85321d98d3d820c54938b5409ba8",
+    "bytes": 68466,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/city.py",
+        "sha256": "e82ddbbbe37460d0414257ee8973e44604cb98e04952af7d128677798dae606c"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/clock-escapement",
+    "file": "src/play/worlds/city/art/clock-escapement.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/city.py",
+    "seed": 1731,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "b8630bc789b0af57c0e30644e5b21f68e5240ebceef15a9c3969c2a4cb3e2ecf",
+    "bytes": 49904,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/city.py",
+        "sha256": "e82ddbbbe37460d0414257ee8973e44604cb98e04952af7d128677798dae606c"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/clock-pinion",
+    "file": "src/play/worlds/city/art/clock-pinion.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/city.py",
+    "seed": 1731,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "cdaf8497ae1a1bd8ccfb8b55461a116320d148d408c972a781b118f3934f2ac8",
+    "bytes": 30884,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/city.py",
+        "sha256": "e82ddbbbe37460d0414257ee8973e44604cb98e04952af7d128677798dae606c"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/arch",
+    "file": "src/play/worlds/road/art/arch.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/road.py",
+    "seed": 1731,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "cb48760b03cd343c8bc1a90a85cb291402cd077277ad1acecd7a17776321a795",
+    "bytes": 50972,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/road.py",
+        "sha256": "b464be5a0d0d67001c6425a4315afbb8fac5d6be872d8903dc78c25c7b378823"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/ferry",
+    "file": "src/play/worlds/road/art/ferry.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Blender Cycles / Pillow",
+    "version": "5.3.1 / Pillow 13.0.0",
+    "script": "scripts/play/blender/road.py",
+    "seed": 730,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "6527a0268d7f6557468167333c12911f0080e924bd9cd512b4986fbe5caad986",
+    "bytes": 85068,
+    "derived_from": [
+      {
+        "path": "scripts/play/blender/road.py",
+        "sha256": "b464be5a0d0d67001c6425a4315afbb8fac5d6be872d8903dc78c25c7b378823"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/sky-01",
+    "file": "src/play/worlds/city/art/sky-01.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/city/art/bake.mjs",
+    "seed": 23,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "4cd7272c047fcc95268366481be0c84ff90a1e826f197464e19e25a8df53e515",
+    "bytes": 68102,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/city/art/bake.mjs",
+        "sha256": "539b8a99a4c0fb6fc7033ecf689bcc1dfb79f2e590f4fdb90a3e07f9cbc52cf3"
+      },
+      {
+        "path": "src/play/worlds/city/art/paint.ts",
+        "sha256": "1aa78f77c515def1ec2e21520b88571ea4a457593fc82978608760a7d156271d"
+      },
+      {
+        "path": "src/play/worlds/city/plan.ts",
+        "sha256": "08a069c0e619f140b357e919b685156939c6466b1539b1f20c440d2e449e6cc4"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/far-01",
+    "file": "src/play/worlds/city/art/far-01.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/city/art/bake.mjs",
+    "seed": 23,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "54d347a058fc5c5b7d7df50dac706bb5767235fda0e0be0edc7cd9ab8ca15abe",
+    "bytes": 26362,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/city/art/bake.mjs",
+        "sha256": "539b8a99a4c0fb6fc7033ecf689bcc1dfb79f2e590f4fdb90a3e07f9cbc52cf3"
+      },
+      {
+        "path": "src/play/worlds/city/art/paint.ts",
+        "sha256": "1aa78f77c515def1ec2e21520b88571ea4a457593fc82978608760a7d156271d"
+      },
+      {
+        "path": "src/play/worlds/city/plan.ts",
+        "sha256": "08a069c0e619f140b357e919b685156939c6466b1539b1f20c440d2e449e6cc4"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/far-02",
+    "file": "src/play/worlds/city/art/far-02.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/city/art/bake.mjs",
+    "seed": 23,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "829932f07c1295cd0310d6b24aaa3ab7f81d55d4d236262b1afdd2cbd3b1a6c6",
+    "bytes": 4626,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/city/art/bake.mjs",
+        "sha256": "539b8a99a4c0fb6fc7033ecf689bcc1dfb79f2e590f4fdb90a3e07f9cbc52cf3"
+      },
+      {
+        "path": "src/play/worlds/city/art/paint.ts",
+        "sha256": "1aa78f77c515def1ec2e21520b88571ea4a457593fc82978608760a7d156271d"
+      },
+      {
+        "path": "src/play/worlds/city/plan.ts",
+        "sha256": "08a069c0e619f140b357e919b685156939c6466b1539b1f20c440d2e449e6cc4"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/near-01",
+    "file": "src/play/worlds/city/art/near-01.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/city/art/bake.mjs",
+    "seed": 23,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "c13b6f0b6f4c40c0b5aebb1e01d9c5b8a268fd65b970ca335fdbcbc575e4c031",
+    "bytes": 18974,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/city/art/bake.mjs",
+        "sha256": "539b8a99a4c0fb6fc7033ecf689bcc1dfb79f2e590f4fdb90a3e07f9cbc52cf3"
+      },
+      {
+        "path": "src/play/worlds/city/art/paint.ts",
+        "sha256": "1aa78f77c515def1ec2e21520b88571ea4a457593fc82978608760a7d156271d"
+      },
+      {
+        "path": "src/play/worlds/city/plan.ts",
+        "sha256": "08a069c0e619f140b357e919b685156939c6466b1539b1f20c440d2e449e6cc4"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/near-02",
+    "file": "src/play/worlds/city/art/near-02.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/city/art/bake.mjs",
+    "seed": 23,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "6047ebd5ad0063e9b35202c6a0d337ee999e9f07468add12a36e904c96b9b1f4",
+    "bytes": 11020,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/city/art/bake.mjs",
+        "sha256": "539b8a99a4c0fb6fc7033ecf689bcc1dfb79f2e590f4fdb90a3e07f9cbc52cf3"
+      },
+      {
+        "path": "src/play/worlds/city/art/paint.ts",
+        "sha256": "1aa78f77c515def1ec2e21520b88571ea4a457593fc82978608760a7d156271d"
+      },
+      {
+        "path": "src/play/worlds/city/plan.ts",
+        "sha256": "08a069c0e619f140b357e919b685156939c6466b1539b1f20c440d2e449e6cc4"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/street-01",
+    "file": "src/play/worlds/city/art/street-01.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/city/art/bake.mjs",
+    "seed": 23,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "0b60d3b5a75ddae81e406180bff75d164d6deb2d792dfcbbebdd022deeb8c679",
+    "bytes": 63582,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/city/art/bake.mjs",
+        "sha256": "539b8a99a4c0fb6fc7033ecf689bcc1dfb79f2e590f4fdb90a3e07f9cbc52cf3"
+      },
+      {
+        "path": "src/play/worlds/city/art/paint.ts",
+        "sha256": "1aa78f77c515def1ec2e21520b88571ea4a457593fc82978608760a7d156271d"
+      },
+      {
+        "path": "src/play/worlds/city/plan.ts",
+        "sha256": "08a069c0e619f140b357e919b685156939c6466b1539b1f20c440d2e449e6cc4"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "city/street-02",
+    "file": "src/play/worlds/city/art/street-02.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/city/art/bake.mjs",
+    "seed": 23,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "a6ce925ce30b0be9f96bbc29e6a3ccd64b924e07744127c6617fe9aaeac79e9d",
+    "bytes": 52706,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/city/art/bake.mjs",
+        "sha256": "539b8a99a4c0fb6fc7033ecf689bcc1dfb79f2e590f4fdb90a3e07f9cbc52cf3"
+      },
+      {
+        "path": "src/play/worlds/city/art/paint.ts",
+        "sha256": "1aa78f77c515def1ec2e21520b88571ea4a457593fc82978608760a7d156271d"
+      },
+      {
+        "path": "src/play/worlds/city/plan.ts",
+        "sha256": "08a069c0e619f140b357e919b685156939c6466b1539b1f20c440d2e449e6cc4"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/night",
+    "file": "src/play/sky/night.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 41,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "5198f093454d06cc86045cc8ad1e9fb90270f7fea1b03343e47fe86db9972436",
+    "bytes": 17986,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/dusk",
+    "file": "src/play/worlds/road/art/dusk.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 7,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "4526746be898df6cc10310005d60d63e6daebbe497c95447c983dad06d046a10",
+    "bytes": 39560,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/hills-garden",
+    "file": "src/play/worlds/road/art/hills-garden.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 100,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "8ca7d17b8fefcae8b3137fb77365f5a4fadab354259a8f894c16e9af18c2b156",
+    "bytes": 21970,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/land-garden",
+    "file": "src/play/worlds/road/art/land-garden.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 200,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "b7f7169ede426d1feb8496965d6a8dcbbd4e2b99d045d37a3739aaf7d6a27cae",
+    "bytes": 89698,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/hills-ember",
+    "file": "src/play/worlds/road/art/hills-ember.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 101,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "6c48f489b9edd0dd6d5a1a02d08a0359b81c9cdbe34cd09285f1d3b72e1d2d35",
+    "bytes": 22908,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/land-ember",
+    "file": "src/play/worlds/road/art/land-ember.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 201,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "e5087f4a2a0674e093ed3fde5474375135d1cb0b52ffb019084aaa7a08ff5654",
+    "bytes": 92294,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/hills-orchard",
+    "file": "src/play/worlds/road/art/hills-orchard.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 102,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "8f2e15650aadbd0c1d2e77433912d30d67248537f45aabce3e1e8b36c295c6f4",
+    "bytes": 19630,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/land-orchard",
+    "file": "src/play/worlds/road/art/land-orchard.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 202,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "67d2e2a357e4231c3c37f0fabf235c5353db211dc45826b49520fccad7eb78a4",
+    "bytes": 84116,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/hills-violet",
+    "file": "src/play/worlds/road/art/hills-violet.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 103,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "886955fdbe6f6184419c32511e5b3abd00fa1c0c09996c85637ac72a03af53c9",
+    "bytes": 20028,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/land-violet",
+    "file": "src/play/worlds/road/art/land-violet.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 203,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "612415360ee7fdd936720ce676f2cb2eb3aae2d0940d5280f063ac3c387f73f7",
+    "bytes": 88342,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/hills-river",
+    "file": "src/play/worlds/road/art/hills-river.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 104,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "f390f3e6b6075ba5927cb808f357785bc43b83c1ca55407eeb7eee6bbc2f6a45",
+    "bytes": 20140,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "road/land-river",
+    "file": "src/play/worlds/road/art/land-river.webp",
+    "kind": "plate",
+    "origin": "made",
+    "tool": "Chromium canvas / Pillow",
+    "version": "Chromium 1260 (Playwright 1.66.1) / Pillow 13.0.0",
+    "script": "src/play/worlds/road/art/bake.mjs",
+    "seed": 204,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "cbeb21264ff83100d798c5f9524c1cd2d20708c48f80e9fe37fcfcec22a1b8cf",
+    "bytes": 86612,
+    "derived_from": [
+      {
+        "path": "src/play/worlds/road/art/bake.mjs",
+        "sha256": "d4c4f52763d6f9d2c61580de26e35a94498c222848ea5772f50f544e7411f421"
+      },
+      {
+        "path": "src/play/worlds/road/art/paint.mjs",
+        "sha256": "781c26596ff00d217c9c1d75e1aa764abc2cf65b31c21161bb85d57fa8e79456"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "ddedd07b6d934f031f473498b115daef436d2cdd6693057792ccde1c1fa88d48"
+      },
+      {
+        "path": "scripts/play/blender/build.py",
+        "sha256": "d209da81be3ad904a6350ef73e8a9e3c45f8a61f7300d21bbc3b41bd3fd65ade"
+      },
+      {
+        "path": "scripts/play/blender/stock.py",
+        "sha256": "d39e3b073b4e786f490f8b6c8136ef35f6d5af7cbc2ba41f4c369077b2278f19"
+      },
+      {
+        "path": "scripts/play/extra-50/look.py",
+        "sha256": "8de2a89854d70658f556c0a2d52497ba706b747a89fe5edbb6e77596fc7641a5"
+      },
+      {
+        "path": "scripts/play/extra-50/uv.lock",
+        "sha256": "1424c45ac49cd81796d9efdcc904da6fd0ad2e1e5afcf98e1f5b963421c0078e"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      }
+    ]
+  },
+  {
+    "id": "audio/scores/deck",
+    "file": "src/play/audio/scores/deck.ts",
+    "kind": "audio",
+    "origin": "made",
+    "tool": "Web Audio API / TypeScript",
+    "version": "1.0 / 6.0.3",
+    "script": "src/play/audio/scores/deck.ts",
+    "seed": 72,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "cedaa71f6f2f84f7e07eb181636993543b5aad8cdc42422d3f9d7862453f76bb",
+    "bytes": 4567,
+    "derived_from": [
+      {
+        "path": "src/play/clock.ts",
+        "sha256": "5a30c6551b3fdeeefbe9ba9e2072c0f571d2905ad356d61c667c599e915025ee"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      },
+      {
+        "path": "src/play/audio/clock.ts",
+        "sha256": "b091a369cbc3ef03cb44e74a85a52745cf50127e57b808d74234af9b957f1c5c"
+      },
+      {
+        "path": "src/play/audio/clockwork.ts",
+        "sha256": "71aefeaa4b26fd60bc7464459f68b8f6a946e47d1daf1c444fc8f6fbe6d4d338"
+      },
+      {
+        "path": "src/play/audio/engine.ts",
+        "sha256": "db884d7ca52f98f5cc7e136c971f4b4f8da9eed57402983e7fd0d22f70ec4d48"
+      },
+      {
+        "path": "src/play/audio/fader.ts",
+        "sha256": "2537c520ec77e8842eddc3b042125ec969aa1776165af07be6b44a5c030d8397"
+      },
+      {
+        "path": "src/play/audio/layers.ts",
+        "sha256": "5bf005776c6c21e3e8f5d156e4886d2e597ff95cf395aeb2b6b9d066e9323919"
+      },
+      {
+        "path": "src/play/audio/mix.ts",
+        "sha256": "ba67222e7a7d8b0f9c1d675b6b43e67b6fff625c728bacfc726d85e1b0a715fd"
+      },
+      {
+        "path": "src/play/audio/output.ts",
+        "sha256": "7f385d8111fa3ed3a3ce7ca47a5268d1f87704ed0a52fd1717ba2ab620e6839f"
+      },
+      {
+        "path": "src/play/audio/scores/index.ts",
+        "sha256": "ac94aba2eb1db47c21ff572cada97c61bd944c312ba90142ec4aaa22727cd526"
+      },
+      {
+        "path": "src/play/audio/scores/shared.ts",
+        "sha256": "fc2eed27e0e4e90fd0ff2683f2a63454c461776f00dd43c9f8243b3529540221"
+      },
+      {
+        "path": "src/play/audio/stems.ts",
+        "sha256": "892352356656e9234824a31c9496f9ab9c90a0c4879dfa5b5dfacdf656f11794"
+      },
+      {
+        "path": "src/play/audio/synth.ts",
+        "sha256": "e491e6b9f61b8f6086c13143906b717b44650f774b06c339d5b1a6e19ad996fd"
+      }
+    ]
+  },
+  {
+    "id": "audio/scores/city",
+    "file": "src/play/audio/scores/city.ts",
+    "kind": "audio",
+    "origin": "made",
+    "tool": "Web Audio API / TypeScript",
+    "version": "1.0 / 6.0.3",
+    "script": "src/play/audio/scores/city.ts",
+    "seed": 72,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "e60db2246507e9aa35efd94623a877f08f604bebc79c2248cab279bc49b27892",
+    "bytes": 3659,
+    "derived_from": [
+      {
+        "path": "src/play/clock.ts",
+        "sha256": "5a30c6551b3fdeeefbe9ba9e2072c0f571d2905ad356d61c667c599e915025ee"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      },
+      {
+        "path": "src/play/audio/clock.ts",
+        "sha256": "b091a369cbc3ef03cb44e74a85a52745cf50127e57b808d74234af9b957f1c5c"
+      },
+      {
+        "path": "src/play/audio/clockwork.ts",
+        "sha256": "71aefeaa4b26fd60bc7464459f68b8f6a946e47d1daf1c444fc8f6fbe6d4d338"
+      },
+      {
+        "path": "src/play/audio/engine.ts",
+        "sha256": "db884d7ca52f98f5cc7e136c971f4b4f8da9eed57402983e7fd0d22f70ec4d48"
+      },
+      {
+        "path": "src/play/audio/fader.ts",
+        "sha256": "2537c520ec77e8842eddc3b042125ec969aa1776165af07be6b44a5c030d8397"
+      },
+      {
+        "path": "src/play/audio/layers.ts",
+        "sha256": "5bf005776c6c21e3e8f5d156e4886d2e597ff95cf395aeb2b6b9d066e9323919"
+      },
+      {
+        "path": "src/play/audio/mix.ts",
+        "sha256": "ba67222e7a7d8b0f9c1d675b6b43e67b6fff625c728bacfc726d85e1b0a715fd"
+      },
+      {
+        "path": "src/play/audio/output.ts",
+        "sha256": "7f385d8111fa3ed3a3ce7ca47a5268d1f87704ed0a52fd1717ba2ab620e6839f"
+      },
+      {
+        "path": "src/play/audio/scores/index.ts",
+        "sha256": "ac94aba2eb1db47c21ff572cada97c61bd944c312ba90142ec4aaa22727cd526"
+      },
+      {
+        "path": "src/play/audio/scores/shared.ts",
+        "sha256": "fc2eed27e0e4e90fd0ff2683f2a63454c461776f00dd43c9f8243b3529540221"
+      },
+      {
+        "path": "src/play/audio/stems.ts",
+        "sha256": "892352356656e9234824a31c9496f9ab9c90a0c4879dfa5b5dfacdf656f11794"
+      },
+      {
+        "path": "src/play/audio/synth.ts",
+        "sha256": "e491e6b9f61b8f6086c13143906b717b44650f774b06c339d5b1a6e19ad996fd"
+      }
+    ]
+  },
+  {
+    "id": "audio/scores/road",
+    "file": "src/play/audio/scores/road.ts",
+    "kind": "audio",
+    "origin": "made",
+    "tool": "Web Audio API / TypeScript",
+    "version": "1.0 / 6.0.3",
+    "script": "src/play/audio/scores/road.ts",
+    "seed": 72,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "4ba74e1a2b1e9d9ed856265935b22040be53732689574222384f7edafe8b360e",
+    "bytes": 4501,
+    "derived_from": [
+      {
+        "path": "src/play/clock.ts",
+        "sha256": "5a30c6551b3fdeeefbe9ba9e2072c0f571d2905ad356d61c667c599e915025ee"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      },
+      {
+        "path": "src/play/audio/clock.ts",
+        "sha256": "b091a369cbc3ef03cb44e74a85a52745cf50127e57b808d74234af9b957f1c5c"
+      },
+      {
+        "path": "src/play/audio/clockwork.ts",
+        "sha256": "71aefeaa4b26fd60bc7464459f68b8f6a946e47d1daf1c444fc8f6fbe6d4d338"
+      },
+      {
+        "path": "src/play/audio/engine.ts",
+        "sha256": "db884d7ca52f98f5cc7e136c971f4b4f8da9eed57402983e7fd0d22f70ec4d48"
+      },
+      {
+        "path": "src/play/audio/fader.ts",
+        "sha256": "2537c520ec77e8842eddc3b042125ec969aa1776165af07be6b44a5c030d8397"
+      },
+      {
+        "path": "src/play/audio/layers.ts",
+        "sha256": "5bf005776c6c21e3e8f5d156e4886d2e597ff95cf395aeb2b6b9d066e9323919"
+      },
+      {
+        "path": "src/play/audio/mix.ts",
+        "sha256": "ba67222e7a7d8b0f9c1d675b6b43e67b6fff625c728bacfc726d85e1b0a715fd"
+      },
+      {
+        "path": "src/play/audio/output.ts",
+        "sha256": "7f385d8111fa3ed3a3ce7ca47a5268d1f87704ed0a52fd1717ba2ab620e6839f"
+      },
+      {
+        "path": "src/play/audio/scores/index.ts",
+        "sha256": "ac94aba2eb1db47c21ff572cada97c61bd944c312ba90142ec4aaa22727cd526"
+      },
+      {
+        "path": "src/play/audio/scores/shared.ts",
+        "sha256": "fc2eed27e0e4e90fd0ff2683f2a63454c461776f00dd43c9f8243b3529540221"
+      },
+      {
+        "path": "src/play/audio/stems.ts",
+        "sha256": "892352356656e9234824a31c9496f9ab9c90a0c4879dfa5b5dfacdf656f11794"
+      },
+      {
+        "path": "src/play/audio/synth.ts",
+        "sha256": "e491e6b9f61b8f6086c13143906b717b44650f774b06c339d5b1a6e19ad996fd"
+      }
+    ]
+  },
+  {
+    "id": "audio/cues",
+    "file": "src/play/audio/cues.ts",
+    "kind": "audio",
+    "origin": "made",
+    "tool": "Web Audio API / TypeScript",
+    "version": "1.0 / 6.0.3",
+    "script": "src/play/audio/cues.ts",
+    "seed": 72,
+    "upstream_url": null,
+    "licence": "CC BY 4.0",
+    "checked_on": "2027-01-01",
+    "sha256": "2d56780271f621089668c86de538f8f2da4344e358871bc7943c98db64f696b2",
+    "bytes": 1740,
+    "derived_from": [
+      {
+        "path": "src/play/clock.ts",
+        "sha256": "5a30c6551b3fdeeefbe9ba9e2072c0f571d2905ad356d61c667c599e915025ee"
+      },
+      {
+        "path": "src/play/grid.json",
+        "sha256": "c66d50d4c4796d4b467fc51ff3a837d1837a849559d3ddd9bcf3742bdf8c198d"
+      },
+      {
+        "path": "src/play/audio/clock.ts",
+        "sha256": "b091a369cbc3ef03cb44e74a85a52745cf50127e57b808d74234af9b957f1c5c"
+      },
+      {
+        "path": "src/play/audio/clockwork.ts",
+        "sha256": "71aefeaa4b26fd60bc7464459f68b8f6a946e47d1daf1c444fc8f6fbe6d4d338"
+      },
+      {
+        "path": "src/play/audio/engine.ts",
+        "sha256": "db884d7ca52f98f5cc7e136c971f4b4f8da9eed57402983e7fd0d22f70ec4d48"
+      },
+      {
+        "path": "src/play/audio/fader.ts",
+        "sha256": "2537c520ec77e8842eddc3b042125ec969aa1776165af07be6b44a5c030d8397"
+      },
+      {
+        "path": "src/play/audio/layers.ts",
+        "sha256": "5bf005776c6c21e3e8f5d156e4886d2e597ff95cf395aeb2b6b9d066e9323919"
+      },
+      {
+        "path": "src/play/audio/mix.ts",
+        "sha256": "ba67222e7a7d8b0f9c1d675b6b43e67b6fff625c728bacfc726d85e1b0a715fd"
+      },
+      {
+        "path": "src/play/audio/output.ts",
+        "sha256": "7f385d8111fa3ed3a3ce7ca47a5268d1f87704ed0a52fd1717ba2ab620e6839f"
+      },
+      {
+        "path": "src/play/audio/scores/index.ts",
+        "sha256": "ac94aba2eb1db47c21ff572cada97c61bd944c312ba90142ec4aaa22727cd526"
+      },
+      {
+        "path": "src/play/audio/scores/shared.ts",
+        "sha256": "fc2eed27e0e4e90fd0ff2683f2a63454c461776f00dd43c9f8243b3529540221"
+      },
+      {
+        "path": "src/play/audio/stems.ts",
+        "sha256": "892352356656e9234824a31c9496f9ab9c90a0c4879dfa5b5dfacdf656f11794"
+      },
+      {
+        "path": "src/play/audio/synth.ts",
+        "sha256": "e491e6b9f61b8f6086c13143906b717b44650f774b06c339d5b1a6e19ad996fd"
+      }
+    ]
+  }
+]

@@ -15,6 +15,11 @@ function notePage(session: Session): void {
 }
 
 function wireStart(session: Session): void {
+  const record = document.querySelector("[data-record]");
+  if (record) {
+    const entry = session.state.read().log.find(e => e.k==="call.made" && e.subject==="machine:extra-50");
+    if (entry?.k==="call.made") record.textContent = entry.call==="keep" ? "When would a full shipment pay?" : "How low could the fee go?";
+  }
   const chooser = document.querySelector<HTMLFieldSetElement>(".play-mode");
   if (chooser) {
     chooser.hidden = false;

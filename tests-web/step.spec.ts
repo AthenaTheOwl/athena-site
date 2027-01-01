@@ -7,7 +7,7 @@ test("a playable stop can be cancelled, reopened and logged exactly once", async
   const fixture = structuredClone(manifest);
   fixture.jobs.find(job => job.id === "buildout")!.steps[0]!.playable = "sample";
   await page.route("**/play/manifest.json", route => route.fulfill({ json: fixture }));
-  await page.goto("/play/");
+  await page.goto("/play/#walk");
   await page.locator('.play-mode [value="quick"]').check();
   await page.locator('[data-enter="quiet"]').click();
   const finish = page.getByRole("button", { name: "Finish the sample" });

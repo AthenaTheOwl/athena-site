@@ -278,11 +278,11 @@ export class Runner {
       h("p", {}, onConfidence(right, made.confidence)),
       h("h3", {}, "What this cannot tell you"), h("p", {}, kit.limit),
       h("div", { class: "deck-next" },
-        h("a", { class: "deck-button main", href: caseLink(door.page, job, choice) }, `Open the case file at door ${door.id}`),
+        h("a", { tabindex: 0, class: "deck-button main", href: caseLink(door.page, job, choice) }, `Open the case file at door ${door.id}`),
         !right && again ? button(`Check stop ${again} again`, () => void this.#goTo(again)) : null,
         button(right ? "Make a different call" : "Change the call", () => this.call(job), "quiet"),
         this.jobs.length > 1 ? button("Back to the board", () => this.board(), "quiet") : null,
-        h("a", { class: "deck-button quiet", href: "/play/book/" }, "See it in the book"), this.#replay(job)));
+        h("a", { tabindex: 0, class: "deck-button quiet", href: "/play/book/" }, "See it in the book"), this.#replay(job)));
   }
 
   chart(): void {
