@@ -6,6 +6,11 @@ import { chromium } from "@playwright/test";
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const jobs = [
   { name: "night", file: "../../../sky/night.webp", width: 1600, height: 900, quality: 0.8 },
+  { name: "dusk", file: "./dusk.webp", width: 2000, height: 900, quality: 0.8 },
+  ...["garden", "ember", "orchard", "violet", "river"].flatMap((arg) => [
+    { name: `hills-${arg}`, painter: "hills", arg, file: `./hills-${arg}.webp`, width: 2240, height: 330, quality: 0.8 },
+    { name: `land-${arg}`, painter: "land", arg, file: `./land-${arg}.webp`, width: 2600, height: 440, quality: 0.8 },
+  ]),
 ];
 
 const wanted = process.argv.slice(2);
