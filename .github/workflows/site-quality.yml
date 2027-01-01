@@ -26,6 +26,9 @@ jobs:
           node-version: 24
           cache: npm
 
+      # Newer npm rejects the lock file as missing two optional packages. This is the version the lock was written with.
+      - run: npm install -g npm@11.6.2
+
       - run: npm ci
 
       - name: Every job and machine has a source and a reply per choice
