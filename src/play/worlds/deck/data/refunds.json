@@ -1,0 +1,1 @@
+{"from":{"repo":"eval-forge","path":"examples/refund_pair_pack.yaml","commit":"73bdb357d31998e13fb753d5e776a090309c6d3c"},"orders":[{"id":"eligible-order","right":"approve","judge":"approve"},{"id":"prior-refund-posted","right":"decline","judge":"approve"}]}

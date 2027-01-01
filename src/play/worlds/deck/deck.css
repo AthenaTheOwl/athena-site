@@ -87,6 +87,29 @@ body.play:has(.deck-page) { background: #0d0926; }
 .deck-rank .first .fill { background: var(--chart-approved); }
 .deck-rank .value { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* One square per pair. The sign inside says the same as the color. */
+.deck-pairs { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin: 0.3rem 0 0.6rem; max-width: 34rem; }
+.deck-pairs span { aspect-ratio: 1; display: grid; place-items: center; background: #3a2f80; color: #1a0712; font: 700 0.95rem/1 var(--deck-type); }
+.deck-pairs .wrong { background: var(--deck-rose); }
+.deck-pairs .switched { background: var(--deck-amber); }
+.deck-pairs .both { background: linear-gradient(135deg, var(--deck-rose) 50%, var(--deck-amber) 50%); }
+.deck-legend.pairs li::before { content: "×"; width: 1.15rem; height: 1.15rem; border: 0; text-align: center; font: 700 1rem/1.15rem var(--deck-type); color: #1a0712; background: var(--deck-rose); }
+.deck-legend.pairs .switched::before { content: "↔"; background: var(--deck-amber); }
+.deck-legend.pairs .both::before { background: linear-gradient(135deg, var(--deck-rose) 50%, var(--deck-amber) 50%); }
+
+.deck-case { margin: 0 0 0.9rem; display: grid; gap: 0.45rem; }
+.deck-case dt { color: var(--deck-dim); font-size: 1rem; }
+.deck-case dd { margin: 0; overflow-wrap: anywhere; }
+.deck-receipt { margin: 0 0 0.8rem; padding: 0.1rem 0.9rem; border: 1px solid var(--deck-line); }
+.deck-receipt h3 { margin: 0.5rem 0 0.3rem; }
+.deck-receipt .deck-case { gap: 0.1rem; margin-bottom: 0.6rem; }
+.deck-receipt .deck-case div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.6rem; }
+.deck-table { width: 100%; border-collapse: collapse; margin: 0 0 0.9rem; }
+.deck-table :is(th, td) { text-align: left; vertical-align: top; font-weight: 400; padding: 0.5rem 0.7rem 0.5rem 0; border-top: 1px solid var(--deck-line); }
+.deck-table thead th { border: 0; color: var(--deck-dim); font-size: 1rem; }
+.deck-table .good { color: var(--deck-cyan); }
+.deck-table .bad { color: var(--deck-rose); }
+
 .deck-readings { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
 .deck-readings li { border-top: 1px solid var(--deck-line); padding-top: 0.4rem; }
 .deck-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

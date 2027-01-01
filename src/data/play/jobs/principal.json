@@ -1,0 +1,59 @@
+{
+  "id": "principal",
+  "world": "deck",
+  "title": "Who was the agent acting for?",
+  "question": "An agent wrote to the company ledger, and every signature holds. On whose authority did it act?",
+  "steps": [
+    {
+      "door": "26",
+      "title": "What the agent could reach",
+      "text": "On a made-up machine, an agent can reach six sign-ins that nobody handed to it: a cloud account, a model service, GitHub twice, a package registry and a server login. A log of its work shows it used two, the model service and one of the GitHub sign-ins. The other four were in reach for no reason. The list holds names and places, never the values.",
+      "reading": { "Sign-ins in reach": 6, "Used": 2, "Never used": 4 },
+      "sources": [
+        { "label": "The six sign-ins and the comparison, agent-key-inventory", "url": "https://github.com/AthenaTheOwl/agent-key-inventory/blob/cf7699d57bf755d70102137285f623ad55906fb5/README.md", "date": "2026-10-19", "commit": "cf7699d57bf755d70102137285f623ad55906fb5" },
+        { "label": "The log of what was used, agent-key-inventory", "url": "https://github.com/AthenaTheOwl/agent-key-inventory/blob/cf7699d57bf755d70102137285f623ad55906fb5/examples/usage-2026-09.jsonl", "date": "2026-09-23", "commit": "cf7699d57bf755d70102137285f623ad55906fb5" }
+      ]
+    },
+    {
+      "door": "19",
+      "title": "Which tools it was given",
+      "text": "Three tool servers wait to connect in a made-up setup. The one that only reads public notes scores 5 out of 100 and is allowed. The ticket server scores 51 and needs a person to approve it, because its config names no sign-in. The one that runs commands on the whole disk scores 100 and is turned away. The review reads each config before anything connects. It does not watch what a server does afterwards.",
+      "reading": { "docs-readonly": 5, "remote-ticket-tools": 51, "local-filesystem-shell": 100 },
+      "sources": [
+        { "label": "The ranked review, mcp-security-lab", "url": "https://github.com/AthenaTheOwl/mcp-security-lab/blob/9ebc766435ff995f9c9e4587e766029f938af049/README.md", "date": "2026-12-22", "commit": "9ebc766435ff995f9c9e4587e766029f938af049" },
+        { "label": "The setup it read, mcp-security-lab", "url": "https://github.com/AthenaTheOwl/mcp-security-lab/blob/9ebc766435ff995f9c9e4587e766029f938af049/examples/claude-desktop-config.json", "date": "2026-05-25", "commit": "9ebc766435ff995f9c9e4587e766029f938af049" }
+      ]
+    },
+    {
+      "door": "23",
+      "title": "What the receipts prove",
+      "text": "Two signed receipts are on file, between made-up parties. At 09:00 principal-1 signed a grant made out to agent-1. At 09:06 agent-2 signed a record to the ledger that leans on that grant. Both signatures hold, and changing one digit of the record makes its signature fail. The record is still turned away, because the grant names agent-1 and agent-2 sent it. A record agent-1 sent at 09:05 on the same grant is accepted.",
+      "reading": { "Signatures that hold": "2 of 2", "Grant made out to": "agent-1", "Record signed by": "agent-2" },
+      "sources": [
+        { "label": "The record that is turned away, agent-notary-layer", "url": "https://github.com/AthenaTheOwl/agent-notary-layer/blob/a00af10df31c812c5bb9f2674631e969b37eafb5/conformance/delegation/reject-wrong-grantee/02.json", "date": "2026-09-23", "commit": "a00af10df31c812c5bb9f2674631e969b37eafb5" },
+        { "label": "What the check covers, agent-notary-layer", "url": "https://github.com/AthenaTheOwl/agent-notary-layer/blob/a00af10df31c812c5bb9f2674631e969b37eafb5/README.md", "date": "2026-12-22", "commit": "a00af10df31c812c5bb9f2674631e969b37eafb5" }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "granter",
+      "label": "principal-1, who signed the grant",
+      "outcome": "wrong",
+      "reply": "principal-1 did sign a grant, and made it out to agent-1. The record came from agent-2. Nothing on file shows principal-1 giving agent-2 anything."
+    },
+    {
+      "id": "holder",
+      "label": "agent-1, who held the grant",
+      "outcome": "wrong",
+      "reply": "agent-1 held the grant and could have used it. agent-1 did, at 09:05, and that record is accepted. The 09:06 record carries agent-2's signature, and nothing on file passes the grant from agent-1 to agent-2."
+    },
+    {
+      "id": "unproven",
+      "label": "Nobody the receipts can name",
+      "outcome": "right",
+      "reply": "That is where the receipts stop. agent-2 signed the record and leaned on a grant made out to agent-1. Good signatures show who signed and that nothing was altered. They do not show that agent-2 was allowed to act."
+    }
+  ],
+  "caseDoor": "23"
+}
