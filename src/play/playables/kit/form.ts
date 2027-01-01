@@ -27,6 +27,8 @@ export interface CallSpec<T extends string> {
   sure?: boolean;
   done(id: T, confidence: Confidence | undefined): void;
 }
+/** One short question asked of several items at once. */
+export interface SortSpec { items: { id: string; label: string; extra?: Node }[]; sides: Option[]; commit: string; done(answers: Record<string, string>): void }
 /** For an answer given with a slider: asks only how sure the reader is. */
 export interface SureSpec { commit: string; done(confidence: Confidence): void }
 export interface RangeSpec { label: string; min: number; max: number; step: number; value: number; show(value: number): string; change(value: number): void }
@@ -43,7 +45,8 @@ export interface Form {
   step(title: string, ...body: Child[]): HTMLElement;
   call<T extends string>(into: HTMLElement, spec: CallSpec<T>): void;
   sure(into: HTMLElement, spec: SureSpec): void;
-  range(into: HTMLElement, spec: RangeSpec): { value(): number; lock(): void };
+  sort(into: HTMLElement, spec: SortSpec): void;
+  range(into: HTMLElement, spec: RangeSpec): { value(): number; set(value: number): void; lock(): void };
   button(into: HTMLElement, label: string, click: () => void): HTMLButtonElement;
   cue: PlayableContext["sound"]["cue"];
   /** Records the result and offers another go. */
@@ -140,20 +143,28 @@ export function openForm(host: HTMLElement, ctx: PlayableContext, spec: FormSpec
       sure(into, { commit, done }) {
         commitTo(into, [howSure()], commit, ([certainty]) => done(Number(certainty) as Confidence));
       },
+      sort(into, { items, sides, commit, done }) {
+        const sets = items.map((item) => {
+          const set = question(item.label, sides, "sure");
+          if (item.extra) set.append(item.extra);
+          return set;
+        });
+        commitTo(into, sets, commit, (answers) => done(Object.fromEntries(items.map((item, i) => [item.id, answers[i]!]))));
+      },
       range(into, { label, min, max, step, value, show, change }) {
         const id = `r${++serial}`;
         const input = h("input", { type: "range", id, min, max, step, value });
         const output = h("output", { for: id });
-        const sync = () => {
+        const relabel = () => {
           const text = show(input.valueAsNumber);
           output.textContent = text;
           input.setAttribute("aria-valuetext", text);
-          change(input.valueAsNumber);
         };
+        const sync = () => { relabel(); change(input.valueAsNumber); };
         into.append(h("div", { class: "range" }, h("label", { for: id }, label), output, input));
         input.addEventListener("input", sync, { signal });
         sync();
-        return { value: () => input.valueAsNumber, lock: () => { input.disabled = true; } };
+        return { value: () => input.valueAsNumber, set: (n) => { input.valueAsNumber = n; relabel(); }, lock: () => { input.disabled = true; } };
       },
       button(into, label, click) {
         const button = h("button", { type: "button", class: "commit" }, label);

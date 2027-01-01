@@ -1,0 +1,17 @@
+{
+  "id": "second-source",
+  "title": "Sign until you feel safe",
+  "summary": "Sign as many accelerator vendors as you like, then turn off one supplier two tiers down and see who is left.",
+  "doors": [
+    "12"
+  ],
+  "essay": "a-second-vendor-is-not-a-second-supply-chain",
+  "sources": [
+    {
+      "label": "chip-supply-chain-map, the edition the essay uses",
+      "url": "https://github.com/AthenaTheOwl/chip-supply-chain-map/tree/73feb33c5cf50cecdd24a65de46b44046bb8cf39",
+      "date": "2026-06-05",
+      "commit": "73feb33"
+    }
+  ]
+}

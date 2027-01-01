@@ -1,0 +1,24 @@
+{
+  "essay": "grep-beats-the-index",
+  "keep": [6, 7, 10, 11, 12, 13, 14, 15, 16, 67, 69, 77, 78, 87, 88, 89, 93, 94],
+  "openings": [
+    "a team from michigan state george",
+    "the best crossscenario generality came from",
+    "the papers value is that it",
+    "the first is representational a schema",
+    "the second is retrieval and it",
+    "picture a filing clerk who reads",
+    "the first failure is the card",
+    "the second is the clerk who",
+    "the flatfile harness avoids the ingest",
+    "every index is a prediction about",
+    "grep makes no prediction that is",
+    "objection so never build an index",
+    "reply build one when a stable",
+    "objection then the index wins",
+    "reply where the words differ yes",
+    "compare grep vector and their combination",
+    "decide what to keep when you",
+    "until then keep the letters"
+  ]
+}
