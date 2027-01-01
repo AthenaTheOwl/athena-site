@@ -10,7 +10,7 @@ const FADE = 0.15;
 // Leave room for the last attack of each multi-note cue.
 const REPEAT: Record<CueName, number> = {
   step: 0.15, open: 0.2, close: 0.2, choose: 0.15, call: 0.45,
-  lit: 0.45, turn: 0.2, page: 0.25, owl: 0.85, error: 0.35,
+  lit: 0.45, turn: 0.2, lever: 0.4, page: 0.25, owl: 0.85, error: 0.35,
 };
 
 export interface SoundOptions {
