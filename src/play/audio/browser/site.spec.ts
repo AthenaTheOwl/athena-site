@@ -44,3 +44,47 @@ test("a deep link stays silent until a click, then plays", async ({ page }) => {
   await expect.poll(() => state(page)).toBe("running");
   await expect.poll(() => page.evaluate(() => window.heard.samples.at(-1)!.level)).toBeGreaterThan(0.001);
 });
+
+const main = (page: Page) => page.locator("h1").first();
+
+test("one audio clock runs without a break from a level to home, to an essay and back", async ({ page }) => {
+  await listen(page);
+  await page.goto("/play/deck/");
+  await page.locator("#play-hud [data-sound]").click();
+  await expect.poll(() => state(page)).toBe("running");
+  await page.waitForTimeout(2000); // past the first fade in
+  const from = await page.evaluate(() => window.heard.samples.length);
+
+  await page.locator("nav a[href='/']").first().click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await expect(main(page)).toHaveText("Vignesh Gopalakrishnan");
+  await page.waitForTimeout(3000);
+  await page.locator("main a[href^='/essays/']").first().click();
+  await expect(page).toHaveURL(/\/essays\/.+/);
+  await expect(main(page)).toBeVisible();
+  const essay = new URL(page.url()).pathname;
+  await page.waitForTimeout(3000);
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/play\/deck\//);
+  await page.waitForTimeout(3000);
+
+  const { samples, contexts, now } = await page.evaluate((from) => ({
+    samples: window.heard.samples.slice(from), contexts: window.heard.contexts.length, now: window.__play!.sound.state,
+  }), from);
+  expect(contexts).toBe(1);
+  expect(now).toBe("running");
+  const paths = [...new Set(samples.map((s) => s.path))];
+  expect(paths).toEqual(["/play/deck/", "/", essay]);
+
+  // The audio clock keeps pace with the wall clock, over the whole trip and between any two readings.
+  const first = samples[0], last = samples.at(-1)!;
+  const drift = last.clock - first.clock - (last.wall - first.wall);
+  const worst = Math.max(...samples.slice(1).map((s, i) => Math.abs(s.clock - samples[i].clock - (s.wall - samples[i].wall))));
+  const quietest = Math.min(...samples.map((s) => s.level));
+  console.log(`${(last.wall - first.wall).toFixed(1)} s, drift ${(drift * 1000).toFixed(0)} ms, worst step ${(worst * 1000).toFixed(0)} ms, quietest ${quietest.toFixed(4)}`);
+  expect(Math.abs(drift)).toBeLessThan(0.15);
+  expect(worst).toBeLessThan(0.25);
+  expect(quietest).toBeGreaterThan(0.0005);
+});
