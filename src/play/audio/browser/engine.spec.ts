@@ -111,13 +111,14 @@ test("nothing is fetched when the browser is saving data", async ({ page }) => {
 });
 
 const spoken = `
+  const tone = lab.toneStem(); // made once, because it takes a busy browser a second or more
   window.heard = []; lab.onCaption((c) => heard.push(c && c.text));
   window.engine = new lab.SoundEngine({
     clips: [
       { id: "a", seconds: 1, lines: [{ at: 0, text: "One." }, { at: 0.5, text: "Two." }], source: "s", licence: "l" },
       { id: "long", seconds: 20, lines: [{ at: 0, text: "Start." }, { at: 2, text: "Later." }], source: "s", licence: "l" },
     ],
-    clipUrl: () => lab.toneStem(),
+    clipUrl: () => tone,
   }); engine.setWorld("deck")`;
 const heard = (page: Page) => page.evaluate("heard") as Promise<(string | null)[]>;
 
@@ -151,8 +152,8 @@ for (const [why, stop, undo] of stops) {
     await page.click("#start");
     await expect.poll(() => state(page)).toBe("running");
     await page.evaluate("void engine.say('long', stopper.signal).then(() => { over = true; })");
+    await expect.poll(() => heard(page), { timeout: 20_000 }).toEqual(["Start."]);
     await expect.poll(() => level(page), { intervals: [50] }).toBeGreaterThan(0.05);
-    await expect.poll(() => heard(page)).toEqual(["Start."]);
     await page.evaluate(stop);
     await expect.poll(() => page.evaluate("over")).toBe(true);
     if (undo) await page.evaluate(undo);
