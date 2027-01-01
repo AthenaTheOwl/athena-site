@@ -3,8 +3,12 @@ import type { Session } from "./session";
 
 type Loader = () => Promise<unknown>;
 const worlds: Record<string, Loader> = {
-  ...import.meta.glob("../worlds/*/index.ts"),
-  "../worlds/sample/index.ts": () => import("../engine/sample"),
+  deck: () => import("../worlds/deck"),
+  ...((import.meta.env.DEV || import.meta.env.MODE === "test" || import.meta.env.MODE === "preview") ? {
+    city: () => import("../worlds/city"),
+    road: () => import("../worlds/road"),
+  } : {}),
+  ...((import.meta.env.DEV || import.meta.env.MODE === "test") ? { sample: () => import("../engine/sample") } : {}),
 };
 const panels: Record<string, Loader> = import.meta.glob(["../sky/index.ts", "../book/index.ts"]);
 
@@ -35,7 +39,7 @@ export function mountPage(session: Session): () => void {
       host.textContent = "This did not load. Everything below still works.";
     });
   };
-  for (const host of document.querySelectorAll<HTMLElement>("[data-play-world]")) begin(host, worlds[`../worlds/${host.dataset.playWorld}/index.ts`]);
+  for (const host of document.querySelectorAll<HTMLElement>("[data-play-world]")) begin(host, worlds[host.dataset.playWorld!]);
   for (const host of document.querySelectorAll<HTMLElement>("[data-play-panel]")) begin(host, panels[`../${host.dataset.playPanel}/index.ts`]);
 
   document.addEventListener("visibilitychange", () => {

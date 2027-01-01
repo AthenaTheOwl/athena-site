@@ -1,7 +1,9 @@
+import { previewWorlds } from "../release";
 import connections from "../../data/connections.json";
 import doors from "../../data/doors.json";
 import liveUrls from "../../data/live-urls.json";
 import essayDoors from "../../data/play/essay-doors.json";
+import firstJob from "../../data/play/jobs/buildout.json";
 import worldData from "../../data/play/worlds.json";
 import portfolio from "../../data/portfolio.json";
 import type { Manifest, WorldId } from "../contracts";
@@ -37,9 +39,9 @@ export const manifest: Manifest = assemble({
   essays: essaysByDate,
   essayDoors,
   folds,
-  jobs: values(import.meta.glob("../../data/play/jobs/*.json", { eager: true, import: "default" })),
-  machines: values(import.meta.glob("../../data/play/machines/*.json", { eager: true, import: "default" })),
-  scenes: values(import.meta.glob("../../data/play/scenes/*.json", { eager: true, import: "default" })),
+  jobs: previewWorlds ? values(import.meta.glob("../../data/play/jobs/*.json", { eager: true, import: "default" })) : [firstJob],
+  machines: previewWorlds ? values(import.meta.glob("../../data/play/machines/*.json", { eager: true, import: "default" })) : [],
+  scenes: previewWorlds ? values(import.meta.glob("../../data/play/scenes/*.json", { eager: true, import: "default" })) : [],
   playables: values(import.meta.glob("../../data/play/playables/*.json", { eager: true, import: "default" })),
-  excerpts: values(import.meta.glob("../../data/play/excerpts/*.json", { eager: true, import: "default" })),
+  excerpts: [], // No excerpts have been cleared for publication.
 });

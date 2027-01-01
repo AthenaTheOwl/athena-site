@@ -1,0 +1,16 @@
+---
+import City from "../../components/play/City.astro";
+import Road from "../../components/play/Road.astro";
+import Sample from "../../components/play/Sample.astro";
+import { previewWorlds, sample } from "../../play/release";
+
+// A closed menu entry alone does not keep a route out of a static site.
+export function getStaticPaths() {
+  const routes = previewWorlds ? ["city", "road"] : [];
+  if (sample) routes.push("sample");
+  return routes.map(preview => ({ params: { preview } }));
+}
+const { preview } = Astro.params;
+---
+
+{preview === "city" ? <City /> : preview === "road" ? <Road /> : <Sample />}

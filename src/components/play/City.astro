@@ -1,9 +1,9 @@
 ---
 import Play from "../../layouts/Play.astro";
-import DoorLinks from "../../components/play/DoorLinks.astro";
+import DoorLinks from "./DoorLinks.astro";
 import { manifest, worlds } from "../../play/manifest/build";
 import { MACHINES, type Values } from "../../play/worlds/city/machines";
-import "../../play/worlds/city/city.css";
+import css from "../../play/worlds/city/city.css?raw";
 
 const world = worlds.city;
 const doors = manifest.doors.filter((door) => door.world === "city");
@@ -27,6 +27,7 @@ const machines = MACHINES.flatMap((machine) => {
 ---
 
 <Play title={world.title} description={world.summary}>
+  <style is:inline set:html={css}></style>
   <div class="city">
     <h1>{world.title}</h1>
     <p>{world.summary}</p>

@@ -3,7 +3,7 @@ import { hasSave, openState } from "../state";
 
 const modules: Record<string, () => Promise<unknown>> = {
   ...import.meta.glob("../playables/*/index.ts"),
-  "../playables/sample/index.ts": () => import("../engine/sample/playable"),
+  ...((import.meta.env.DEV || import.meta.env.MODE === "test") ? { "../playables/sample/index.ts": () => import("../engine/sample/playable") } : {}),
 };
 
 /** Mounts one playable. Returns null, and leaves the fallback showing, while it loads or if it fails. */

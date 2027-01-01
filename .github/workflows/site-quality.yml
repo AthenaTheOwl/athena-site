@@ -47,6 +47,9 @@ jobs:
         id: build
         run: npm run build
 
+      - name: Check the first release omits preview pages, cases and assets
+        run: node scripts/play/check-release.mjs
+
       - name: Bundle and file budgets
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/play/check-budgets.mjs
