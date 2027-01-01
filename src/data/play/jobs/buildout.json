@@ -1,0 +1,59 @@
+{
+  "id": "buildout",
+  "world": "deck",
+  "title": "Is the buildout real?",
+  "question": "Texas approved 9,456 megawatts of large new loads, data centers among them. How much of that is real?",
+  "steps": [
+    {
+      "door": "22",
+      "title": "What was approved, and what was drawn",
+      "text": "By November 2026 ERCOT, the Texas grid operator, had approved 9,456 MW of large loads to take power. Added together, what each one drew at its own monthly peak came to 4,833 MW. Peaks can fall at different hours, so the draw at any one moment was at most that sum. The figures cover every approved large load, not only data centers, and do not name a site.",
+      "reading": { "Approved, November 2026 (MW)": 9456, "Drawn, sum of peaks, November 2026 (MW)": 4833, "Approved, December 2025 (MW)": 8786, "Drawn, sum of peaks, December 2025 (MW)": 4011, "Highest month drawn, October 2026 (MW)": 5115 },
+      "sources": [
+        { "label": "ERCOT Monthly Operational Overview, November 2026, page 9", "url": "https://www.ercot.com/files/docs/2026/12/17/ERCOT-Monthly-Operational-Overview-November-2026.pdf#page=9", "date": "2026-12-17" },
+        { "label": "Twelve months of figures, grid-silicon", "url": "https://github.com/AthenaTheOwl/grid-silicon/blob/4247e91cb04e3faef4dcd34995c830ecdfb02051/data/ercot-approved-load.json", "date": "2026-12-25", "commit": "4247e91cb04e3faef4dcd34995c830ecdfb02051" }
+      ]
+    },
+    {
+      "door": "12",
+      "title": "Who the chips have to come through",
+      "text": "The map holds 89 companies and 211 links between them. TSMC scores 100 as a chokepoint and the next name, GlobalFoundries, scores 21. Take any other single company off the map and TSMC still leads. Take TSMC off and Samsung Foundry leads, with GlobalFoundries at 98 and Intel Foundry at 83. The score is a rule of thumb over a hand-built map. It does not count orders.",
+      "reading": { "Companies": 89, "Links": 211, "TSMC score": 100, "GlobalFoundries score": 21 },
+      "sources": [
+        { "label": "Companies and links, chip-supply-chain-map", "url": "https://github.com/AthenaTheOwl/chip-supply-chain-map/blob/485d472bfe16ee162e8918706904e4267d201719/src/data/edges.csv", "date": "2026-12-26", "commit": "485d472bfe16ee162e8918706904e4267d201719" },
+        { "label": "How the score is worked out", "url": "https://github.com/AthenaTheOwl/chip-supply-chain-map/blob/485d472bfe16ee162e8918706904e4267d201719/docs/methodology.md", "date": "2026-12-26", "commit": "485d472bfe16ee162e8918706904e4267d201719" }
+      ]
+    },
+    {
+      "door": "18",
+      "title": "How old the news is",
+      "text": "In the week of December 19, 2026, 110 leads reached the AI field brief. Going by the date on each lead's own page, 34 were published that week, 66 were older and 10 had no date that could be read. A plan from August can arrive as news in December.",
+      "reading": { "Leads that week": 110, "Published that week": 34, "Older": 66, "No readable date": 10 },
+      "sources": [
+        { "label": "The date found for each lead, ai-field-brief", "url": "https://github.com/AthenaTheOwl/ai-field-brief/blob/40c01cd15a73cd204e624aa91fe5688a9acad0ef/ops/w52/dated.tsv", "date": "2026-12-25", "commit": "40c01cd15a73cd204e624aa91fe5688a9acad0ef" },
+        { "label": "Counts for the week, ai-field-brief", "url": "https://github.com/AthenaTheOwl/ai-field-brief/blob/40c01cd15a73cd204e624aa91fe5688a9acad0ef/ops/w52/findings.json", "date": "2026-12-25", "commit": "40c01cd15a73cd204e624aa91fe5688a9acad0ef" }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "as-approved",
+      "label": "Real, at the size that was approved",
+      "outcome": "wrong",
+      "reply": "The meters do not support that. Across twelve months the drawn peaks never added up to more than 5,115 MW, and approvals never fell below 8,786 MW. Supply built to the approvals would have had at least 4,623 MW standing idle in November."
+    },
+    {
+      "id": "half-built",
+      "label": "Real, and about half the approved size so far",
+      "outcome": "right",
+      "reply": "That is what the meters say. Loads approved for 9,456 MW drew at most 4,833 MW in November, which is 51 percent. In December 2025 it was 4,011 of 8,786, or 46 percent. The buildout is growing, and it runs well behind its paperwork."
+    },
+    {
+      "id": "paper",
+      "label": "Mostly paper",
+      "outcome": "wrong",
+      "reply": "Paper does not draw power. These loads pulled 4,833 MW at their peaks in November, 822 MW more than in December 2025. The gap to the approvals is wide, and the load on the near side of it is metered."
+    }
+  ],
+  "caseDoor": "22"
+}
