@@ -7,16 +7,53 @@ const first = open[0];
 ---
 
 <Play title="Start" description="Walk through the doors, or just read.">
-  <h1>Walk through the doors</h1>
-  <p>
-    The projects on this site are numbered doors. Here they are places. You look at the evidence,
-    make a call, and say how sure you are. Your record stays in this browser.
-  </p>
+  <header class="night-entry">
+    <div>
+      <p class="entry-count">25 doors · The night shift</p>
+      <h1>Walk through the doors</h1>
+      <p>The grid operator approved new power connections in Texas. How much electricity would you plan to supply? Check the meters, trace the chips and date the headlines. Then make your call.</p>
+    </div>
+    <svg viewBox="0 0 348 180" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="night-glass" x2="0" y2="1">
+          <stop stop-color="#11141c"/><stop offset="1" stop-color="#452874"/>
+        </linearGradient>
+        <pattern id="night-lights" width="10" height="13" patternUnits="userSpaceOnUse">
+          <path d="M1 1h4v6H1z" fill="#e8ac73"/><path d="M6 6h2v3H6z" fill="#87cde6"/>
+        </pattern>
+      </defs>
+      <path d="M0 0h348v180H0z" fill="url(#night-glass)"/>
+      <path d="M15 66 65 28 129 53 214 16 294 41 326 15" fill="none" stroke="#8176b4" stroke-dasharray="2 5"/>
+      {[[15,66],[65,28],[129,53],[214,16],[294,41],[326,15]].map(([x,y]) => <path fill="#a2f5e5" d={`M${x} ${y-6}l1.5 4.5L${x+6} ${y}l-4.5 1.5L${x} ${y+6}l-1.5-4.5L${x-6} ${y}l4.5-1.5Z`}/>)}
+      <circle cx="231" cy="80" r="46" fill="#ffc589"/>
+      {[[0,120,32],[33,96,30],[66,138,38],[101,74,29],[132,118,22],[156,90,37],[191,125,35],[225,135,47],[275,88,26],[302,65,30],[334,104,14]].map(([x,y,w]) => (
+        <g>
+          <rect x={x} y={y} width={w} height={180-y} fill="#171632"/>
+          <rect x={x+3} y={y+5} width={w-6} height={175-y} fill="url(#night-lights)" opacity={x%2 ? ".7" : ".4"}/>
+        </g>
+      ))}
+      <path d="M0 169h127v-8h62v-7h84v9h75v17H0Z" fill="#11141c"/>
+      <path d="M190 154h83" stroke="#49e4d2" stroke-width="2"/>
+      <g transform="translate(231 103)" stroke-linejoin="round">
+        <path d="M-19 -3 -55 -17 -33 11 -17 14M19 -3 55 -17 33 11 17 14" fill="#37317e" stroke="#c6adff" stroke-width="2"/>
+        <path d="M-23 -31 -10 -19Q0 -23 10 -19L23 -31 25 0Q25 25 0 32Q-25 25 -25 0Z" fill="#11132b" stroke="#d1beff" stroke-width="2"/>
+        {[-11,11].map((x) => <g><circle cx={x} cy="0" r="9" fill="#10233a" stroke="#47f5e2" stroke-width="2.5"/><circle cx={x} cy="0" r="3" fill="#ffd479"/></g>)}
+        <path d="M-4 10h8l-4 6z" fill="#ff977b"/>
+      </g>
+    </svg>
+  </header>
+  <fieldset class="play-mode" hidden>
+    <legend>Play mode</legend>
+    <label><input type="radio" name="play-mode" value="full" /> Full <span>Walk between stops</span></label>
+    <label><input type="radio" name="play-mode" value="quick" /> Quick <span>Go straight to the work</span></label>
+    <label><input type="radio" name="play-mode" value="reduced" /> Reduced motion <span>Keep the scene still</span></label>
+  </fieldset>
   <ul class="start-choices">
-    <li><a href={first.page} data-enter="sound"><strong>Enter with sound</strong><span>Music and effects. Press M to mute.</span></a></li>
+    <li><a href={first.page} data-enter="sound"><strong>Enter with sound</strong><span>Press M to mute at any time.</span></a></li>
     <li><a href={first.page} data-enter="quiet"><strong>Enter quietly</strong><span>The same places without sound.</span></a></li>
-    <li><a href="/" data-astro-reload><strong>Just read</strong><span>Back to the doors and essays. Nothing is saved.</span></a></li>
+    <li><a href="/" data-astro-reload><strong>Just read</strong><span>Go to the projects and essays.</span></a></li>
   </ul>
+  <p class="entry-note">Your choices and settings stay in this browser.</p>
   <h2>Where you can go</h2>
   <ul>
     {open.map((world) => <li><a href={world.page}>{world.title}</a>. {world.summary}</li>)}

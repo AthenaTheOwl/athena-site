@@ -8,7 +8,7 @@ export interface Progress {
 }
 
 /** The subject a deck job writes on its call. */
-export const subjectOf = (job: Job): string => `job:${job.id}`;
+export const subjectOf = (job: Job): `job:${string}` => `job:${job.id}`;
 
 /** Works out where a job stands from the saved log. Taking the job again starts it over. Stops count from 1 in the log. */
 export function progressOf(log: readonly PlayEvent[], job: Job): Progress {
@@ -20,8 +20,8 @@ export function progressOf(log: readonly PlayEvent[], job: Job): Progress {
       now.call = null;
     } else if (event.k === "job.step" && event.job === job.id && event.step >= 1 && event.step <= job.steps.length) {
       now.readings[event.step - 1] = event.reading ?? {};
-    } else if (event.k === "call.made" && event.subject === subjectOf(job) && job.calls.some((call) => call.id === event.call)) {
-      now.call = { id: event.call, confidence: event.confidence ?? 1, outcome: event.outcome };
+    } else if (event.k === "call.made" && event.confidence && event.subject === subjectOf(job) && job.calls.some((call) => call.id === event.call)) {
+      now.call = { id: event.call, confidence: event.confidence, outcome: event.outcome };
     }
   }
   return now;

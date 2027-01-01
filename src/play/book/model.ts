@@ -25,19 +25,21 @@ export function readBook(manifest: Source, save: Readonly<Save>): Book {
   const doors = manifest.doors.map((door) => ({ door, visit: seen.get(door.id) }));
 
   const asked = [
-    ...manifest.jobs.map((job) => ({ ...job, href: `/play/${job.world}/?job=${encodeURIComponent(job.id)}` })),
-    ...manifest.machines.map((machine) => ({ ...machine, href: "/play/city/" })),
+    ...manifest.jobs.map((job) => ({ ...job, subject: "job:" + job.id, href: `/play/${job.world}/?job=${encodeURIComponent(job.id)}` })),
+    ...manifest.machines.map((machine) => ({ ...machine, subject: "machine:" + machine.id, href: "/play/city/?job=" + encodeURIComponent(machine.id) })),
   ];
   const fields = new Map<string, CallField>();
-  for (const { id, title, question, href } of asked) fields.set(id, { subject: id, title, question, href, entries: [] });
+  for (const { subject, title, question, href } of asked) fields.set(subject, { subject, title, question, href, entries: [] });
   for (const event of eventsOf(save.log, "call.made")) {
     // A question can leave the site after someone answered it. Keep their answer.
-    let field = fields.get(event.subject);
+    // In old records a bare id referred to the job first, then the machine.
+    const source = asked.find((item) => item.subject === event.subject || item.id === event.subject);
+    let field = fields.get(source?.subject ?? event.subject);
     if (!field) {
-      field = { subject: event.subject, title: plainName(event.subject), question: "This question is no longer on the site.", href: null, entries: [] };
+      field = { subject: event.subject, title: plainName(event.subject.replace(/^(job|machine):/, "")), question: "This question is no longer on the site.", href: null, entries: [] };
       fields.set(event.subject, field);
     }
-    const choice = asked.find((each) => each.id === event.subject)?.calls.find((each) => each.id === event.call);
+    const choice = source?.calls.find((each) => each.id === event.call);
     field.entries.push({
       t: event.t, world: event.world, choice: choice?.label ?? plainName(event.call), confidence: event.confidence,
       outcome: event.outcome, reply: choice?.reply, figures: event.figures ?? {}, doors: event.doors ?? [],

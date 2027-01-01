@@ -4,15 +4,15 @@ import { expect, test } from "@playwright/test";
 import { harness } from "./playwright.config";
 
 const worlds = ["deck", "city", "road"] as const;
-type Reading = { loudness: number; peak: number; bad: number; offset: number };
+type Reading = { loudness: number; ungated: number; peak: number; bad: number; offset: number };
 
 test.beforeEach(async ({ page }) => {
   await page.goto(harness);
   await page.waitForFunction(() => window.lab);
 });
 
-/** Loudness of each layer alone. The road is meant to be the quietest level. */
-const aim = { deck: [-28.5, -29, -28, -27, -29], city: [-29, -31, -29, -29, -30], road: [-33, -34, -33, -32, -34] };
+/** Target loudness of the bed and the change in the mix from adding each part. */
+const aim = { deck: [-19, -28, -27, -26, -28], city: [-19, -29, -27, -27, -28], road: [-19.5, -28, -27, -26, -28] };
 for (const world of worlds) {
   test(`${world}: each layer can be heard and nothing clips`, async ({ page }, info) => {
     const { layers, whole }: { layers: Reading[]; whole: Reading } = await page.evaluate(async (world) => {
@@ -20,7 +20,7 @@ for (const world of worlds) {
       const seconds = 4 * BAR;
       const mixes = await Promise.all(([0, 1, 2, 3, 4] as const).map((level) =>
         render(seconds, (mix, at) => at(0, (now) => { mix.setIntensity(level, now); mix.setWorld(world, now); }))));
-      // Two renders that differ by one layer differ by exactly that layer's sound.
+      // Subtract consecutive renders to measure each part's contribution after limiting.
       const alone = mixes.map((mix, i) => {
         if (!i) return mix;
         const only = new AudioBuffer({ length: mix.length, numberOfChannels: 2, sampleRate: mix.sampleRate });
@@ -32,25 +32,98 @@ for (const world of worlds) {
       });
       return { layers: await Promise.all(alone.map((b) => measure(b, 2))), whole: await measure(mixes[4], 2) };
     }, world);
-    console.log(info.project.name, world, [...layers, whole].map((r) => `${r.loudness.toFixed(1)}/${r.peak.toFixed(1)}`).join("  "));
-    layers.forEach((r, i) => expect.soft(Math.abs(r.loudness - aim[world][i]), `layer ${i}`).toBeLessThan(1.5));
+    console.log(info.project.name, world, "ungated/peak", [...layers, whole].map((r) => `${r.ungated.toFixed(1)}/${r.peak.toFixed(1)}`).join("  "),
+      "bed/full LUFS", layers[0].loudness.toFixed(1), whole.loudness.toFixed(1));
+    // Include the rests in the layer balance, especially on sparse percussion.
+    layers.forEach((r, i) => expect.soft(Math.abs(r.ungated - aim[world][i]), `layer ${i}`).toBeLessThan(1.5));
+    expect(Math.abs(layers[0].loudness + 18)).toBeLessThan(2);
     expect(whole.bad).toBe(0);
+    expect(Math.abs(whole.loudness + 18)).toBeLessThan(2);
     expect(Math.abs(whole.offset)).toBeLessThan(0.002);
-    expect(whole.peak).toBeLessThan(-3);
+    expect(whole.peak).toBeLessThan(-2.3);
   });
 }
 
-test("the loudest crossfade with a cue on top stays below full scale", async ({ page }) => {
-  const reading: Reading = await page.evaluate(async () => {
-    const { render, measure, playCue } = window.lab;
-    return measure(await render(20, (mix, at, ctx) => {
+for (const rate of [44100, 48000]) test(`limiter holds a crossfade, effects and loud voice below -1 dBTP at ${rate} Hz`, async ({ page }) => {
+  // Fourfold interpolation of the whole offline render can take over two minutes on a busy CPU.
+  test.setTimeout(180_000);
+  const reading = await page.evaluate(async (rate) => {
+    const { render, measure, playCue, truePeak } = window.lab;
+    const result = await render(20, (mix, at, ctx, output) => {
       at(0, (now) => { mix.setIntensity(4, now); mix.setWorld("deck", now); });
       at(6, (now) => mix.setWorld("city", now));
-      for (let t = 6; t < 16; t += 0.5) playCue({ ctx, out: ctx.destination, noise: mix.noise }, "call", "city", t);
-    }));
-  });
+      for (let t = 6; t < 16; t += 0.5) playCue({ ctx, out: output.effects, noise: mix.noise }, "call", "city", t);
+      at(8, (now) => mix.setDuck(true, now));
+      at(12, (now) => mix.setDuck(false, now));
+      const voice = ctx.createBufferSource();
+      const clip = ctx.createBuffer(1, 4 * rate, rate);
+      const data = clip.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.sin(i * 2 * Math.PI * (310 + 100 * i / rate) / rate);
+      // Firefox can acquire a copy at assignment, so fill the buffer first.
+      voice.buffer = clip;
+      voice.connect(output.voice);
+      voice.start(8.1);
+    }, undefined, rate);
+    return { ...await measure(result), truePeak: truePeak(result) };
+  }, rate);
+  console.log(rate, reading);
   expect(reading.bad).toBe(0);
+  expect(reading.peak).toBeGreaterThan(-2.6); // The voice exercised the output ceiling.
   expect(reading.peak).toBeLessThan(-1);
+  expect(reading.truePeak).toBeGreaterThanOrEqual(reading.peak - 1e-6);
+  expect(reading.truePeak).toBeLessThan(-1);
+});
+
+test("duck reaches 8 dB by the voice attack and releases back to the same mix", async ({ page }) => {
+  const drops = await page.evaluate(async () => {
+    const { render, measure } = window.lab;
+    const run = (duck: boolean) => render(8, (mix, at) => {
+      at(0, (now) => mix.setWorld("deck", now));
+      at(3, (now) => mix.setDuck(duck, now));
+      at(5, (now) => mix.setDuck(false, now));
+    });
+    const [before, during] = await Promise.all([run(false), run(true)]);
+    return Promise.all([2, 3.12, 6].map(async (start) =>
+      (await measure(before, start, start + 0.8)).loudness - (await measure(during, start, start + 0.8)).loudness));
+  });
+  console.log("Music attenuation, dB", drops);
+  expect(drops[0]).toBeCloseTo(0, 1);
+  expect(drops[1]).toBeCloseTo(8, 1);
+  expect(drops[2]).toBeCloseTo(0, 1);
+});
+
+test("each bus adjusts and mutes its own tone while both other tones remain at unity", async ({ page }) => {
+  const readings = await page.evaluate(async () => {
+    const { Output, RATE } = window.lab;
+    const ctx = new OfflineAudioContext(2, 3 * RATE, RATE), output = new Output(ctx);
+    const buses = ["music", "effects", "voice"] as const;
+    const frequencies = [240, 550, 880];
+    buses.forEach((bus, i) => {
+      const source = ctx.createOscillator(), gain = ctx.createGain();
+      source.frequency.value = frequencies[i];
+      gain.gain.value = 0.1;
+      source.connect(gain).connect(output[bus]);
+      source.start();
+      output.adjust(bus, { volume: 0.5, muted: false }, i + 0.2);
+      output.adjust(bus, { volume: 0.5, muted: true }, i + 0.4);
+      output.adjust(bus, { volume: 0.5, muted: false }, i + 0.6);
+      output.adjust(bus, { volume: 1, muted: false }, i + 0.8);
+    });
+    const data = (await ctx.startRendering()).getChannelData(0);
+    // Project the output onto each tone over whole cycles, cancelling the other two.
+    return buses.map((_, i) => [0.1, 0.3, 0.5, 0.7, 0.9].map((offset) => frequencies.map((frequency) => {
+      const start = Math.round((i + offset) * RATE);
+      let x = 0, y = 0;
+      for (let n = start; n < start + RATE / 10; n++) {
+        x += data[n] * Math.cos(2 * Math.PI * frequency * n / RATE);
+        y += data[n] * Math.sin(2 * Math.PI * frequency * n / RATE);
+      }
+      return 2 * Math.hypot(x, y) / (RATE / 10);
+    })));
+  });
+  readings.forEach((steps, bus) => steps.forEach((tones, step) => tones.forEach((tone, i) => {
+    expect(tone).toBeCloseTo(i === bus ? [0.1, 0.025, 0, 0.025, 0.1][step] : 0.1, 3);
+  })));
 });
 
 test("a crossfade never drops out and a page is quieter than its level", async ({ page }) => {
@@ -69,20 +142,37 @@ test("a crossfade never drops out and a page is quieter than its level", async (
   expect(r.page.loudness).toBeGreaterThan(-60);
 });
 
-test("a recorded loop repeats without a seam, and joins in its place", async ({ page }) => {
+test("recorded loops repeat without a seam and stay together, whenever they join", async ({ page }) => {
   const worst = await page.evaluate(async () => {
-    const { RATE, LOOP, PAD, toneStem } = window.lab;
-    const { FileLayer } = await import("/src/play/audio/layers.ts" as string);
+    const { RATE, LOOP, PAD, toneStem, stemSet, loadSet, FileLayer } = window.lab;
     const ctx = new OfflineAudioContext(1, Math.round(LOOP * 1.3 * RATE), RATE);
-    const buffer = await ctx.decodeAudioData(await (await fetch(toneStem())).arrayBuffer());
-    const noise = buffer, layer = new FileLayer({ ctx, out: ctx.destination, noise }, buffer, 1, 0);
-    layer.start(5);
-    const data = (await ctx.startRendering()).getChannelData(0), from = buffer.getChannelData(0);
+    const url = toneStem(), loops = await loadSet(ctx, stemSet({ bed: url, pulse: url }));
+    loops[1].gain = -1; // two equal loops, one upside down, cancel only while exactly in step
+    loops.push({ ...loops[0] });
+    new FileLayer(ctx, ctx.destination, loops, 0).start(5);
+    const data = (await ctx.startRendering()).getChannelData(0), from = loops[0].buffer.getChannelData(0);
     let worst = 0;
     for (let i = 6 * RATE; i < data.length - 10; i++) worst = Math.max(worst, Math.abs(data[i] - from[Math.round(PAD * RATE) + (i % Math.round(LOOP * RATE))]));
     return worst;
   });
   expect(worst).toBeLessThan(0.001);
+});
+
+test("a set is refused when its files differ in length by one frame", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { toneStem, stemSet, loadSet, RATE } = window.lab;
+    const set = stemSet({ bed: toneStem(), pulse: toneStem(1) });
+    return loadSet(new OfflineAudioContext(1, 1, RATE), set).then(() => "accepted", (error) => error.message);
+  });
+  expect(result).toBe("The loops differ in length");
+});
+
+test("every recorded loop in the site decodes to the same length as the rest of its level", async ({ page }) => {
+  await page.evaluate(async () => {
+    for (const world of ["deck", "city", "road"] as const) {
+      for (const set of window.lab.builtInStems(world)) await window.lab.loadSet(new OfflineAudioContext(1, 1, 48000), set);
+    }
+  });
 });
 
 test("the fullest mix costs little processor time", async ({ page }, info) => {

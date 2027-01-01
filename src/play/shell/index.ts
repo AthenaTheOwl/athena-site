@@ -1,4 +1,4 @@
-import type { PlayEventBody, WorldId } from "../contracts";
+import type { PlayEventBody, PlayMode, WorldId } from "../contracts";
 import { adoptPages } from "./adopt";
 import { startHud, turnSoundOff, turnSoundOn } from "./hud";
 import { mountPage } from "./mount";
@@ -15,6 +15,30 @@ function notePage(session: Session): void {
 }
 
 function wireStart(session: Session): void {
+  const chooser = document.querySelector<HTMLFieldSetElement>(".play-mode");
+  if (chooser) {
+    chooser.hidden = false;
+    const radios = [...chooser.querySelectorAll("input")];
+    // Some browsers stop at the ends of a radio group. Keep both directions
+    // available from every choice, leaving ordinary arrow movement native.
+    chooser.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+      const back = event.key === "ArrowLeft" || event.key === "ArrowUp";
+      const next = forward && event.target === radios.at(-1) ? radios[0]
+        : back && event.target === radios[0] ? radios.at(-1) : null;
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+      next.click();
+    });
+    for (const radio of radios) {
+      radio.checked = session.state.read().prefs.mode === radio.value;
+      radio.addEventListener("change", () => {
+        if (radio.checked) session.state.setPrefs({ mode: radio.value as PlayMode });
+      });
+    }
+  }
   for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-enter]")) {
     link.addEventListener("click", (event) => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -25,6 +49,7 @@ function wireStart(session: Session): void {
 
 function begin(session: Session): void {
   stop?.();
+  document.documentElement.dataset.playMode = session.state.read().prefs.mode;
   const world = document.querySelector<HTMLElement>("[data-play-world]")?.dataset.playWorld as WorldId | undefined;
   session.sound.setWorld(world ?? "page");
   session.sound.setIntensity(0);

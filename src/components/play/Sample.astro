@@ -1,0 +1,11 @@
+---
+import Playable from "./Playable.astro";
+import Play from "../../layouts/Play.astro";
+---
+
+<Play title="Sample" description="A plain scene for checking the engine.">
+  <h1>Sample</h1>
+  <div data-play-world="sample"></div>
+  <Playable id="sample"><p>Plain text in place of the sample.</p></Playable>
+  <p data-play-text>The sample scene has a sign and a question.</p>
+</Play>

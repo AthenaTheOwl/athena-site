@@ -1,3 +1,4 @@
+import { contentSchema } from "./schema";
 import type { DoorEntry, EssayEntry, Excerpt, Fold, Job, MachineCopy, Manifest, PlayableMeta, Scene } from "../contracts";
 
 export interface ManifestInput {
@@ -6,19 +7,25 @@ export interface ManifestInput {
   liveUrls: Record<string, { live: string | null }>;
   connections: { edges: { from: string; to: string }[] };
   cityDoors: string[];
+  /** Vite default exports indexed by their relative module path. */
+  modules?: Record<string, unknown>;
+  paragraphs?: Record<string, number>;
   essays: Omit<EssayEntry, "doors" | "playable">[];
   essayDoors: Record<string, string[]>;
   folds: Fold[];
   jobs: Job[]; machines: MachineCopy[]; scenes: Scene[]; playables: PlayableMeta[]; excerpts: Excerpt[];
 }
 
-/** Pure, so tests can feed it bad data. Throws one error that lists every problem. */
-export function assemble(input: ManifestInput): Manifest {
+type RawInput = Omit<ManifestInput, keyof typeof contentSchema.shape> & Record<keyof typeof contentSchema.shape, unknown>;
+
+/** Validate file shapes before resolving references between them. */
+export function assemble(raw: RawInput): Manifest {
+  const input: ManifestInput = { ...raw, ...contentSchema.parse(raw) };
   const problems: string[] = [];
   const byName = new Map(input.doors.map((d) => [d.name, d.n]));
   const doorIds = new Set(input.doors.map((d) => d.n));
   const slugs = new Set(input.essays.map((e) => e.slug));
-  const playableIds = new Set(input.playables.map((p) => p.id));
+  const playables = new Map(input.playables.map((p) => [p.id, p]));
   const portfolio = new Set(input.portfolio.map((p) => p.name));
 
   const unique = (kind: string, ids: string[]) => {
@@ -26,7 +33,6 @@ export function assemble(input: ManifestInput): Manifest {
     for (const id of ids) { if (seen.has(id)) problems.push(`${kind}: duplicate id "${id}"`); seen.add(id); }
   };
   const door = (where: string, id: string) => { if (!doorIds.has(id)) problems.push(`${where}: unknown door "${id}"`); };
-  const playable = (where: string, id?: string) => { if (id && !playableIds.has(id)) problems.push(`${where}: unknown playable "${id}"`); };
 
   unique("doors", input.doors.map((d) => d.n));
   unique("essays", input.essays.map((e) => e.slug));
@@ -39,21 +45,30 @@ export function assemble(input: ManifestInput): Manifest {
     ids.forEach((id) => door(`essay-doors ${slug}`, id));
   }
   unique("folds", input.folds.map((f) => f.essay));
-  for (const fold of input.folds) if (!slugs.has(fold.essay)) problems.push(`fold: unknown essay "${fold.essay}"`);
+  for (const fold of input.folds) {
+    if (!slugs.has(fold.essay)) problems.push(`fold: unknown essay "${fold.essay}"`);
+    const count = input.paragraphs?.[fold.essay];
+    if (count === undefined || fold.keep.some((n, i) => n > count || (i > 0 && n <= fold.keep[i - 1]))) {
+      problems.push("fold " + fold.essay + ": invalid paragraph positions");
+    }
+  }
   for (const job of input.jobs) {
     const where = `job ${job.id}`;
     door(where, job.caseDoor);
-    if (!job.steps.length) problems.push(`${where}: has no steps`);
+    if (!job.steps.some((step) => step.door === job.caseDoor)) problems.push(where + ": case door must be a step");
     job.steps.forEach((step, i) => {
-      if (!step.door) problems.push(`${where} step ${i + 1}: has no target door`);
-      else door(`${where} step ${i + 1}`, step.door);
-      playable(`${where} step ${i + 1}`, step.playable);
+      const label = where + " step " + (i + 1);
+      door(label, step.door);
+      if (!step.playable) return;
+      const meta = playables.get(step.playable);
+      if (!meta) problems.push(label + ": unknown playable " + step.playable);
+      else if (!meta.doors.includes(step.door)) problems.push(label + ": playable does not target door " + step.door);
     });
   }
   for (const [kind, items] of [["job", input.jobs], ["machine", input.machines]] as const) {
     for (const item of items) {
       unique(`${kind} ${item.id} calls`, item.calls.map((call) => call.id));
-      if (new Set(item.calls.map((call) => call.reply)).size < Math.max(2, item.calls.length)) {
+      if (new Set(item.calls.map((call) => call.reply.replace(/\s+/g, " "))).size < Math.max(2, item.calls.length)) {
         problems.push(`${kind} ${item.id}: needs at least two calls, each with its own reply`);
       }
     }
@@ -63,9 +78,14 @@ export function assemble(input: ManifestInput): Manifest {
   const doorPlayable = new Map<string, string>();
   const essayPlayable = new Map<string, string>();
   for (const p of input.playables) {
-    p.doors.forEach((id) => { door(`playable ${p.id}`, id); if (!doorPlayable.has(id)) doorPlayable.set(id, p.id); });
+    const loaded = input.modules?.["../playables/" + p.id + "/index.ts"];
+    if (!loaded || typeof loaded !== "object" || !("mount" in loaded) || typeof loaded.mount !== "function") {
+      problems.push("playable " + p.id + ": missing module or default export with mount()");
+    }
+    p.doors.forEach((id) => { door(`playable ${p.id}`, id); if (doorPlayable.has(id)) problems.push("duplicate playable for door " + id); doorPlayable.set(id, p.id); });
     if (p.essay) {
       if (!slugs.has(p.essay)) problems.push(`playable ${p.id}: unknown essay "${p.essay}"`);
+      if (essayPlayable.has(p.essay)) problems.push("duplicate playable for essay " + p.essay);
       essayPlayable.set(p.essay, p.id);
     }
   }

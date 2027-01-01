@@ -17,3 +17,9 @@ export function cameraFor(x: number, viewWidth: number, sceneWidth: number): num
 export function ease(from: number, to: number, dt: number, rate = 5): number {
   return to + (from - to) * Math.exp(-rate * dt);
 }
+
+/** Automatic travel has a fixed destination. Count the visible time since it
+ * began, even on a slow renderer. start() resets last when the tab resumes. */
+export function travelSeconds(now: number, last: number, started: number): number {
+  return Math.max(0, now - Math.max(last, started)) / 1000;
+}

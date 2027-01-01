@@ -13,6 +13,7 @@ export type Confidence = 1 | 2 | 3;
 export interface SourceRef { label: string; url: string; date: string; commit?: string }
 
 // Sound
+export type SoundBus = "music" | "effects" | "voice";
 export type CueName =
   | "step" | "open" | "close" | "choose" | "call" | "lit" | "turn" | "page" | "owl" | "error";
 export type SoundWorld = WorldId | "page";
@@ -22,11 +23,17 @@ export interface SoundPort {
   /** Call synchronously inside a click or key press. */
   unlock(): Promise<void>;
   setWorld(world: SoundWorld): void;
-  /** Takes effect at the next bar. */
+  /** Takes effect at the next bar. The engine resolves level 4 after one loop. */
   setIntensity(level: Intensity): void;
   cue(name: CueName): void;
-  /** Lowers the music, plays the clip and drives captions. */
-  say(clipId: string): Promise<void>;
+  /** One voice and caption at a time. Cut clears older lines (default), wait appends.
+   * Abort on navigation. Hiding the page or muting speech cancels the queue. */
+  say(clipId: string, signal?: AbortSignal, policy?: "wait" | "cut"): Promise<void>;
+  /** Master and bus controls run from 0 to 1. The gain is the square of the setting. */
+  setBusVolume(bus: SoundBus, value: number): void;
+  setBusMuted(bus: SoundBus, muted: boolean): void;
+  /** Notify the engine of user input to restore music after idle. */
+  activity(): void;
   setMuted(muted: boolean): void;
   setVolume(volume: number): void;
   readonly state: SoundState;
@@ -35,19 +42,32 @@ export interface SoundPort {
 }
 
 // Saved record
+export type PlayMode = "full" | "quick" | "reduced";
+export type CallSubject = `job:${string}` | `machine:${string}`;
+/** call is the choice id. outcome is the code attached to that choice. */
+interface CallMade {
+  k: "call.made"; subject: CallSubject; call: string; confidence: Confidence;
+  outcome: string; figures: Figures; doors: DoorId[];
+}
 export type PlayEventBody =
   | { k: "door.opened"; door: DoorId }
+  /** Each job.taken starts a fresh attempt. Steps count from 1 within it. */
   | { k: "job.taken"; job: string }
   | { k: "job.step"; job: string; step: number; door: DoorId; reading?: Figures }
-  | { k: "call.made"; subject: string; call: string; confidence?: Confidence; outcome: string; figures: Figures; doors: DoorId[] }
+  | CallMade
   | { k: "road.taken"; from: string; to: string }
   | { k: "playable.done"; id: string; figures: Figures }
   | { k: "essay.opened"; slug: string };
-export type PlayEvent = { t: string; world: SoundWorld } & PlayEventBody;
+/** Restored v1 calls can lack confidence and a subject prefix. Time is UTC ISO 8601 with milliseconds. */
+type SavedCall = Omit<CallMade, "subject" | "confidence"> & { subject: string; confidence?: Confidence };
+export type PlayEvent = { t: string; world: SoundWorld } & (Exclude<PlayEventBody, CallMade> | SavedCall);
 export interface Prefs {
   sound: "on" | "off";
   volume: number;
   captions: boolean;
+  buses: Record<SoundBus, { volume: number; muted: boolean }>;
+  mode: PlayMode;
+  /** Legacy projection of mode, kept for older clients. */
   motion: "auto" | "reduced";
   visitor: VisitorId;
 }
@@ -71,7 +91,7 @@ export interface StatePort {
 }
 
 // Content
-export interface Choice { id: string; label: string; outcome: string; reply: string }
+export interface Choice { id: string; label: string; outcome: string; reply: string; section?: string }
 export interface JobStep { door: DoorId; title: string; text: string; playable?: string; reading?: Figures; sources: SourceRef[] }
 export interface Job {
   id: string; world: WorldId; title: string; question: string;
@@ -106,7 +126,7 @@ export interface PlayableContext {
 }
 export interface PlayableModule { mount(host: HTMLElement, ctx: PlayableContext): Running }
 export interface WorldContext {
-  manifest: Manifest; state: StatePort; sound: SoundPort; motion: Motion;
+  manifest: Manifest; state: StatePort; sound: SoundPort; motion: Motion; mode: PlayMode;
   /** Aborts when the page is about to change. */
   signal: AbortSignal;
   job?: string;
@@ -174,6 +194,8 @@ export interface DialogueSpec {
 /** choice is null when the visitor closed the dialogue or there was nothing to choose. */
 export interface DialogueResult { choice: string | null; confidence?: Confidence }
 export interface Stage extends Running {
+  /** Request one redraw after a still scene changes. */
+  invalidate(): void;
   readonly walker: Readonly<Walker>;
   readonly quality: Quality;
   ask(dialogue: DialogueSpec): Promise<DialogueResult>;

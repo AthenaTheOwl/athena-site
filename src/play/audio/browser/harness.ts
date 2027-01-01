@@ -4,17 +4,23 @@ import { barTime, BAR, LOOP } from "../clock";
 import { playCue } from "../cues";
 import { SoundEngine } from "../engine";
 import { Mix } from "../mix";
-import { PAD, type StemSource } from "../stems";
+import { Output } from "../output";
+import { truePeak } from "./peaks";
+import type { LayerName } from "../scores";
+import { FileLayer } from "../layers";
+import { builtInStems, loadSet, type StemSet, type StemSource } from "../stems";
 import { hz } from "../synth";
 
 const RATE = 44100;
+const PAD = 0.25;
 
 /** Renders the real mix without playing it. `plan` changes world or intensity at given seconds. */
-async function render(seconds: number, plan: (mix: Mix, at: (time: number, run: (now: number) => void) => void, ctx: OfflineAudioContext) => void, stems: StemSource = () => null) {
-  const ctx = new OfflineAudioContext(2, Math.round(seconds * RATE), RATE);
-  const mix = new Mix(ctx, ctx.destination, stems);
+async function render(seconds: number, plan: (mix: Mix, at: (time: number, run: (now: number) => void) => void, ctx: OfflineAudioContext, output: Output) => void, stems: StemSource = () => [], rate = RATE) {
+  const ctx = new OfflineAudioContext(2, Math.round(seconds * rate), rate);
+  const output = new Output(ctx);
+  const mix = new Mix(ctx, output.music, stems);
   const jobs: [number, (now: number) => void][] = [];
-  plan(mix, (time, run) => jobs.push([time, run]), ctx);
+  plan(mix, (time, run) => jobs.push([time, run]), ctx, output);
   jobs.sort((a, b) => a[0] - b[0]);
   const step = (now: number) => {
     while (jobs.length && jobs[0][0] <= now) jobs.shift()![1](now);
@@ -28,28 +34,44 @@ async function render(seconds: number, plan: (mix: Mix, at: (time: number, run: 
   return ctx.startRendering();
 }
 
-/** Loudness by the BS.1770 weighting, without gating, and the highest sample. */
+/** Integrated loudness estimate using K weighting and overlapping 400 ms gates. */
 async function measure(buffer: AudioBuffer, from = 0, to = buffer.duration) {
-  const ctx = new OfflineAudioContext(2, buffer.length, RATE), source = ctx.createBufferSource();
-  const shelf = ctx.createBiquadFilter(), high = ctx.createBiquadFilter();
-  shelf.type = "highshelf"; shelf.frequency.value = 1500; shelf.gain.value = 4;
-  high.type = "highpass"; high.frequency.value = 38; high.Q.value = -6;
+  const rate = buffer.sampleRate;
+  const ctx = new OfflineAudioContext(2, buffer.length, rate), source = ctx.createBufferSource();
+  const k = Math.tan(Math.PI * 1681.974450955533 / rate), q = 0.7071752369554196;
+  const h = 10 ** (3.999843853973347 / 20), b0 = h ** 0.49966677415454;
+  const shelf = ctx.createIIRFilter(
+    [h + b0 * k / q + k * k, 2 * (k * k - h), h - b0 * k / q + k * k],
+    [1 + k / q + k * k, 2 * (k * k - 1), 1 - k / q + k * k],
+  );
+  const r = Math.tan(Math.PI * 38.13547087602444 / rate), d = r / 0.5003270373238773;
+  const high = ctx.createIIRFilter([1, -2, 1], [1, 2 * (r * r - 1) / (1 + d + r * r), (1 - d + r * r) / (1 + d + r * r)]);
   source.buffer = buffer;
   source.connect(shelf).connect(high).connect(ctx.destination);
   source.start();
   const weighted = await ctx.startRendering();
-  const a = Math.floor(from * RATE), b = Math.floor(to * RATE);
-  let peak = 0, power = 0, bad = 0, offset = 0;
+  const a = Math.floor(from * rate), b = Math.min(buffer.length, Math.round(to * rate));
+  const stride = Math.round(rate / 10), power = new Float64Array(Math.ceil((b - a) / stride));
+  let peak = 0, bad = 0, offset = 0;
   for (let c = 0; c < 2; c++) {
     const raw = buffer.getChannelData(c), w = weighted.getChannelData(c);
     for (let i = a; i < b; i++) {
       if (!Number.isFinite(raw[i])) bad++;
       peak = Math.max(peak, Math.abs(raw[i]));
       offset += raw[i];
-      power += w[i] * w[i];
+      power[Math.floor((i - a) / stride)] += w[i] * w[i];
     }
   }
-  return { loudness: -0.691 + 10 * Math.log10(power / (b - a) + 1e-12), peak: 20 * Math.log10(peak + 1e-9), bad, offset: offset / (b - a) / 2 };
+  const blocks: number[] = [];
+  for (let i = 0; (i + 4) * stride <= b - a; i++) {
+    const energy = (power[i] + power[i + 1] + power[i + 2] + power[i + 3]) / (4 * stride);
+    if (energy > 10 ** ((-70 + 0.691) / 10)) blocks.push(energy);
+  }
+  const mean = (values: number[]) => values.reduce((sum, x) => sum + x, 0) / Math.max(1, values.length);
+  const relative = mean(blocks) / 10;
+  const loudness = -0.691 + 10 * Math.log10(mean(blocks.filter((x) => x > relative)));
+  const ungated = -0.691 + 10 * Math.log10(power.reduce((n, e) => n + e, 0) / (b - a));
+  return { loudness, ungated, peak: 20 * Math.log10(peak + 1e-9), bad, offset: offset / (b - a) / 2 };
 }
 
 function wav(buffer: AudioBuffer): Blob {
@@ -65,14 +87,21 @@ function wav(buffer: AudioBuffer): Blob {
 }
 
 /** A steady tone as a stem file: a whole number of waves in the loop, with the repeat on both sides. */
-function toneStem(cycles = Math.round(hz(62) * LOOP), level = 0.25): string {
-  const buffer = new AudioBuffer({ length: Math.round((LOOP + 2 * PAD) * RATE), numberOfChannels: 2, sampleRate: RATE });
+function toneStem(extra = 0, level = 0.25): string {
+  const cycles = Math.round(hz(62) * LOOP);
+  const buffer = new AudioBuffer({ length: Math.round((LOOP + 2 * PAD) * RATE) + extra, numberOfChannels: 2, sampleRate: RATE });
   for (let c = 0; c < 2; c++) {
     const data = buffer.getChannelData(c);
     for (let i = 0; i < data.length; i++) data[i] = level * Math.sin((2 * Math.PI * cycles * (i / RATE - PAD)) / LOOP);
   }
   return URL.createObjectURL(wav(buffer));
 }
+
+/** One level's loops, from files for the named layers. */
+const stemSet = (urls: Partial<Record<LayerName, string>>): StemSet => ({
+  start: PAD, end: PAD + LOOP,
+  stems: Object.entries(urls).map(([layer, url]) => ({ layer: layer as LayerName, gain: 1, url })),
+});
 
 /** Level of the running engine over time, read from a tap on whatever it sends to the speakers. */
 const contexts: AudioContext[] = [];
@@ -93,7 +122,7 @@ function level(): number {
   return Math.sqrt(data.reduce((sum, x) => sum + x * x, 0) / data.length);
 }
 
-const lab = { render, measure, wav, toneStem, playCue, SoundEngine, onCaption, contexts, level, barTime, BAR, LOOP, PAD, RATE };
+const lab = { render, measure, truePeak, Output, wav, toneStem, stemSet, loadSet, builtInStems, FileLayer, playCue, SoundEngine, Mix, onCaption, contexts, level, barTime, BAR, LOOP, PAD, RATE };
 export type Lab = typeof lab;
 declare global { interface Window { lab: Lab; engine: SoundEngine } }
 window.lab = lab;

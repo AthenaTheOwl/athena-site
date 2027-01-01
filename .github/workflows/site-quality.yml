@@ -1,0 +1,130 @@
+name: Site quality
+
+# Web checks for the play section. The other gates stay in their own workflows.
+on:
+  pull_request:
+    branches: [play]
+  push:
+    branches: [play]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Newer npm rejects the lock file as missing two optional packages. This is the version the lock was written with.
+      - run: npm install -g npm@11.6.2
+
+      - run: npm ci
+
+      - name: Every job and machine has a source and a reply per choice
+        run: node scripts/play/check-content.mjs
+
+      - name: Plain copy in the play files
+        run: node scripts/play/check-copy.mjs
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build the site as it ships
+        id: build
+        run: npm run build
+
+      - name: Check the first release omits preview pages, cases and assets
+        run: node scripts/play/check-release.mjs
+
+      - name: Bundle and file budgets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/play/check-budgets.mjs
+
+      - name: Check out the reference site
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: reference
+          persist-credentials: false
+
+      - name: Build the reference with its own dependencies
+        working-directory: reference
+        run: |
+          npm ci
+          npm run build
+
+      - name: Compare every existing page with the reference and check scripts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/play/check-classic.mjs dist reference/dist
+
+      - name: Internal links on the play and door pages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/play/check-links.mjs
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: chromium, engine: chromium, projects: "--project=chromium" }
+          - { suite: firefox, engine: firefox, projects: "--project=firefox" }
+          - { suite: webkit, engine: webkit, projects: "--project=webkit --project=touch --workers=2" }
+          - { suite: audio-chromium, engine: chromium, projects: "--project=chromium -c src/play/audio/browser --workers=1" }
+          - { suite: audio-firefox, engine: firefox, projects: "--project=firefox -c src/play/audio/browser --workers=1" }
+    name: Browser (${{ matrix.suite }})
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install -g npm@11.6.2
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Build the three worlds and the test scene
+        run: npm run build:test
+      - name: Check preview links and cases
+        if: matrix.suite == 'chromium'
+        run: node scripts/play/check-links.mjs
+      # Firefox needs a live audio output clock even on runners without speakers.
+      - name: Provide a virtual audio output for Firefox
+        if: matrix.engine == 'firefox'
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          if ! pactl info >/dev/null 2>&1; then
+            pulseaudio --start --exit-idle-time=-1
+          fi
+          pactl load-module module-null-sink sink_name=ci_audio rate=48000 channels=2
+          pactl set-default-sink ci_audio
+          pactl list short sinks
+          test "$(pactl get-default-sink)" = ci_audio
+      - name: Exercise the built site
+        env:
+          PLAY_PORT: 4752
+        run: npx playwright test ${{ matrix.projects }}
+      - name: Keep pictures and failure traces
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-quality-${{ matrix.suite }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14

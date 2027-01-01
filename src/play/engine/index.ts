@@ -1,5 +1,5 @@
 import type { CreateStage, LayerSpec, Spot, Stage, View, Walker } from "../contracts";
-import { cameraFor, ease, fit, HEIGHT } from "./camera";
+import { cameraFor, ease, fit, HEIGHT, travelSeconds } from "./camera";
 import { Dialogue } from "./dialogue";
 import { keyIsTaken } from "./keys";
 import { QualityMeter } from "./quality";
@@ -52,7 +52,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   const walker: Walker & { y: number } = { x: scene.start, y: scene.groundAt(scene.start), facing: 1, moving: false };
   const owl = { x: scene.start - 80, y: walker.y - 190, speaking: false };
   const held = new Set<string>();
-  let walk: { x: number; done: () => void } | null = null;
+  let walk: { x: number; started: number; done: () => void } | null = null;
   let near: Spot | null = null;
   let using = false;
   let box = { width: 1, height: 1 };
@@ -62,12 +62,18 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   let last = 0;
   let request = 0;
   let paused = false;
+  // A reduced scene paints only on a change. Even repeated identical draw calls
+  // can shift a pixel when the browser changes canvas backends.
+  const invalidate = (): void => {
+    if (reduced && !request && !paused && !signal.aborted) request = requestAnimationFrame(tick);
+  };
 
   const endWalk = () => { const done = walk?.done; walk = null; done?.(); };
 
   const resize = () => {
     box = { width: frame.clientWidth, height: frame.clientHeight };
     view = fit(box.width, box.height);
+    invalidate();
     const ratio = Math.min(devicePixelRatio, meter.quality.scale);
     canvas.width = Math.max(1, Math.round(box.width * ratio));
     canvas.height = Math.max(1, Math.round(box.height * ratio));
@@ -77,12 +83,18 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   const images = new Map<string, HTMLImageElement>();
   const imageFor = (src: string) => {
     let image = images.get(src);
-    if (!image) { image = new Image(); image.decoding = "async"; image.src = src; images.set(src, image); }
+    if (!image) {
+      image = new Image();
+      image.decoding = "async";
+      image.addEventListener("load", invalidate, { once: true, signal });
+      image.src = src;
+      images.set(src, image);
+    }
     return image;
   };
   const drawLayer = (layer: LayerSpec, base: View) => {
     if (layer.effect && !(meter.quality.effects && !reduced)) return;
-    const x = camera * layer.depth;
+    const x = reduced && layer.depth < 1 ? 0 : camera * layer.depth;
     g.save();
     g.translate(-x, 0);
     for (const strip of layer.images ?? []) {
@@ -127,8 +139,10 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     prompt.hidden = !near || dialogue.open;
   };
 
-  const step = (dt: number) => {
+  const step = (animationDt: number, travelDt: number) => {
     const way = dialogue.open ? 0 : ([...held].some((k) => RIGHT.has(k)) ? 1 : 0) - ([...held].some((k) => LEFT.has(k)) ? 1 : 0);
+    // Held keys must not skip over a stop after a long frame.
+    const dt = way || !walk ? animationDt : travelDt;
     const before = walker.x;
     const reach = (scene.speed ?? 320) * dt;
     if (way) {
@@ -150,18 +164,19 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     owl.y = reduced ? walker.y - 190 : ease(owl.y, walker.y - 190, dt, 3);
   };
 
-  const tick = (now: number) => {
-    request = requestAnimationFrame(tick);
+  const tick = (now: number): void => {
+    request = reduced ? 0 : requestAnimationFrame(tick);
     const ms = now - last;
     if (meter.quality.fps === 30 && ms < 30) return;
+    const travelDt = walk ? travelSeconds(now, last, walk.started) : 0;
     last = now;
-    const dt = Math.min(ms / 1000, 0.1);
+    const dt = Math.min(Math.max(0, ms) / 1000, 0.1);
     if (!reduced) time += dt;
-    step(dt);
+    step(dt, travelDt);
     scene.update?.(dt, { x: camera, width: view.width, height: HEIGHT, time, motion: ctx.motion, quality: meter.quality });
     findNear();
     draw();
-    // Replacing the canvas after an idle frame changes a still picture.
+    // In a still scene a quality change would redraw the picture without input.
     const change = reduced ? null : meter.push(ms);
     if (change === "lower") resize();
     if (change === "failed") offerText();
@@ -178,6 +193,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   };
 
   const jump = (x: number) => {
+    invalidate();
     walker.facing = x < walker.x ? -1 : 1;
     walker.x = Math.min(scene.width, Math.max(0, x));
     walker.y = scene.groundAt(walker.x);
@@ -185,7 +201,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
   const walkTo = (x: number): Promise<void> => {
     endWalk();
     if (reduced) { jump(x); return Promise.resolve(); }
-    return new Promise((done) => { walk = { x: Math.min(scene.width, Math.max(0, x)), done }; });
+    return new Promise((done) => { walk = { started: performance.now(), x: Math.min(scene.width, Math.max(0, x)), done }; });
   };
   const use = async (spot: Spot) => {
     if (using || signal.aborted) return;
@@ -208,8 +224,10 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     if (!scene.owl) return;
     ctx.sound.cue("owl");
     owl.speaking = true;
+    invalidate();
     await stage.ask({ speaker: scene.owl.name, text: scene.owl.hint() });
     owl.speaking = false;
+    invalidate();
   };
 
   for (const spot of spots) places.append(button(spot.label, () => void visit(spot)));
@@ -255,14 +273,20 @@ export const createStage: CreateStage = (host, scene, ctx) => {
     else void walkTo(x);
   }, { signal });
 
-  const start = () => { last = performance.now(); request = requestAnimationFrame(tick); };
+  const start = () => {
+    last = performance.now();
+    if (reduced) invalidate();
+    else request = requestAnimationFrame(tick);
+  };
   const stage: Stage = {
     walker,
+    invalidate,
     get quality() { return meter.quality; },
-    ask(spec) {
+    async ask(spec) {
       held.clear();
       endWalk();
-      return dialogue.ask(spec, signal);
+      invalidate();
+      try { return await dialogue.ask(spec, signal); } finally { invalidate(); }
     },
     async goTo(id) {
       const spot = spots.find((candidate) => candidate.id === id);
@@ -278,6 +302,7 @@ export const createStage: CreateStage = (host, scene, ctx) => {
       paused = true;
       held.clear();
       cancelAnimationFrame(request);
+      request = 0;
     },
     resume() {
       if (!paused || signal.aborted) return;

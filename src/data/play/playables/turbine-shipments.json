@@ -1,0 +1,19 @@
+{
+  "id": "turbine-shipments",
+  "title": "What left the factory?",
+  "summary": "Sort a turbine maker's shipments from its orders and reservations. Decide how much power the report puts on the grid.",
+  "doors": [],
+  "essay": "the-corrective-loop-is-slower",
+  "sources": [
+    {
+      "label": "Utility Dive on GE Vernova's second quarter turbine backlog",
+      "url": "https://www.utilitydive.com/news/ge-vernova-gas-turbine-backlog-climbs-to-116-gw/826039/",
+      "date": "2026-07-23"
+    },
+    {
+      "label": "The corrective loop is slower than the forcing loop, September record, gas turbines",
+      "url": "/essays/the-corrective-loop-is-slower/",
+      "date": "2026-09-22"
+    }
+  ]
+}

@@ -9,17 +9,58 @@
     #play-hud button, #play-hud summary { box-sizing: border-box; min-height: 44px; padding: 0.6rem 0.9rem; font: inherit; color: inherit; background: #1d2739; border: 1px solid #8a97ae; border-radius: 4px; cursor: pointer; }
     #play-hud button:hover, #play-hud summary:hover { background: #2b3953; }
     #play-hud button:focus-visible, #play-hud summary:focus-visible, #play-hud input:focus-visible { outline: 3px solid #ffd479; outline-offset: 2px; }
-    #play-hud form { position: absolute; right: 0; bottom: 52px; box-sizing: border-box; width: 17rem; padding: 0.5rem 1rem; background: #0c111b; border: 1px solid #8a97ae; border-radius: 4px; }
+    #play-hud form { position: absolute; right: 0; bottom: 52px; box-sizing: border-box; width: min(21rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1rem; background: #0c111b; border: 1px solid #8a97ae; border-radius: 4px; }
     #play-hud label { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
     #play-hud input[type=range] { flex: 1; min-width: 0; }
     #play-hud input[type=checkbox] { width: 1.25rem; height: 1.25rem; }
+    #play-hud select { min-height: 44px; padding: .25rem; font: inherit; color: inherit; background: #1d2739; border: 1px solid #8a97ae; }
+    #play-hud select:focus-visible { outline: 3px solid #ffd479; }
+    #play-hud fieldset { margin: .25rem 0; padding: .25rem 0; border: 0; border-top: 1px solid #44526a; min-width: 0; }
+    #play-hud legend { font-weight: bold; padding: 0 .5rem 0 0; }
+    #play-hud .mix { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .75rem; }
+    #play-hud input[type=range] { height: 44px; width: 100%; margin: 0; }
+    #play-hud input { accent-color: #9fe0d6; }
+    #play-caption:not(:empty) { position: fixed; top: .6rem; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(36rem, 92vw); padding: .6rem .9rem; background: #0c111bf5; border-left: 3px solid #ffd479; pointer-events: none; }
+    #play-hud:has(details[open]) #play-caption { top: .5rem; }
+    @media (min-width: 48.01rem) {
+      html:has(#play-hud:not([hidden])) { scroll-padding-bottom: 4.5rem; }
+      .play:has(#play-hud:not([hidden])) main { padding-bottom: 4.5rem; }
+    }
+    @media (max-width: 48rem) {
+      html:has(#play-hud:not([hidden])) { overflow: hidden; }
+      body:has(#play-hud:not([hidden])) {
+        box-sizing: border-box; height: calc(100dvh - 3.75rem - env(safe-area-inset-bottom));
+        min-height: 0; overflow: auto; scroll-padding-block: .75rem;
+      }
+      #play-hud { inset: auto 0 0; padding: .45rem .75rem calc(.45rem + env(safe-area-inset-bottom)); justify-content: flex-end; background: #0c111b; border-top: 1px solid #354056; }
+      #play-hud form { right: .75rem; bottom: calc(100% + .25rem); }
+      #play-hud details { margin-right: auto; }
+      #play-caption:not(:empty) { top: auto; bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+      #play-hud:has(details[open]) #play-caption:not(:empty) { bottom: auto; top: .5rem; }
+    }
   </style>
+  <div id="play-caption" aria-live="polite" aria-atomic="true"></div>
   <details>
     <summary>Settings</summary>
     <form>
+      <label>Play mode
+        <select name="mode">
+          <option value="full">Full</option>
+          <option value="quick">Quick</option>
+          <option value="reduced">Reduced motion</option>
+        </select>
+      </label>
       <label>Volume <input type="range" name="volume" min="0" max="1" step="0.05" /></label>
+      {["Music", "Effects", "Voice"].map((label) => (
+        <fieldset>
+          <legend>{label}</legend>
+          <div class="mix">
+            <label><input type="range" name={label.toLowerCase()} aria-label={label + " volume"} min="0" max="1" step="0.05" /></label>
+            <label><input type="checkbox" name={label.toLowerCase() + "-muted"} aria-label={"Mute " + label.toLowerCase()} /> Mute</label>
+          </div>
+        </fieldset>
+      ))}
       <label><input type="checkbox" name="captions" /> Show captions</label>
-      <label><input type="checkbox" name="reduced" /> Reduce motion</label>
     </form>
   </details>
   <button type="button" data-sound>Turn sound on</button>

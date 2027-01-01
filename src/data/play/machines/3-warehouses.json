@@ -1,0 +1,52 @@
+{
+  "id": "warehouses",
+  "door": "06",
+  "title": "The depots",
+  "question": "Which warehouses should open before the rush?",
+  "text": "Thirty customers need 30.3 units between them. Eight sites could open, and each holds about 16. Loaded imports at the Port of Los Angeles rose 22.35 percent in November 2026. Open some sites, then set how much of that rise reaches your customers. The port figures are real. The network is a made-up teaching map.",
+  "calls": [
+    {
+      "id": "holds",
+      "label": "This plan is the right size",
+      "outcome": "Right when it holds and fewer sites would not",
+      "reply": "A plan is the right size when it holds and fewer sites would not. Sites 4 and 7 cost 19.31 and hold while 17 percent of the rise arrives. At 18 percent they run out of room."
+    },
+    {
+      "id": "short",
+      "label": "Someone will go without",
+      "outcome": "Right when the sites fill up",
+      "reply": "People go without when the open sites fill up. Sites 4 and 7 run out of room at 18 percent of the rise. Another pair holds until 43 percent. Past that, no two sites are enough."
+    },
+    {
+      "id": "too-much",
+      "label": "It pays for room nobody uses",
+      "outcome": "Right when fewer sites would hold",
+      "reply": "Three sites, 2, 4 and 8, hold the whole rise for 22.75. If little of it arrives, a pair does the same work for less."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Robust-Facility-Location: port_import_stress.py",
+      "url": "https://github.com/AthenaTheOwl/Robust-Facility-Location/blob/68fb219d74b43977dee939625493b4486a9297eb/reports/port_import_stress.py",
+      "date": "2026-12-20",
+      "commit": "68fb219d74b43977dee939625493b4486a9297eb"
+    },
+    {
+      "label": "Robust-Facility-Location: data.py",
+      "url": "https://github.com/AthenaTheOwl/Robust-Facility-Location/blob/68fb219d74b43977dee939625493b4486a9297eb/core/data.py",
+      "date": "2026-12-20",
+      "commit": "68fb219d74b43977dee939625493b4486a9297eb"
+    },
+    {
+      "label": "Robust-Facility-Location: models.py",
+      "url": "https://github.com/AthenaTheOwl/Robust-Facility-Location/blob/68fb219d74b43977dee939625493b4486a9297eb/core/models.py",
+      "date": "2026-12-20",
+      "commit": "68fb219d74b43977dee939625493b4486a9297eb"
+    },
+    {
+      "label": "Port of Los Angeles container statistics",
+      "url": "https://portoflosangeles.org/Business/statistics/Container-Statistics",
+      "date": "2026-11"
+    }
+  ]
+}

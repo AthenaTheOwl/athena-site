@@ -52,6 +52,7 @@ export function adoptPages(): void {
         }
         const page = new DOMParser().parseFromString(await response.text(), "text/html");
         prepare(page);
+        if (document.documentElement.dataset.playMode) page.documentElement.dataset.playMode = document.documentElement.dataset.playMode;
         await preloadStyles(page);
         event.newDocument = page;
       } catch {

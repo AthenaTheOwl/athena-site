@@ -8,12 +8,12 @@ const port = Number(process.env.PLAY_PORT ?? 4387);
 export default defineConfig({
   testDir: ".",
   fullyParallel: true,
-  workers: 4,
+  workers: 2,
   reporter: "line",
   timeout: 60_000,
   use: { baseURL: `http://localhost:${port}` },
   projects: [
-    { name: "chromium", use: devices["Desktop Chrome"] },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], ...(process.platform === "win32" ? { channel: "chromium" } : {}) } },
     { name: "firefox", use: devices["Desktop Firefox"] },
   ],
   webServer: [

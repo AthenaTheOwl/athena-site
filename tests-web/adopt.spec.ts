@@ -80,6 +80,7 @@ test("back works after reloading an essay reached from a play page", async ({ pa
   await page.locator('.play-nav a[href="/"]').click();
   await clickHref(page, "/essays/the-eighth-module/");
   await expect(page.locator("h1")).toHaveText("The eighth module");
+  await expect(page.locator("[data-playable] .playable-host")).toBeVisible();
   await page.reload();
   await expect(page.locator("#play-hud")).toHaveCount(0);
   await page.goBack();
@@ -145,7 +146,7 @@ test("reducing motion in the settings applies at once", async ({ page }) => {
   await page.goto("/play/sample/");
   await expect(page.locator("[data-play-world]")).toHaveAttribute("data-ready", "true");
   await page.getByText("Settings").click();
-  await page.getByLabel("Reduce motion").check();
+  await page.locator("#play-hud").getByLabel("Play mode").selectOption("reduced");
   await expect(page.locator("canvas")).toHaveCount(1);
   await expect.poll(() => page.evaluate(() => window.__sample!.x)).toBe(300);
   await page.locator("h1").click();
@@ -170,4 +171,30 @@ test.describe("on a phone", () => {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(320);
   });
+});
+
+test("a late audio start updates the label and the next press really mutes", async ({ page }) => {
+  await page.goto("/play/");
+  const sound = page.locator("#play-hud [data-sound]");
+  await expect(sound).toBeVisible();
+  // Delay the real start until after the first request has returned with a locked engine.
+  await page.evaluate(() => {
+    const engine = window.__play!.sound;
+    const start = engine.unlock.bind(engine);
+    engine.unlock = async () => {
+      const ready = document.createElement("button");
+      ready.textContent = "Allow delayed playback";
+      ready.addEventListener("click", () => { void start(); }, { once: true });
+      document.body.prepend(ready);
+      engine.unlock = start;
+    };
+  });
+  await sound.click();
+  await expect(sound).toHaveText("Resume sound");
+  await page.getByRole("button", { name: "Allow delayed playback" }).click();
+  await expect.poll(() => page.evaluate(() => window.__play!.sound.state)).toBe("running");
+  await expect(sound).toHaveText("Mute");
+  await sound.click();
+  await expect.poll(() => page.evaluate(() => window.__play!.sound.state)).toBe("muted");
+  await expect(sound).toHaveText("Turn sound on");
 });

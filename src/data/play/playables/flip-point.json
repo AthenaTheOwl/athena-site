@@ -7,9 +7,9 @@
   "sources": [
     {
       "label": "robust-siting-lab, benchmarks/toy_public.json (toy data)",
-      "url": "https://github.com/AthenaTheOwl/robust-siting-lab/blob/main/benchmarks/toy_public.json",
+      "url": "https://github.com/AthenaTheOwl/robust-siting-lab/blob/f657e166de543158f10a32942bb95e50b4ab6c31/benchmarks/toy_public.json",
       "date": "2026-12-22",
-      "commit": "f657e16"
+      "commit": "f657e166de543158f10a32942bb95e50b4ab6c31"
     }
   ]
 }
