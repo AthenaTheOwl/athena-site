@@ -38,11 +38,12 @@ document.addEventListener("astro:page-load", () => {
   begin(session);
   wireStart(session);
   if (!first) {
-    notePage(session);
     const heading = document.querySelector<HTMLElement>("h1");
     if (heading && !location.hash) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
   first = false;
 });
+// Runs as soon as the new page is in place, so a quick visit still counts.
+document.addEventListener("astro:after-swap", () => notePage(openSession()));
 document.addEventListener("astro:before-swap", () => { stop?.(); stop = null; });
 adoptPages();

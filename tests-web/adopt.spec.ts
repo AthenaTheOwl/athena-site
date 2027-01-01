@@ -56,6 +56,7 @@ test("the door filter works on the first and second visit", async ({ page }) => 
   await page.goto("/play/");
   await mark(page);
   await clickHref(page, "/play/sky/");
+  await expect(page.locator("h1")).toHaveText("The sky");
   for (let visit = 0; visit < 2; visit += 1) {
     await page.locator('.play-nav a[href="/"]').click();
     await expect(page.locator(".door-card")).toHaveCount(25);
