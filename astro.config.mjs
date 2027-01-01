@@ -5,7 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   site: "https://athena-site-six.vercel.app",
-  integrations: [mdx(), sitemap()],
+  prefetch: false,
+  integrations: [mdx(), sitemap({ filter: (page) => !/\/(play|doors)\//.test(page) })],
   vite: {
     plugins: [tailwindcss()]
   }

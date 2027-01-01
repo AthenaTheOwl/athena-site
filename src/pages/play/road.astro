@@ -1,0 +1,17 @@
+---
+import Play from "../../layouts/Play.astro";
+import DoorLinks from "../../components/play/DoorLinks.astro";
+import { manifest, worlds } from "../../play/manifest/build";
+import "../../play/worlds/road/road.css";
+
+const world = worlds.road;
+const doors = manifest.doors;
+---
+
+<Play title={world.title} description={world.summary}>
+  <h1>{world.title}</h1>
+  <p>{world.summary}</p>
+  <div data-play-world="road"></div>
+  <h2>Doors here</h2>
+  <DoorLinks doors={doors} />
+</Play>

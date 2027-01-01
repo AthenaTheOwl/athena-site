@@ -1,0 +1,7 @@
+.play { margin: 0; background: #11141c; color: #f2eee4; font: 1.0625rem/1.6 ui-sans-serif, system-ui, sans-serif; }
+.play a { color: #9fe0d6; }
+.play a:focus-visible, .play button:focus-visible { outline: 3px solid #ffd479; outline-offset: 3px; }
+.play-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.25rem 1.25rem; }
+.play-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.play main { max-width: 62rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+.play h1 { line-height: 1.15; }

@@ -57,6 +57,10 @@ script, edit the canonical file and open a pull request in each consumer. The
 `vendored-copies` job in `portfolio-audit.yml` runs weekly, on demand, and on
 pull requests that touch `ops/vendored/` or the checker.
 
+## Licence
+
+Code is MIT. Fiction, art, sound and third-party work are covered by `LICENSE-CONTENT.md` and `CREDITS.md`.
+
 ## Stack
 
 Astro 7, MDX, Tailwind CSS 4, TypeScript, and Vercel.
