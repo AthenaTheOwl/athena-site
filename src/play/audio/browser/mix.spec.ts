@@ -69,20 +69,37 @@ test("a crossfade never drops out and a page is quieter than its level", async (
   expect(r.page.loudness).toBeGreaterThan(-60);
 });
 
-test("a recorded loop repeats without a seam, and joins in its place", async ({ page }) => {
+test("recorded loops repeat without a seam and stay together, whenever they join", async ({ page }) => {
   const worst = await page.evaluate(async () => {
-    const { RATE, LOOP, PAD, toneStem } = window.lab;
-    const { FileLayer } = await import("/src/play/audio/layers.ts" as string);
+    const { RATE, LOOP, PAD, toneStem, stemSet, loadSet, FileLayer } = window.lab;
     const ctx = new OfflineAudioContext(1, Math.round(LOOP * 1.3 * RATE), RATE);
-    const buffer = await ctx.decodeAudioData(await (await fetch(toneStem())).arrayBuffer());
-    const noise = buffer, layer = new FileLayer({ ctx, out: ctx.destination, noise }, buffer, 1, 0);
-    layer.start(5);
-    const data = (await ctx.startRendering()).getChannelData(0), from = buffer.getChannelData(0);
+    const url = toneStem(), loops = await loadSet(ctx, stemSet({ bed: url, pulse: url }));
+    loops[1].gain = -1; // two equal loops, one upside down, cancel only while exactly in step
+    loops.push({ ...loops[0] });
+    new FileLayer(ctx, ctx.destination, loops, 0).start(5);
+    const data = (await ctx.startRendering()).getChannelData(0), from = loops[0].buffer.getChannelData(0);
     let worst = 0;
     for (let i = 6 * RATE; i < data.length - 10; i++) worst = Math.max(worst, Math.abs(data[i] - from[Math.round(PAD * RATE) + (i % Math.round(LOOP * RATE))]));
     return worst;
   });
   expect(worst).toBeLessThan(0.001);
+});
+
+test("a set is refused when its files differ in length by one frame", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { toneStem, stemSet, loadSet, RATE } = window.lab;
+    const set = stemSet({ bed: toneStem(), pulse: toneStem(1) });
+    return loadSet(new OfflineAudioContext(1, 1, RATE), set).then(() => "accepted", (error) => error.message);
+  });
+  expect(result).toBe("The loops differ in length");
+});
+
+test("every recorded loop in the site decodes to the same length as the rest of its level", async ({ page }) => {
+  await page.evaluate(async () => {
+    for (const world of ["deck", "city", "road"] as const) {
+      for (const set of window.lab.builtInStems(world)) await window.lab.loadSet(new OfflineAudioContext(1, 1, 48000), set);
+    }
+  });
 });
 
 test("the fullest mix costs little processor time", async ({ page }, info) => {

@@ -56,39 +56,120 @@ test("a hidden tab goes quiet and returns", async ({ page }) => {
   await expect.poll(() => state(page)).toBe("running");
 });
 
-test("files play when listed, fall back to the score when missing, and are not fetched when saving data", async ({ page }) => {
-  const asked: string[] = [];
-  page.on("request", (r) => { if (r.url().includes("missing")) asked.push(r.url()); });
-  await open(page, "window.engine = new lab.SoundEngine({ saveData: false, stems: (w, l) => l === 'bed' ? { url: w === 'deck' ? lab.toneStem() : '/missing.m4a', gain: 1 } : null }); engine.setWorld('deck')");
+test("volume runs from zero to one, and anything else is held to that", async ({ page }) => {
+  await open(page, "window.engine = new lab.SoundEngine({ saveData: false, stems: () => [lab.stemSet({ bed: lab.toneStem() })] }); engine.setVolume(1); engine.setWorld('deck')");
   await page.click("#start");
-  await expect.poll(() => level(page), { timeout: 15_000 }).toBeGreaterThan(0.05); // the tone is far louder than the score
+  const full = 0.25 / Math.SQRT2; // the test tone
+  await expect.poll(() => level(page), { timeout: 20_000 }).toBeGreaterThan(full * 0.95);
+  for (const [volume, share] of [[5, 1], [0.5, 0.25], [NaN, 0.25], [-1, 0]]) {
+    await page.evaluate((v) => window.engine.setVolume(v), volume);
+    await expect.poll(async () => Math.abs((await level(page)) - full * share)).toBeLessThan(0.01);
+  }
+});
+
+test("the top level plays once for a loop, and can be asked for again", async ({ page }) => {
+  await page.goto(harness);
+  await page.waitForFunction(() => window.lab);
+  const lifts = await page.evaluate(() => {
+    const { Mix, BAR, LOOP, RATE } = window.lab;
+    const ctx = new OfflineAudioContext(1, RATE, RATE), mix = new Mix(ctx, ctx.destination, () => []);
+    const lift = () => mix.layers.includes("deck/score/lift");
+    const seen: boolean[] = [];
+    mix.setWorld("deck", 0);
+    mix.setIntensity(4, 0); mix.tick(1); seen.push(lift());
+    mix.setIntensity(4, 5); mix.tick(LOOP - BAR); seen.push(lift());
+    mix.tick(LOOP + BAR); seen.push(lift(), mix.layers.length === 4);
+    mix.setIntensity(4, LOOP + 2 * BAR); seen.push(lift());
+    return seen;
+  });
+  expect(lifts).toEqual([true, true, false, true, true]);
+});
+
+test("recorded loops take over when ready, a fallback format is tried, and the score covers the rest", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("missing")) asked.push(new URL(r.url()).pathname); });
+  await open(page, `
+    const missing = (n) => lab.stemSet({ bed: "/missing-" + n, pulse: "/missing-" + n + "-pulse" });
+    window.engine = new lab.SoundEngine({ saveData: false, stems: (w) => w === "deck" ? [missing(1), lab.stemSet({ bed: lab.toneStem() })] : w === "road" ? [missing(2)] : [] });
+    engine.setWorld("deck")`);
+  await page.click("#start");
+  await expect.poll(() => level(page), { timeout: 20_000 }).toBeGreaterThan(0.05); // the tone is far louder than the score
   await page.evaluate(() => window.engine.setWorld("road"));
-  await expect.poll(() => asked.length).toBe(1);
   await expect.poll(() => level(page), { timeout: 20_000 }).toBeLessThan(0.05);
   await page.waitForTimeout(1000);
   expect(await level(page)).toBeGreaterThan(0.0005);
-
-  await open(page, "window.engine = new lab.SoundEngine({ saveData: true, stems: () => ({ url: '/missing.m4a', gain: 1 }) }); engine.setWorld('deck')");
-  await page.click("#start");
-  await expect.poll(() => level(page)).toBeGreaterThan(0.001);
-  expect(asked).toHaveLength(1);
+  expect(asked).toEqual(["/missing-1", "/missing-2"]); // one try shows a format does not work
 });
 
-test("captions run with the clip, and when sound is locked", async ({ page }) => {
-  await open(page, `
-    window.heard = []; lab.onCaption((c) => heard.push(c && c.text));
-    window.engine = new lab.SoundEngine({
-      clips: [{ id: "a", seconds: 1, lines: [{ at: 0, text: "One." }, { at: 0.5, text: "Two." }], source: "s", licence: "l" }],
-      clipUrl: () => lab.toneStem(),
-    }); engine.setWorld("deck")`);
+test("nothing is fetched when the browser is saving data", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("missing")) asked.push(r.url()); });
+  await open(page, "window.engine = new lab.SoundEngine({ saveData: true, stems: () => [lab.stemSet({ bed: '/missing' })] }); engine.setWorld('deck')");
+  await page.click("#start");
+  await expect.poll(() => level(page)).toBeGreaterThan(0.001);
+  expect(asked).toEqual([]);
+});
+
+const spoken = `
+  window.heard = []; lab.onCaption((c) => heard.push(c && c.text));
+  window.engine = new lab.SoundEngine({
+    clips: [
+      { id: "a", seconds: 1, lines: [{ at: 0, text: "One." }, { at: 0.5, text: "Two." }], source: "s", licence: "l" },
+      { id: "long", seconds: 20, lines: [{ at: 0, text: "Start." }, { at: 2, text: "Later." }], source: "s", licence: "l" },
+    ],
+    clipUrl: () => lab.toneStem(),
+  }); engine.setWorld("deck")`;
+const heard = (page: Page) => page.evaluate("heard") as Promise<(string | null)[]>;
+
+test("captions run with the clip, and alone when sound is locked or muted", async ({ page }) => {
+  await open(page, spoken);
   await page.evaluate("engine.say('a')");
-  expect(await page.evaluate("heard")).toEqual(["One.", "Two.", null]);
+  expect(await heard(page)).toEqual(["One.", "Two.", null]);
   await page.click("#start");
   await expect.poll(() => state(page)).toBe("running");
   const said = page.evaluate("engine.say('a')");
   await expect.poll(() => level(page), { intervals: [50] }).toBeGreaterThan(0.05);
   await said;
-  expect(await page.evaluate("heard.slice(3)")).toEqual(["One.", "Two.", null]);
+  expect((await heard(page)).slice(3)).toEqual(["One.", "Two.", null]);
   await expect.poll(() => level(page)).toBeLessThan(0.05);
+  await page.evaluate("engine.setMuted(true); engine.say('a')");
+  expect((await heard(page)).slice(6)).toEqual(["One.", "Two.", null]);
   await page.evaluate("engine.say('nothing')");
+});
+
+const stops: [string, string, string][] = [
+  ["its signal aborts", "stopper.abort()", ""],
+  ["the page changes", "document.dispatchEvent(new Event('astro:before-swap'))", ""],
+  ["the visitor mutes", "engine.setMuted(true)", "engine.setMuted(false)"],
+  ["the tab is hidden",
+    "Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))",
+    "Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))"],
+];
+for (const [why, stop, undo] of stops) {
+  test(`a clip and its captions stop for good when ${why}`, async ({ page }) => {
+    await open(page, `${spoken}; window.stopper = new AbortController(); window.over = false`);
+    await page.click("#start");
+    await expect.poll(() => state(page)).toBe("running");
+    await page.evaluate("void engine.say('long', stopper.signal).then(() => { over = true; })");
+    await expect.poll(() => level(page), { intervals: [50] }).toBeGreaterThan(0.05);
+    await expect.poll(() => heard(page)).toEqual(["Start."]);
+    await page.evaluate(stop);
+    await expect.poll(() => page.evaluate("over")).toBe(true);
+    if (undo) await page.evaluate(undo);
+    await expect.poll(() => state(page)).toBe("running");
+    await page.waitForTimeout(2500);
+    expect(await heard(page)).toEqual(["Start.", null]);
+    const after = await level(page);
+    expect(after).toBeLessThan(0.05); // the clip is gone
+    expect(after).toBeGreaterThan(0.001); // the music is back
+  });
+}
+
+test("a clip stopped while it is still loading is never heard", async ({ page }) => {
+  await open(page, `${spoken}; window.stopper = new AbortController()`);
+  await page.click("#start");
+  await expect.poll(() => state(page)).toBe("running");
+  await page.evaluate("{ const done = engine.say('long', stopper.signal); stopper.abort(); done }");
+  await page.evaluate("engine.say('long', stopper.signal)");
+  expect(await heard(page)).toEqual([]);
 });

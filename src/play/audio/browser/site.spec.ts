@@ -89,3 +89,55 @@ test("one audio clock runs without a break from a level to home, to an essay and
   expect(worst).toBeLessThan(0.5);
   expect(quietest).toBeGreaterThan(0.0005);
 });
+
+const sound = (page: Page) => page.locator("#play-hud [data-sound]");
+const level = (page: Page) => page.evaluate(() => window.heard.samples.at(-1)?.level ?? 0);
+
+test("mute holds across pages and sound returns on request", async ({ page }) => {
+  await listen(page);
+  await page.goto("/play/deck/");
+  await sound(page).click();
+  await expect.poll(() => level(page)).toBeGreaterThan(0.001);
+  await sound(page).click();
+  await expect.poll(() => state(page)).toBe("muted");
+  await page.locator("nav a[href='/']").first().click();
+  await expect(main(page)).toHaveText("Vignesh Gopalakrishnan");
+  await expect.poll(() => page.evaluate(() => window.heard.contexts[0].state)).toBe("suspended");
+  expect(await state(page)).toBe("muted");
+  await sound(page).click();
+  await expect.poll(() => state(page)).toBe("running");
+  await expect.poll(() => level(page)).toBeGreaterThan(0.0005);
+});
+
+test("a tab hidden in the middle of a page change stays quiet until it returns", async ({ page }) => {
+  await listen(page);
+  await page.goto("/play/deck/");
+  await sound(page).click();
+  await expect.poll(() => level(page)).toBeGreaterThan(0.001);
+  const hide = (hidden: boolean) => {
+    Object.defineProperty(document, "hidden", { value: hidden, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  await page.evaluate(`document.addEventListener("astro:before-swap", () => (${hide})(true), { once: true })`);
+  await page.locator("nav a[href='/']").first().click();
+  await expect(main(page)).toHaveText("Vignesh Gopalakrishnan");
+  await expect.poll(() => state(page)).toBe("suspended");
+  await page.evaluate(hide, false);
+  await expect.poll(() => state(page)).toBe("running");
+  await expect.poll(() => level(page)).toBeGreaterThan(0.0005);
+  expect(await page.evaluate(() => window.heard.contexts.length)).toBe(1);
+});
+
+test("a reload is silent and offers to resume", async ({ page }) => {
+  await listen(page);
+  await page.goto("/play/deck/");
+  await sound(page).click();
+  await expect.poll(() => state(page)).toBe("running");
+  await page.reload();
+  await expect(sound(page)).toHaveText("Resume sound");
+  expect(await state(page)).toBe("locked");
+  expect(await page.evaluate(() => window.heard.contexts.length)).toBe(0);
+  await sound(page).click();
+  await expect.poll(() => state(page)).toBe("running");
+  await expect.poll(() => level(page)).toBeGreaterThan(0.001);
+});

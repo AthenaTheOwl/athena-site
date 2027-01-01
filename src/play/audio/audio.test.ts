@@ -8,7 +8,7 @@ import { line as cityLine } from "./scores/city";
 import { line as deckLine } from "./scores/deck";
 import { answer, line as roadLine } from "./scores/road";
 import { CHORDS, ROOTS } from "./scores/shared";
-import { checkStems, type StemList, WORLD_BYTES } from "./stems";
+import { checkStems, type StemList, LEVEL_BYTES } from "./stems";
 import stems from "./stems/stems.json";
 import { clips, runCaptions, transcript } from "./voice";
 
@@ -59,20 +59,29 @@ describe("scores", () => {
 });
 
 describe("stems", () => {
-  const good = { gain: 1, source: "s", licence: "l" };
+  const stem = { name: "rain", layer: "bed" as const, gain: 1, source: "s", licence: "l" };
+  const formats = ["webm", "m4a"].map((ext) => ({ ext, start: 12_000, end: 1_932_000 }));
   test("the list matches the files in the folder and the size limit", () => {
     const sizes: Record<string, number> = {};
     for (const world of ["deck", "city", "road"]) {
       const folder = join(import.meta.dirname, "stems", world);
       if (!existsSync(folder)) continue;
-      for (const file of readdirSync(folder)) sizes[`${world}/${file.replace(/\.m4a$/, "")}`] = statSync(join(folder, file)).size;
+      for (const file of readdirSync(folder)) sizes[`${world}/${file}`] = statSync(join(folder, file)).size;
     }
     expect(checkStems(stems as StemList, sizes)).toEqual([]);
   });
-  test("reports a missing file, an unlisted file, a wrong layer and too much data", () => {
-    const list = { deck: { bed: good, pulse: good }, city: { drums: good }, road: {} } as unknown as StemList;
-    expect(checkStems(list, { "deck/bed": WORLD_BYTES + 1, "city/drums": 1, "road/bed": 1 })).toEqual([
-      "deck/pulse has no file", expect.stringContaining("deck is"), "city/drums is not a layer", "road/bed is not listed",
+  test("accepts forty seconds in two formats", () => {
+    expect(checkStems({ deck: { rate: 48000, formats, stems: [stem] } }, { "deck/rain.webm": 480_000, "deck/rain.m4a": 480_000 })).toEqual([]);
+  });
+  test("reports missing and unlisted files, too much data, no fallback, no bed and a loop off the bar", () => {
+    const list: StemList = {
+      deck: { rate: 48000, formats, stems: [stem] },
+      city: { rate: 48000, formats: [{ ext: "webm", start: 12_000, end: 1_932_001 }], stems: [{ ...stem, layer: "drums" as never }] },
+    };
+    expect(checkStems(list, { "deck/rain.webm": LEVEL_BYTES + 1, "city/rain.webm": 1, "road/x.webm": 1 })).toEqual([
+      expect.stringContaining("deck webm is"), "deck/rain.m4a has no file",
+      "city needs a fallback format", "city has no bed", "city/rain names no layer", "city webm does not loop on whole bars",
+      "road/x.webm is not listed",
     ]);
   });
 });

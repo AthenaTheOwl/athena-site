@@ -4,13 +4,16 @@ import { barTime, BAR, LOOP } from "../clock";
 import { playCue } from "../cues";
 import { SoundEngine } from "../engine";
 import { Mix } from "../mix";
-import { PAD, type StemSource } from "../stems";
+import type { LayerName } from "../scores";
+import { FileLayer } from "../layers";
+import { builtInStems, loadSet, type StemSet, type StemSource } from "../stems";
 import { hz } from "../synth";
 
 const RATE = 44100;
+const PAD = 0.25;
 
 /** Renders the real mix without playing it. `plan` changes world or intensity at given seconds. */
-async function render(seconds: number, plan: (mix: Mix, at: (time: number, run: (now: number) => void) => void, ctx: OfflineAudioContext) => void, stems: StemSource = () => null) {
+async function render(seconds: number, plan: (mix: Mix, at: (time: number, run: (now: number) => void) => void, ctx: OfflineAudioContext) => void, stems: StemSource = () => []) {
   const ctx = new OfflineAudioContext(2, Math.round(seconds * RATE), RATE);
   const mix = new Mix(ctx, ctx.destination, stems);
   const jobs: [number, (now: number) => void][] = [];
@@ -65,14 +68,21 @@ function wav(buffer: AudioBuffer): Blob {
 }
 
 /** A steady tone as a stem file: a whole number of waves in the loop, with the repeat on both sides. */
-function toneStem(cycles = Math.round(hz(62) * LOOP), level = 0.25): string {
-  const buffer = new AudioBuffer({ length: Math.round((LOOP + 2 * PAD) * RATE), numberOfChannels: 2, sampleRate: RATE });
+function toneStem(extra = 0, level = 0.25): string {
+  const cycles = Math.round(hz(62) * LOOP);
+  const buffer = new AudioBuffer({ length: Math.round((LOOP + 2 * PAD) * RATE) + extra, numberOfChannels: 2, sampleRate: RATE });
   for (let c = 0; c < 2; c++) {
     const data = buffer.getChannelData(c);
     for (let i = 0; i < data.length; i++) data[i] = level * Math.sin((2 * Math.PI * cycles * (i / RATE - PAD)) / LOOP);
   }
   return URL.createObjectURL(wav(buffer));
 }
+
+/** One level's loops, from files for the named layers. */
+const stemSet = (urls: Partial<Record<LayerName, string>>): StemSet => ({
+  start: PAD, end: PAD + LOOP,
+  stems: Object.entries(urls).map(([layer, url]) => ({ layer: layer as LayerName, gain: 1, url })),
+});
 
 /** Level of the running engine over time, read from a tap on whatever it sends to the speakers. */
 const contexts: AudioContext[] = [];
@@ -93,7 +103,7 @@ function level(): number {
   return Math.sqrt(data.reduce((sum, x) => sum + x * x, 0) / data.length);
 }
 
-const lab = { render, measure, wav, toneStem, playCue, SoundEngine, onCaption, contexts, level, barTime, BAR, LOOP, PAD, RATE };
+const lab = { render, measure, wav, toneStem, stemSet, loadSet, builtInStems, FileLayer, playCue, SoundEngine, Mix, onCaption, contexts, level, barTime, BAR, LOOP, PAD, RATE };
 export type Lab = typeof lab;
 declare global { interface Window { lab: Lab; engine: SoundEngine } }
 window.lab = lab;

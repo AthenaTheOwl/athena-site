@@ -39,7 +39,7 @@ export class SoundEngine implements SoundPort {
     const saveData = options.saveData ?? savingData();
     this.#options = {
       saveData,
-      stems: saveData ? () => null : options.stems ?? builtInStems,
+      stems: saveData ? () => [] : options.stems ?? builtInStems,
       clips: options.clips ?? builtInClips,
       clipUrl: options.clipUrl ?? clipUrl,
     };
@@ -78,39 +78,49 @@ export class SoundEngine implements SoundPort {
     playCue({ ctx, out: cues, noise: mix.noise }, name, mix.music, now + 0.005);
   }
 
-  async say(clipId: string): Promise<void> {
+  /**
+   * Plays a clip with its captions. Both stop for good when the signal aborts, the page changes, the visitor
+   * mutes, or the tab is hidden. Settles either way. Asked for while muted or locked, it shows captions alone.
+   */
+  async say(clipId: string, signal?: AbortSignal): Promise<void> {
     const clip = this.#options.clips.find((c) => c.id === clipId);
-    if (!clip) return;
+    if (!clip || signal?.aborted || document.hidden) return;
     this.#speaking?.abort();
-    const turn = (this.#speaking = new AbortController());
+    const turn = (this.#speaking = new AbortController()), stop = () => turn.abort(), until = { signal: turn.signal };
+    signal?.addEventListener("abort", stop, until);
+    document.addEventListener("visibilitychange", stop, until);
+    document.addEventListener("astro:before-swap", stop, until);
+
     const live = this.#unlocked && !this.#muted && !this.#options.saveData ? this.#live : null;
     const url = live && this.#options.clipUrl(clipId);
-    const buffer = live && url ? await decode(live.ctx, url).catch(() => null) : null;
-    if (turn.signal.aborted) return;
-
-    let node: AudioBufferSourceNode | null = null;
-    let position: () => number;
-    if (live && buffer) {
-      node = live.ctx.createBufferSource();
-      node.buffer = buffer;
-      node.connect(live.voice);
-      const from = live.ctx.currentTime + 0.1;
-      live.mix.setDuck(true, live.ctx.currentTime);
-      node.start(from);
-      position = () => live.ctx.currentTime - from;
-    } else {
-      const from = performance.now();
-      position = () => (performance.now() - from) / 1000;
+    const buffer = live && url ? await decode(live.ctx, url, turn.signal).catch(() => null) : null;
+    if (!turn.signal.aborted) {
+      if (live && buffer) await this.#speak(live, clip, buffer, turn.signal);
+      else {
+        const from = performance.now();
+        await runCaptions(clip, () => (performance.now() - from) / 1000, turn.signal);
+      }
     }
-    await runCaptions(clip, position, turn.signal);
-    node?.stop();
+    stop(); // lets go of the listeners
     if (this.#speaking !== turn) return; // a newer clip has taken over, and the lowered music with it
     this.#speaking = null;
     this.#live?.mix.setDuck(false, this.#live.ctx.currentTime);
-    this.#settle();
+  }
+
+  async #speak({ ctx, mix, voice }: Live, clip: Clip, buffer: AudioBuffer, signal: AbortSignal): Promise<void> {
+    const node = ctx.createBufferSource(), gain = ctx.createGain(), from = ctx.currentTime + 0.1;
+    const fader = new Fader(gain.gain, 1, ctx.currentTime);
+    node.buffer = buffer;
+    node.connect(gain).connect(voice);
+    mix.setDuck(true, ctx.currentTime);
+    node.start(from);
+    await runCaptions(clip, () => ctx.currentTime - from, signal);
+    fader.to(0, ctx.currentTime, ctx.currentTime, 0.05);
+    node.stop(ctx.currentTime + 0.06);
   }
 
   setMuted(muted: boolean): void {
+    if (muted && !this.#muted) this.#speaking?.abort();
     this.#muted = muted;
     this.#settle();
     this.#changed();
@@ -166,8 +176,7 @@ export class SoundEngine implements SoundPort {
     const heard = !document.hidden && !this.#muted;
     gate.to(heard ? 1 : 0, now, now, FADE);
     clearTimeout(this.#sleep);
-    // A clip that is being spoken keeps the clock going while muted, so its captions carry on.
-    if (heard || (this.#speaking && !document.hidden)) void ctx.resume().catch(() => {});
+    if (heard) void ctx.resume().catch(() => {});
     else this.#sleep = setTimeout(() => void ctx.suspend().catch(() => {}), FADE * 1000 + 50);
   }
 }

@@ -1,6 +1,6 @@
-import { BAR, BARS, barTime, LOOP, nextBar } from "./clock";
+import { BAR, BARS, barTime, nextBar } from "./clock";
 import type { LayerScore } from "./scores";
-import { PAD } from "./stems";
+import type { Loop } from "./stems";
 import type { Kit } from "./synth";
 
 /** One layer of music. It starts on a bar line and keeps its place in the shared eight bars. */
@@ -35,20 +35,27 @@ export class SynthLayer implements LayerSource {
   }
 }
 
-/** Plays a recorded loop. */
+/** Plays the recorded loops of one layer. */
 export class FileLayer implements LayerSource {
-  #node: AudioBufferSourceNode;
-  constructor(kit: Kit, buffer: AudioBuffer, gain: number, private origin: number) {
-    this.#node = kit.ctx.createBufferSource();
-    this.#node.buffer = buffer;
-    this.#node.loop = true;
-    this.#node.loopStart = PAD;
-    this.#node.loopEnd = PAD + LOOP;
-    const level = kit.ctx.createGain();
-    level.gain.value = gain;
-    this.#node.connect(level).connect(kit.out);
+  #nodes: AudioBufferSourceNode[];
+  constructor(ctx: BaseAudioContext, out: AudioNode, private loops: Loop[], private origin: number) {
+    this.#nodes = loops.map((loop) => {
+      const node = ctx.createBufferSource(), level = ctx.createGain();
+      node.buffer = loop.buffer;
+      node.loop = true;
+      node.loopStart = loop.start;
+      node.loopEnd = loop.end;
+      level.gain.value = loop.gain;
+      node.connect(level).connect(out);
+      return node;
+    });
   }
-  start(at: number): void { this.#node.start(at, PAD + ((at - this.origin) % LOOP)); }
+  start(at: number): void {
+    this.#nodes.forEach((node, i) => {
+      const { start, end } = this.loops[i];
+      node.start(at, start + ((at - this.origin) % (end - start)));
+    });
+  }
   fill(): void {}
-  stop(at: number): void { this.#node.stop(at); }
+  stop(at: number): void { for (const node of this.#nodes) node.stop(at); }
 }
