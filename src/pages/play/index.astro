@@ -1,13 +1,32 @@
 ---
 import Play from "../../layouts/Play.astro";
 import { worlds } from "../../play/manifest/build";
+
+const open = Object.values(worlds).filter((world) => world.open);
+const first = open[0];
 ---
 
 <Play title="Start" description="Walk through the doors, or just read.">
-  <h1>Start</h1>
-  <p>The same doors, laid out as places to walk through.</p>
-  <ul>
-    {Object.values(worlds).map((world) => <li><a href={world.page}>{world.title}</a>: {world.summary}</li>)}
+  <h1>Walk through the doors</h1>
+  <p>
+    The projects on this site are numbered doors. Here they are places. You look at the evidence,
+    make a call, and say how sure you are. Your record stays in this browser.
+  </p>
+  <ul class="start-choices">
+    <li><a href={first.page} data-enter="sound"><strong>Enter with sound</strong><span>Music and effects. Press M to mute.</span></a></li>
+    <li><a href={first.page} data-enter="quiet"><strong>Enter quietly</strong><span>The same places without sound.</span></a></li>
+    <li><a href="/" data-astro-reload><strong>Just read</strong><span>Back to the doors and essays. Nothing is saved.</span></a></li>
   </ul>
-  <p><a href="/">Just read</a></p>
+  <h2>Where you can go</h2>
+  <ul>
+    {open.map((world) => <li><a href={world.page}>{world.title}</a>. {world.summary}</li>)}
+    <li><a href="/play/sky/">The sky</a>. A map of every door.</li>
+    <li><a href="/play/book/">The book</a>. The record of your calls.</li>
+  </ul>
+  <h2>Controls</h2>
+  <p>
+    Arrow keys or A and D move. Enter uses what is near you. Number keys choose, O asks the owl,
+    B opens the book, L opens the sky, M mutes and Escape closes. On a touch screen, tap where you
+    want to go.
+  </p>
 </Play>

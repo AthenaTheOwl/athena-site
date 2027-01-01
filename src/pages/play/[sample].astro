@@ -10,5 +10,7 @@ export function getStaticPaths() {
 <Play title="Sample" description="A plain scene for checking the engine.">
   <h1>Sample</h1>
   <div data-play-world="sample"></div>
+  <div data-playable="sample"><p data-playable-fallback>Plain text in place of the sample.</p></div>
+  <script>import "../../play/shell/playables";</script>
   <p data-play-text>The sample scene has a sign and a question.</p>
 </Play>

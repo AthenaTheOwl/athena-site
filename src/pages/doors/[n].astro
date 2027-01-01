@@ -1,18 +1,106 @@
 ---
+import Playable from "../../components/play/Playable.astro";
 import Base from "../../layouts/Base.astro";
 import { manifest } from "../../play/manifest/build";
 
 export function getStaticPaths() {
-  return manifest.doors.map((door) => ({ params: { n: door.id }, props: { door } }));
+  return manifest.doors.map((door, i) => ({
+    params: { n: door.id },
+    props: { door, before: manifest.doors[i - 1], after: manifest.doors[i + 1] },
+  }));
 }
-const { door } = Astro.props;
+const { door, before, after } = Astro.props;
+const related = manifest.doors.filter((other) => door.linked.includes(other.id));
+const essays = manifest.essays.filter((essay) => essay.doors.includes(door.id));
+const lines = Object.entries(door.lines);
+const cases = [
+  ...manifest.jobs.filter((job) => job.caseDoor === door.id).map((job) => ({
+    ...job, evidence: job.steps.find((step) => step.door === door.id)?.text,
+    sources: job.steps.flatMap((step) => step.sources),
+  })),
+  ...manifest.machines.filter((machine) => machine.door === door.id).map((machine) => ({
+    ...machine, evidence: machine.text,
+  })),
+];
+const playable = manifest.playables.find((item) => item.id === door.playable);
 ---
 
 <Base title={`Door ${door.id}: ${door.name} | Vignesh Gopalakrishnan`} description={door.hook}>
-  <article class="shell py-12 sm:py-16">
-    <p class="eyebrow">Door {door.id}</p>
-    <h1 class="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">{door.name}</h1>
-    <p class="mt-5 text-lg leading-8 text-stone-700">{door.hook}</p>
-    <p class="mt-6"><a href={door.repo}>View repository</a></p>
+  <article class="shell door">
+    <p class="eyebrow">Door {door.id} | {door.status}</p>
+    <h1>{door.name}</h1>
+    <p class="hook">{door.hook}</p>
+    <ul class="links">
+      {door.live && <li><a href={door.live}>Open the live version</a></li>}
+      <li><a href={door.repo}>View repository</a></li>
+    </ul>
+
+    {cases.map((job) => (
+      <section class="case" id={`case-${job.id}`}>
+        <h2>{job.question}</h2>
+        <p>{job.evidence}</p>
+        <dl>
+          {job.calls.map((call) => <div id={`case-${job.id}-${call.id}`} tabindex="-1"><dt>{call.label}</dt><dd>{call.reply}</dd></div>)}
+        </dl>
+        <h3>Sources</h3>
+        <ul>
+          {job.sources.map((source) => <li><a href={source.url}>{source.label}</a>, {source.date}</li>)}
+        </ul>
+        <p class="whole"><a href={`/doors/${door.id}/#`}>Show the whole page</a></p>
+      </section>
+    ))}
+
+    {playable && (
+      <section class="rest">
+        <h2>{playable.title}</h2>
+        <Playable id={playable.id}><p>{playable.summary}</p></Playable>
+        <ul>{playable.sources.map((source) => <li><a href={source.url}>{source.label}</a>, {source.date}</li>)}</ul>
+      </section>
+    )}
+    {lines.length > 0 && (
+      <section class="rest">
+        <h2>What to look for</h2>
+        <dl>{lines.map(([who, line]) => <div><dt>{who.replace("-", " ")}</dt><dd>{line}</dd></div>)}</dl>
+      </section>
+    )}
+    {related.length > 0 && (
+      <section class="rest">
+        <h2>Related doors</h2>
+        <ul>{related.map((other) => <li><a href={other.page}>Door {other.id}: {other.name}</a></li>)}</ul>
+      </section>
+    )}
+    {essays.length > 0 && (
+      <section class="rest">
+        <h2>Essays</h2>
+        <ul>{essays.map((essay) => <li><a href={`/essays/${essay.slug}/`}>{essay.title}</a></li>)}</ul>
+      </section>
+    )}
+    <nav aria-label="Doors">
+      {before ? <a href={before.page}>Door {before.id}: {before.name}</a> : <span></span>}
+      {after && <a href={after.page}>Door {after.id}: {after.name}</a>}
+    </nav>
   </article>
 </Base>
+
+<style>
+  .door { padding-block: 3rem 4rem; line-height: 1.7; }
+  h1 { margin-top: 1rem; font-size: clamp(2rem, 6vw, 3rem); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+  .hook { margin-top: 1.25rem; max-width: 44rem; font-size: 1.125rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1rem; font-weight: 600; }
+  section { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); max-width: 44rem; }
+  h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+  h3 { font-weight: 600; margin-top: 1rem; }
+  li { padding-block: 0.35rem; }
+  dl > div { padding-block: 0.5rem; }
+  dt { font-weight: 600; }
+  dt::first-letter { text-transform: uppercase; }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); }
+  a { overflow-wrap: anywhere; }
+  .whole { display: none; margin-top: 1rem; }
+  /* Arriving from a job shows only the part about that job. */
+  .door:has(.case:target, .case :target) :is(.rest, .case:not(:target):not(:has(:target))),
+  .case:has(:target) dl > div:not(:target) { display: none; }
+  .case:target .whole, .case:has(:target) .whole { display: block; }
+  .case dl > div { scroll-margin-top: 6rem; }
+  .case dl > div:target { padding-left: 1rem; border-left: 3px solid var(--color-accent); }
+</style>

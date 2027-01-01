@@ -11,6 +11,8 @@ The home page also embeds two working systems. `procurement-negotiation-lab` tur
 - `/` - selected work, current writing, and the two embedded applications.
 - `/labs` - the public, unarchived GitHub repositories, grouped by domain and labeled by maturity. Live-demo links appear only after the deployment is verified.
 - `/factory` - a static snapshot of specs, requirements, decisions, roles, validators, and recent control-plane events across the active portfolio.
+- `/doors/02/` to `/doors/26/` - one page for each door, with its links and related doors.
+- `/play/` - the doors as places to walk through. Opt in from the home page.
 - `/essays` - long-form writing on AI product systems, mechanism design, semiconductors, and delivery control.
 - `/pmt`, `/ai-systems`, and `/writer-engineer` - narrower routes through the same body of work.
 
@@ -21,13 +23,16 @@ npm install
 npm run dev
 ```
 
-The production check is the same one CI runs:
+The production check:
 
 ```powershell
 npm run lint
+npm test
 npm run build
 python -m pytest -q
 ```
+
+Browser tests need the test build: `npm run build:test`, then `npm run test:web`.
 
 ## How public state is maintained
 

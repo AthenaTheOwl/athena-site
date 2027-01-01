@@ -14,7 +14,7 @@ const values = <T>(files: Record<string, unknown>) =>
 
 const essays = import.meta.glob<string>("../../pages/essays/*.mdx", { eager: true, query: "?raw", import: "default" });
 
-export const worlds: Record<WorldId, { title: string; summary: string; page: string }> = worldData;
+export const worlds: Record<WorldId, { title: string; summary: string; page: string; open: boolean }> = worldData;
 
 export const folds = values<Fold>(import.meta.glob("../../data/play/folds/*.json", { eager: true, import: "default" }));
 

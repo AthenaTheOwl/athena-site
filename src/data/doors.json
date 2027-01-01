@@ -6,7 +6,7 @@
     "url": "https://github.com/AthenaTheOwl/LLM-evaluation-framework",
     "hook": "an LLM eval framework where quality isn't one number. deterministic rules, stakeholder personas, LLM-as-judge. yaml in, html out, CI gates the whole thing.",
     "for": {
-      "science": "rules, personas, LLM-judge — three signals, one report",
+      "science": "compare rules, personas and an LLM judge in one report",
       "builder": "drop yaml suites in, ship html reports out",
       "ops": "wire CI to fail on regression, not vibes",
       "leads": "eval discipline before it was a trend"
@@ -31,7 +31,7 @@
     "name": "semiconductor-e2e-manufacturing-optimization",
     "status": "solved",
     "url": "https://github.com/AthenaTheOwl/semiconductor-e2e-manufacturing-optimization",
-    "hook": "wafer supply-chain optimization in streamlit. nominal, static-robust, and two-stage adaptive — compared under monte carlo."
+    "hook": "wafer supply-chain optimization in Streamlit. compare nominal, static-robust and two-stage adaptive plans using Monte Carlo simulation."
   },
   {
     "n": "06",
@@ -45,7 +45,7 @@
     "name": "News-Bias-Multi-Agent-Pipeline",
     "status": "solved",
     "url": "https://github.com/AthenaTheOwl/News-Bias-Multi-Agent-Pipeline",
-    "hook": "the same agent pipeline implemented three ways — static python, langchain, langgraph — so you can compare frameworks on a real BYOK demo. critic, structured judgments, verbatim citations.",
+    "hook": "compare the same agent pipeline in plain Python, LangChain and LangGraph using your own API key. critic, structured judgments, verbatim citations.",
     "for": {
       "builder": "compare static / langchain / langgraph on the same task with shared core",
       "science": "structured Pydantic judgments + verbatim citation verification",
@@ -145,7 +145,7 @@
     "name": "procurement-negotiation-lab",
     "status": "active",
     "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab",
-    "hook": "flagship interactive demo. an 8-level walkthrough of mechanism design for long-lead procurement: coordination gap, info trade-offs, walkaway zones, ADMM, VCG, multi-party splits, audits, and an authoring sandbox. cross-platform engine; mobile app on the way.",
+    "hook": "flagship interactive demo. a 12-level walkthrough of mechanism design for long-lead procurement: coordination gap, info trade-offs, walkaway zones, ADMM, VCG, multi-party splits, audits, and an authoring sandbox. cross-platform engine; mobile app on the way.",
     "for": {
       "student": "play levels 1-11; the math gets named in plain English",
       "domain": "see VCG, ADMM, audits as procurement levers, not theorems",

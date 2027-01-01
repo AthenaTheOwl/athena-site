@@ -41,6 +41,7 @@ export function mountPage(session: Session): () => void {
 
   return () => {
     leaving.abort();
+    for (const host of document.querySelectorAll("[data-play-world], [data-play-panel]")) host.removeAttribute("data-ready");
     for (const item of running.splice(0)) item.destroy();
   };
 }
