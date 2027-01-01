@@ -1,0 +1,15 @@
+{
+  "id": "flip-point",
+  "title": "Three places to build",
+  "summary": "Sign for one of three sites, then turn a single weight until the verdict reverses. The scores are a toy set.",
+  "doors": [],
+  "essay": "the-flip-point-is-the-finding",
+  "sources": [
+    {
+      "label": "robust-siting-lab, benchmarks/toy_public.json (toy data)",
+      "url": "https://github.com/AthenaTheOwl/robust-siting-lab/blob/main/benchmarks/toy_public.json",
+      "date": "2026-12-22",
+      "commit": "f657e16"
+    }
+  ]
+}

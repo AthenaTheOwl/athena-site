@@ -1,0 +1,27 @@
+{
+  "essay": "the-ruler-fails-its-own-gate",
+  "keep": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 42, 43, 44, 45, 57, 58],
+  "openings": [
+    "gauge study llm judge mtbench first",
+    "instrument gpt4 pairwise each pair judged",
+    "the paper is the 2023 study",
+    "the missing field is the subject",
+    "the dataset on hugging face holds",
+    "those files go through judgekappa which",
+    "gpt4 against the human vote",
+    "the papers slice ties excluded kappa",
+    "the papers random baseline for the",
+    "the paper set gpt4 against humans",
+    "ties excluded kappa",
+    "papers slice gpt4 against an expert",
+    "on the slice the papers sentence",
+    "across every slice and pairing rule",
+    "the ruler fails its own gate",
+    "the first explanation was that the",
+    "true and to its credit the",
+    "the second explanation was the kappa",
+    "also true and the reason the",
+    "qualify the judge",
+    "then qualify the humans you qualified"
+  ]
+}
