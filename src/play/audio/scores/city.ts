@@ -1,58 +1,73 @@
 import { BEAT } from "../clock";
-import { BELL, BOX, drone, puff, strike, thud, tone } from "../synth";
-import { CHORDS, each, ROOTS, type Line, type Score } from "./shared";
+import { type Body, pluck, strike, thud, tone } from "../synth";
+import { CHORDS, each, ROOTS, swell, type Line, type Score } from "./shared";
 
+// Alternating hands, with three, three and two eighth notes between accents.
 export const line: Line = [
-  [0, 0, 74, 1], [0, 1, 77, 0.5], [0, 1.5, 76, 0.5], [0, 2, 74, 1], [0, 3, 69, 1],
-  [1, 0, 72, 1.5], [1, 2, 69, 2],
-  [2, 0, 70, 1], [2, 1, 74, 0.5], [2, 1.5, 72, 0.5], [2, 2, 70, 1], [2, 3, 65, 1], [3, 0, 69, 3],
-  [4, 0, 67, 1], [4, 1, 70, 1], [4, 2, 74, 1], [4, 3, 79, 1], [5, 0, 77, 1.5], [5, 2, 74, 2],
-  [6, 0, 76, 1], [6, 1, 72, 1], [6, 2, 69, 2], [7, 0, 72, 1], [7, 1, 70, 1], [7, 2, 69, 2],
+  [0, 0, 77, 1], [0, 1.5, 69, 1], [0, 3, 72, 1],
+  [1, 0, 76, 1], [1, 1.5, 69, 1], [1, 3, 65, 1],
+  [2, 0, 77, 1], [2, 1.5, 70, 1], [2, 3, 72, 1],
+  [3, 0, 74, 1], [3, 1.5, 65, 1.5],
+  [4, 0, 77, 1], [4, 1.5, 67, 1], [4, 3, 70, 1],
+  [5, 0, 74, 1], [5, 1.5, 70, 1], [5, 3, 67, 1],
+  [6, 0, 76, 1], [6, 1.5, 69, 1], [6, 3, 72, 1],
+  [7, 0, 67, 1], [7, 1.5, 64, 1.5],
 ];
 
-/** Clockwork: ticking, a bellows breathing in and out, and bells. */
+const CHIME: Body = [[1, 1, 3.8], [2.01, 0.24, 1.35], [3, 0.07, 0.55]];
+
 export const city: Score = {
   bed: {
-    level: 1, room: 0.18,
-    hold: (kit, at) => drone(kit, at, { note: 38, level: 0.018, type: "square", cutoff: 190 }),
-    play(kit, { bar, at }) {
-      for (let beat = 0; beat < 4; beat++) {
-        const when = at + beat * BEAT, tock = beat % 2;
-        puff(kit, { at: when, attack: 0.001, fade: 0.025, level: 0.28, tune: tock ? 1900 : 2700, q: 7, pan: tock ? 0.2 : -0.2 });
-        strike(kit, { note: tock ? 86 : 93, at: when, level: 0.008, body: [[1, 1, 0.06]], pan: tock ? 0.2 : -0.2 });
-      }
-      puff(kit, { at, attack: 1.3 * BEAT, fade: 0.7 * BEAT, level: 0.07, tune: 420, slide: 760, q: 0.8 });
-      puff(kit, { at: at + 2 * BEAT, attack: 0.5 * BEAT, fade: 1.4 * BEAT, level: 0.05, tune: 620, slide: 300, q: 0.8 });
-      CHORDS[bar].forEach((note, i) => tone(kit, {
-        note, at, seconds: 2.6 * BEAT, level: 0.02, type: "square", cutoff: 1100, attack: 1.3 * BEAT, release: 1.2 * BEAT, pan: 0.36 - i * 0.24,
-      }));
-    },
-  },
-  pulse: {
-    level: 1.07, room: 0.08,
-    play(kit, { at }) {
-      for (const beat of [0, 2]) thud(kit, { at: at + beat * BEAT, level: 0.14, note: 38, fade: 0.18 });
-      for (let i = 0; i < 12; i++) { // three teeth to the beat
-        if (i % 3) puff(kit, { at: at + i * BEAT / 3, attack: 0.001, fade: 0.018, level: 0.12, tune: 3600 + (i % 3) * 500, q: 8, pan: 0.5 });
-      }
-    },
-  },
-  bass: {
-    level: 1.02, room: 0.05,
-    play(kit, { bar, at }) {
-      const root = ROOTS[bar];
-      const fifth = root + 7;
-      [root, fifth, root, fifth].forEach((note, beat) => {
-        tone(kit, { note, at: at + beat * BEAT, seconds: 0.16, level: beat % 2 ? 0.08 : 0.12, type: "triangle", attack: 0.006, release: 0.3 });
+    level: 1, room: 0.47,
+    play(kit, bar) {
+      swell(kit, bar, 0.019, 1.25);
+      const root = ROOTS[bar.bar];
+      tone(kit, { note: root, at: bar.at, seconds: BEAT * 2.6, level: 0.036,
+        type: "triangle", attack: 0.27, release: 1.21 });
+      each(line, bar, (note, at) => {
+        const pan = note >= 72 ? 0.33 : -0.33;
+        strike(kit, { note, at, level: 0.046, body: CHIME, pan });
+        // On alternate passes a recessed lower hammer answers the upper one.
+        if (bar.count % 16 < 8 || note >= 72) pluck(kit, {
+          note: note - 12, at: at + BEAT * 0.5, level: 0.034, decay: 0.85, color: 3.8, pan: -pan,
+        });
       });
     },
   },
-  melody: { level: 3.72, room: 0.35, play: (kit, bar) => each(line, bar, (note, at) => strike(kit, { note: note + 12, at, level: 0.05, body: BOX, pan: -0.2 })) },
-  lift: {
-    level: 1.93, room: 0.5,
+  pulse: {
+    level: 0.76, room: 0.12,
+    play(kit, { at }) {
+      for (const beat of [0, 1.5, 3]) thud(kit, { at: at + beat * BEAT, note: 38, level: 0.135, fade: 0.24 });
+      for (const beat of [1, 2.5]) strike(kit, {
+        note: 74, at: at + beat * BEAT, level: 0.04, body: [[1, 1, 0.35], [2, 0.24, 0.21]], pan: -0.22,
+      });
+    },
+  },
+  bass: {
+    level: 1.46, room: 0.09,
     play(kit, { bar, at }) {
-      const chord = CHORDS[bar];
-      [chord[3], chord[2], chord[1], chord[2]].forEach((note, beat) => strike(kit, { note: note + 12, at: at + beat * BEAT, level: 0.045, body: BELL, pan: beat % 2 ? 0.4 : -0.4 }));
+      const root = ROOTS[bar];
+      [root, root + 7, root + 12, root + 7].forEach((note, i) => pluck(kit, {
+        note, at: at + (i + 0.25) * BEAT, level: 0.12, decay: 1.04, color: 4.6, pan: 0,
+      }));
+    },
+  },
+  melody: {
+    level: 1.71, room: 0.65,
+    play(kit, { bar, at }) {
+      [1, 3].forEach((index, i) => tone(kit, {
+        note: CHORDS[bar][index], at: at + (i * 2 + 0.5) * BEAT, seconds: BEAT, level: 0.046,
+        type: "triangle", attack: 0.42, release: 1.25, pan: i ? -0.25 : 0.25, detune: i ? -4 : 4,
+      }));
+    },
+  },
+  lift: {
+    level: 1.54, room: 0.7,
+    play(kit, { bar, at }) {
+      [3, 1, 0, 2].forEach((index, i) => strike(kit, {
+        note: CHORDS[bar][index] + 12, at: at + (i + 0.75) * BEAT, level: 0.048,
+        body: CHIME, pan: i % 2 ? 0.48 : -0.48,
+      }));
     },
   },
 };

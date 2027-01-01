@@ -119,39 +119,24 @@ export function thud(kit: Kit, d: { at: number; level: number; note?: number; fa
   tone(kit, { note: note + 10, slide: note, at: d.at, seconds: fade * 0.4, level: d.level, attack: 0.005, release: fade * 0.6 });
 }
 
-/** Noise that never stops, such as rain or wind, slowly swelling. Returns what must be stopped. */
-export function air(kit: Kit, at: number, a: { low: number; high: number; level: number; swell?: number; rate?: number }): AudioScheduledSourceNode[] {
-  const { ctx } = kit;
-  const source = ctx.createBufferSource(), low = ctx.createBiquadFilter(), high = ctx.createBiquadFilter(), gain = ctx.createGain();
-  source.buffer = kit.noise;
-  source.loop = true;
-  low.type = "highpass"; low.frequency.value = a.low;
-  high.type = "lowpass"; high.frequency.value = a.high;
-  gain.gain.value = a.level;
-  source.connect(low).connect(high).connect(gain).connect(kit.out);
-  source.start(at);
-  const swell = ctx.createOscillator(), depth = ctx.createGain();
-  swell.frequency.value = a.rate ?? 0.07;
-  depth.gain.value = a.level * (a.swell ?? 0.3);
-  swell.connect(depth).connect(gain.gain);
-  swell.start(at);
-  return [source, swell];
-}
-
-/** A low note that never stops: two slightly different voices through a dark filter. */
-export function drone(kit: Kit, at: number, d: { note: number; level: number; type: OscillatorType; cutoff: number }): AudioScheduledSourceNode[] {
-  const { ctx } = kit, filter = ctx.createBiquadFilter(), gain = ctx.createGain();
-  filter.frequency.value = d.cutoff;
-  gain.gain.value = d.level;
-  filter.connect(gain).connect(kit.out);
-  return [-4, 4].map((detune, i) => {
-    const osc = ctx.createOscillator(), voice = ctx.createGain();
-    voice.gain.value = i ? 0.45 : 1.2; // unequal, so the two never cancel
-    osc.type = d.type;
-    osc.frequency.value = hz(d.note);
-    osc.detune.value = detune;
-    osc.connect(voice).connect(filter);
-    osc.start(at);
-    return osc;
-  });
+/** A soft pluck. The upper harmonics close faster than the fundamental. */
+export function pluck(kit: Kit, p: {
+  note: number; at: number; level: number; decay: number; pan: number; color: number;
+}): void {
+  const { ctx } = kit, { note, at, level, decay } = p;
+  const osc = ctx.createOscillator(), env = ctx.createGain(), filter = ctx.createBiquadFilter();
+  const pitch = hz(note);
+  osc.type = "sawtooth";
+  osc.frequency.value = pitch;
+  filter.Q.value = 1;
+  filter.frequency.setValueAtTime(pitch * 1.1, at);
+  filter.frequency.exponentialRampToValueAtTime(Math.min(2600, pitch * p.color), at + 0.034);
+  filter.frequency.exponentialRampToValueAtTime(pitch * 0.93, at + decay * 0.63);
+  env.gain.setValueAtTime(0, at);
+  env.gain.linearRampToValueAtTime(level, at + 0.024);
+  env.gain.exponentialRampToValueAtTime(level * 0.004, at + decay);
+  env.gain.linearRampToValueAtTime(0, at + decay + 0.04);
+  osc.connect(filter).connect(env).connect(place(kit, p.pan));
+  osc.start(at);
+  osc.stop(at + decay + 0.05);
 }
