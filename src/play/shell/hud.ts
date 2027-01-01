@@ -4,8 +4,8 @@ import { onCaption } from "../audio";
 import type { PlayMode, SoundBus } from "../contracts";
 import type { Session } from "./session";
 
-// What the visitor last asked for. Sound takes a moment to start, and a second press in that
-// moment must mute it, so the button follows the request and not the engine.
+// Allow a second press to mute while the first request is still starting.
+// The browser can start playback after unlock() has already returned locked.
 let wanted = false;
 let redraw = () => {};
 
@@ -26,7 +26,8 @@ export function turnSoundOff(session: Session): void {
   session.sound.setMuted(true);
   session.state.setPrefs({ sound: "off" });
 }
-const isOn = (session: Session) => wanted && session.sound.state !== "suspended";
+const isOn = (session: Session) => session.sound.state === "running" ||
+  (wanted && session.sound.state !== "suspended");
 const toggle = (session: Session) => (isOn(session) ? turnSoundOff : turnSoundOn)(session);
 
 /** Wires the bar once. It is the same element on every page of a session. */
@@ -99,7 +100,7 @@ export function startHud(session: Session, motionChanged: () => void): void {
       if (a.volume !== b.volume) session.sound.setBusVolume(bus, b.volume);
       if (a.muted !== b.muted) session.sound.setBusMuted(bus, b.muted);
     }
-    if (last.sound !== prefs.sound && prefs.sound === "off" && wanted) {
+    if (last.sound !== prefs.sound && prefs.sound === "off") {
       wanted = false;
       session.sound.setMuted(true);
     }

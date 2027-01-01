@@ -172,3 +172,29 @@ test.describe("on a phone", () => {
     expect(box.x + box.width).toBeLessThanOrEqual(320);
   });
 });
+
+test("a late audio start updates the label and the next press really mutes", async ({ page }) => {
+  await page.goto("/play/");
+  const sound = page.locator("#play-hud [data-sound]");
+  await expect(sound).toBeVisible();
+  // Delay the real start until after the first request has returned with a locked engine.
+  await page.evaluate(() => {
+    const engine = window.__play!.sound;
+    const start = engine.unlock.bind(engine);
+    engine.unlock = async () => {
+      const ready = document.createElement("button");
+      ready.textContent = "Allow delayed playback";
+      ready.addEventListener("click", () => { void start(); }, { once: true });
+      document.body.prepend(ready);
+      engine.unlock = start;
+    };
+  });
+  await sound.click();
+  await expect(sound).toHaveText("Resume sound");
+  await page.getByRole("button", { name: "Allow delayed playback" }).click();
+  await expect.poll(() => page.evaluate(() => window.__play!.sound.state)).toBe("running");
+  await expect(sound).toHaveText("Mute");
+  await sound.click();
+  await expect.poll(() => page.evaluate(() => window.__play!.sound.state)).toBe("muted");
+  await expect(sound).toHaveText("Turn sound on");
+});
