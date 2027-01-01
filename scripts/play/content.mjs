@@ -10,7 +10,8 @@ function sourceProblems(where, sources) {
     const problems = [];
     if (!filled(source?.label)) problems.push(`${at}: has no label`);
     if (!/^(https:\/\/|\/(essays|doors)\/)\S+$/.test(source?.url ?? "")) problems.push(`${at}: url must be https, or an essay or door page on this site`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(source?.date ?? "")) problems.push(`${at}: date must be YYYY-MM-DD`);
+    // A paper has only a year, so a year is enough.
+    if (!/\b(19|20)\d{2}\b/.test(source?.date ?? "")) problems.push(`${at}: date must name a year`);
     return problems;
   });
 }
