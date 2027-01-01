@@ -1,4 +1,5 @@
 import type { WorldModule } from "../../contracts";
+import { askCall } from "../askCall";
 import { createStage } from "../index";
 
 // A plain scene that exercises every part of the engine. Used by tests and by local development only.
@@ -43,13 +44,14 @@ const world: WorldModule = {
       spots: [
         { id: "sign", x: 700, label: "Read the sign", use: async () => { await stage.ask({ speaker: "Sign", text: "This is a sample scene." }); } },
         { id: "call", x: 1500, label: "Make a call", use: async () => {
-          const { choice, confidence } = await stage.ask({
+          const confirmed = await askCall(stage, {
             speaker: "Question", text: "Is this scene a sample?", confidence: true,
             choices: [{ id: "yes", label: "Yes, it is" }, { id: "no", label: "No, it is not" }],
           });
-          if (!choice) return;
+          if (!confirmed) return;
+          const { choice, confidence } = confirmed;
           const outcome = choice === "yes" ? "right" : "wrong";
-          ctx.state.record("page", { k: "call.made", subject: "sample", call: choice, confidence, outcome, figures: {}, doors: [] });
+          ctx.state.record("page", { k: "call.made", subject: "job:sample", call: choice, confidence, outcome, figures: {}, doors: [] });
           ctx.sound.cue("call");
           stage.announce(outcome === "right" ? "Right. It is a sample." : "Wrong. It is a sample.");
         } },

@@ -14,6 +14,9 @@ export class SilentSound implements SoundPort {
   setMuted(muted: boolean): void { this.#change(() => { this.#muted = muted; }); }
   setWorld(): void {}
   setIntensity(): void {}
+  activity(): void {}
+  setBusVolume(): void {}
+  setBusMuted(): void {}
   cue(): void {}
   async say(): Promise<void> {}
   setVolume(): void {}

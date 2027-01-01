@@ -1,0 +1,1 @@
+{"source":{"repo":"procurement-negotiation-lab","commit":"8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad","date":"2026-12-22","files":["scenarios/06-minimum-volume.json","packages/engine/src/learn/minimumVolume.ts"]},"demand":300,"unitValue":100,"price":50,"buyerHolding":5,"productionCost":30,"supplierHolding":3,"usualMinimum":350}

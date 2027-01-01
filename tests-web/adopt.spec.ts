@@ -145,7 +145,7 @@ test("reducing motion in the settings applies at once", async ({ page }) => {
   await page.goto("/play/sample/");
   await expect(page.locator("[data-play-world]")).toHaveAttribute("data-ready", "true");
   await page.getByText("Settings").click();
-  await page.getByLabel("Reduce motion").check();
+  await page.locator("#play-hud").getByLabel("Play mode").selectOption("reduced");
   await expect(page.locator("canvas")).toHaveCount(1);
   await expect.poll(() => page.evaluate(() => window.__sample!.x)).toBe(300);
   await page.locator("h1").click();

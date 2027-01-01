@@ -4,11 +4,14 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { onCaption } from "./captions";
 import { BAR, BARS, barTime, LOOP, nextBar } from "./clock";
 import { Fader } from "./fader";
+import { expression } from "./mix";
+import { CEILING, SMOOTH } from "./output";
+import { phases, truePeak } from "./browser/peaks";
 import { line as cityLine } from "./scores/city";
 import { line as deckLine } from "./scores/deck";
 import { answer, line as roadLine } from "./scores/road";
 import { CHORDS, ROOTS } from "./scores/shared";
-import { checkStems, type StemList, WORLD_BYTES } from "./stems";
+import { checkStems, type StemList, LEVEL_BYTES } from "./stems";
 import stems from "./stems/stems.json";
 import { clips, runCaptions, transcript } from "./voice";
 
@@ -42,6 +45,14 @@ describe("fader", () => {
 });
 
 describe("scores", () => {
+  test("over two minutes each layer varies without cutting out", () => {
+    for (const layer of ["bed", "pulse", "bass", "melody", "lift"] as const) {
+      const changes = Array.from({ length: 10 }, (_, i) => expression(layer, i));
+      expect(Math.max(...changes)).toBe(1);
+      expect(Math.min(...changes)).toBeGreaterThan(0.5);
+      expect(new Set(changes).size).toBeGreaterThanOrEqual(5);
+    }
+  });
   const inScale = (note: number) => [0, 2, 3, 5, 7, 8, 10].includes((note - 2 + 120) % 12);
   test("every chord, root and tune stays in D minor", () => {
     expect(CHORDS).toHaveLength(BARS);
@@ -58,21 +69,50 @@ describe("scores", () => {
   test("a bar is four beats at 72", () => expect(BAR).toBeCloseTo(10 / 3, 10));
 });
 
+describe("master", () => {
+  test("the meter detects intersample peaks on a quarter-rate sine", () => {
+    const wave = Float32Array.from({ length: 1024 }, (_, i) => Math.sin(Math.PI * (i + 0.5) / 2));
+    expect(Math.max(...wave)).toBeLessThan(0.71);
+    const data = { length: wave.length, numberOfChannels: 1, getChannelData: () => wave };
+    expect(truePeak(data)).toBeGreaterThan(-0.01);
+  });
+
+  test("even the worst sum of FIR weights stays below -1 dB for each phase", () => {
+    // For any signal bounded by CEILING, each interpolated value is bounded
+    // by CEILING times the sum of absolute weights of the composite filter.
+    for (const phase of [[1], ...phases]) {
+      const combined = new Float64Array(SMOOTH.length + phase.length - 1);
+      SMOOTH.forEach((a, i) => phase.forEach((b, j) => { combined[i + j] += a * b; }));
+      const worst = CEILING * combined.reduce((n, weight) => n + Math.abs(weight), 0);
+      expect(20 * Math.log10(worst)).toBeLessThan(-1);
+    }
+  });
+});
+
 describe("stems", () => {
-  const good = { gain: 1, source: "s", licence: "l" };
+  const stem = { name: "rain", layer: "bed" as const, gain: 1, source: "s", licence: "l" };
+  const formats = ["webm", "m4a"].map((ext) => ({ ext, start: 12_000, end: 1_932_000 }));
   test("the list matches the files in the folder and the size limit", () => {
     const sizes: Record<string, number> = {};
     for (const world of ["deck", "city", "road"]) {
       const folder = join(import.meta.dirname, "stems", world);
       if (!existsSync(folder)) continue;
-      for (const file of readdirSync(folder)) sizes[`${world}/${file.replace(/\.m4a$/, "")}`] = statSync(join(folder, file)).size;
+      for (const file of readdirSync(folder)) sizes[`${world}/${file}`] = statSync(join(folder, file)).size;
     }
     expect(checkStems(stems as StemList, sizes)).toEqual([]);
   });
-  test("reports a missing file, an unlisted file, a wrong layer and too much data", () => {
-    const list = { deck: { bed: good, pulse: good }, city: { drums: good }, road: {} } as unknown as StemList;
-    expect(checkStems(list, { "deck/bed": WORLD_BYTES + 1, "city/drums": 1, "road/bed": 1 })).toEqual([
-      "deck/pulse has no file", expect.stringContaining("deck is"), "city/drums is not a layer", "road/bed is not listed",
+  test("accepts forty seconds in two formats", () => {
+    expect(checkStems({ deck: { rate: 48000, formats, stems: [stem] } }, { "deck/rain.webm": 480_000, "deck/rain.m4a": 480_000 })).toEqual([]);
+  });
+  test("reports missing and unlisted files, too much data, no fallback, no bed and a loop off the bar", () => {
+    const list: StemList = {
+      deck: { rate: 48000, formats, stems: [stem] },
+      city: { rate: 48000, formats: [{ ext: "webm", start: 12_000, end: 1_932_001 }], stems: [{ ...stem, layer: "drums" as never }] },
+    };
+    expect(checkStems(list, { "deck/rain.webm": LEVEL_BYTES + 1, "city/rain.webm": 1, "road/x.webm": 1 })).toEqual([
+      expect.stringContaining("deck webm is"), "deck/rain.m4a has no file",
+      "city needs a fallback format", "city has no bed", "city/rain names no layer", "city webm does not loop on whole bars",
+      "road/x.webm is not listed",
     ]);
   });
 });

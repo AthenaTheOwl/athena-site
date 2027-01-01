@@ -144,12 +144,13 @@ export function drone(kit: Kit, at: number, d: { note: number; level: number; ty
   filter.frequency.value = d.cutoff;
   gain.gain.value = d.level;
   filter.connect(gain).connect(kit.out);
-  return [-4, 4].map((detune) => {
-    const osc = ctx.createOscillator();
+  return [-4, 4].map((detune, i) => {
+    const osc = ctx.createOscillator(), voice = ctx.createGain();
+    voice.gain.value = i ? 0.45 : 1.2; // unequal, so the two never cancel
     osc.type = d.type;
     osc.frequency.value = hz(d.note);
     osc.detune.value = detune;
-    osc.connect(filter);
+    osc.connect(voice).connect(filter);
     osc.start(at);
     return osc;
   });

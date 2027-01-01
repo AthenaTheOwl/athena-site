@@ -10,3 +10,33 @@
 .start-choices a { box-sizing: border-box; display: block; height: 100%; padding: 1rem 1.25rem; color: inherit; text-decoration: none; background: #1d2739; border: 1px solid #6f7c94; border-radius: 6px; }
 .start-choices a:hover { background: #2b3953; }
 .start-choices strong { display: block; font-size: 1.25rem; }
+
+.play-mode { border: 0; padding: 0; margin: 1.75rem 0 0; min-width: 0; }
+.play-mode legend { font-weight: 650; color: #9fe0d6; margin-bottom: .4rem; }
+.play-mode label { display: inline-grid; grid-template-columns: auto 1fr; gap: 0 .6rem; min-height: 44px; margin: .2rem 1.25rem .2rem 0; cursor: pointer; }
+.play-mode span { grid-column: 2; font-size: .9rem; color: #b8c3d8; }
+.play-mode input { width: 1.2rem; height: 1.2rem; margin: .28rem 0 0; accent-color: #9fe0d6; }
+.play-mode input:focus-visible { outline: 3px solid #ffd479; outline-offset: 3px; }
+.play-mode label:has(:checked) { color: #ffd479; }
+html[data-play-mode="reduced"] *, html[data-play-mode="reduced"] *::before, html[data-play-mode="reduced"] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+html[data-play-mode="reduced"]::view-transition-group(*),
+html[data-play-mode="reduced"]::view-transition-old(*),
+html[data-play-mode="reduced"]::view-transition-new(*) { animation: none !important; }
+
+.night-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 35%); align-items: center; gap: 2rem; }
+.night-entry h1 { margin: .3rem 0 .75rem; font-size: clamp(2.1rem, 4vw, 3.4rem); letter-spacing: -.04em; text-wrap: balance; }
+.night-entry p { margin: 0; max-width: 36rem; }
+.entry-count { text-transform: uppercase; color: #ffd479; font: 600 .8rem/1.5 ui-monospace, monospace; letter-spacing: .12em; }
+.night-entry svg { width: 100%; display: block; }
+.start-choices [data-enter="sound"] { background: #91eadb; color: #101525; border-color: #91eadb; }
+.start-choices [data-enter="sound"]:hover { background: #b4fff3; }
+.entry-note { font-size: .95rem; color: #b8c3d8; }
+@media (max-width: 42rem) {
+  .night-entry { display: block; }
+  .night-entry svg { display: none; }
+  .play-mode { margin-top: 1rem; }
+  .play-mode label { display: grid; grid-template-columns: auto 1fr; margin-right: 0; }
+  .start-choices { margin-top: 1rem; }
+}

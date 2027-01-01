@@ -1,88 +1,91 @@
-import type { PlayEvent, Prefs, Save, StatePort } from "../contracts";
+import type { PlayEvent, Save, StatePort } from "../contracts";
+
+import { position, preferences, timestamp, validEvent } from "./validation";
 
 export const SAVE_NAME = "athena.play";
 export const BROKEN_NAME = "athena.play.broken";
 export const LOG_LIMIT = 500;
-const CURRENT = 1;
-
-/** One step per version: migrations[1] turns a version 1 save into version 2. */
-const migrations: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {};
-
-const defaultPrefs: Prefs = { sound: "off", volume: 0.7, captions: true, motion: "auto", visitor: "curious" };
-
 export function emptySave(now: string): Save {
-  return { v: 1, startedAt: now, prefs: { ...defaultPrefs }, at: null, log: [] };
+  return { v: 1, startedAt: now, prefs: preferences({}), at: null, log: [] };
 }
 
-/** Returns null when the text is not a save this version can read. */
+/** v1 is additive: keep unqualified calls and absent confidence as written. */
 export function parseSave(text: string): Save | null {
   try {
-    let data = JSON.parse(text) as Record<string, unknown>;
-    while (typeof data?.v === "number" && data.v < CURRENT) {
-      const step = migrations[data.v];
-      if (!step) return null;
-      data = step(data);
-    }
-    if (data?.v !== CURRENT || typeof data.startedAt !== "string" || !Array.isArray(data.log)) return null;
-    const log = data.log as PlayEvent[];
-    if (!log.every((event) => event && typeof event.k === "string" && typeof event.t === "string")) return null;
-    return { v: 1, startedAt: data.startedAt, at: (data.at as Save["at"]) ?? null, log, prefs: { ...defaultPrefs, ...(data.prefs as object) } };
+    const data = JSON.parse(text);
+    if (data?.v !== 1 || !timestamp(data.startedAt) || !Array.isArray(data.log)
+      || !data.log.every((e: unknown) => validEvent(e, true)) || !position(data.at ?? null)) return null;
+    return { v: 1, startedAt: data.startedAt, at: data.at ?? null, log: trimLog(data.log), prefs: preferences(data.prefs) };
   } catch {
     return null;
   }
 }
 
-function signature(event: PlayEvent): string | null {
-  switch (event.k) {
-    case "door.opened": return `door ${event.door}`;
-    case "essay.opened": return `essay ${event.slug}`;
-    case "job.taken": return `job ${event.job}`;
-    case "job.step": return `step ${event.job} ${event.step}`;
-    case "road.taken": return `road ${event.from} ${event.to}`;
-    case "playable.done": return `playable ${event.id}`;
-    case "call.made": return null;
-  }
-}
-
-/** Drops repeats first and keeps the earliest. Calls go last of all. */
+/** Keep first visits (including stops), the current attempt, and the newest calls.
+ * A repeated job.taken is a reset, never a duplicate to discard. */
 export function trimLog(log: PlayEvent[], limit = LOG_LIMIT): PlayEvent[] {
-  let extra = log.length - limit;
-  if (extra <= 0) return log;
-  const seen = new Set<string>();
-  const kept = log.filter((event) => {
-    const mark = signature(event);
-    if (!mark || !seen.has(mark)) { if (mark) seen.add(mark); return true; }
-    if (extra <= 0) return true;
-    extra -= 1;
-    return false;
+  if (log.length <= limit) return log;
+  const first = new Map<string, number>();
+  const latest = new Map<string, number>();
+  const priority: number[] = log.map((e, i) => {
+    if (e.k === "door.opened" || e.k === "job.step") {
+      const prior = first.get(e.door);
+      if (prior === undefined || log[prior].t > e.t) first.set(e.door, i);
+    }
+    switch (e.k) {
+      case "job.taken": latest.set("start " + e.job, i); break;
+      case "job.step": latest.set("step " + e.job + " " + e.step, i); break;
+      case "call.made": latest.set("call " + e.subject, i); return 2;
+      case "playable.done": latest.set("play " + e.id, i); break;
+      case "essay.opened": latest.set("essay " + e.slug, i); break;
+      case "road.taken": latest.set("road " + e.from + " " + e.to, i); break;
+    }
+    return 0;
   });
-  for (const drop of [(e: PlayEvent) => e.k !== "call.made" && e.k !== "door.opened", (e: PlayEvent) => e.k !== "call.made", () => true]) {
-    while (kept.length > limit) {
-      const index = kept.findIndex(drop);
-      if (index < 0) break;
-      kept.splice(index, 1);
+  for (const i of latest.values()) {
+    const e = log[i];
+    if (e.k === "job.step" && i < (latest.get("start " + e.job) ?? -1)) continue;
+    priority[i] = e.k === "job.taken" || e.k === "job.step" ? 4 : e.k === "call.made" ? 3 : 1;
+  }
+  for (const i of first.values()) priority[i] = 5;
+  let extra = log.length - limit;
+  for (let rank = 0; extra > 0 && rank <= 5; rank++) {
+    for (let i = 0; i < log.length && extra > 0; i++) {
+      if (priority[i] === rank) { priority[i] = -1; extra--; }
     }
   }
-  return kept;
+  return log.filter((_, i) => priority[i] >= 0);
+}
+
+/** Values are detached at the write boundary. Freeze each new branch once. */
+function freeze<T>(value: T): T {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) freeze(child);
+  }
+  return value;
 }
 
 type Box = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export function createStore(box: Box | null, now: () => string = () => new Date().toISOString()): StatePort & { refresh(): void } {
   let persistent = box !== null;
-  let save = emptySave(now());
+  let save = freeze(emptySave(now()));
   const listeners = new Set<(save: Readonly<Save>) => void>();
 
   // Another tab may have written since, so read before every change.
+  let saved = false;
   const load = () => {
     if (!box || !persistent) return;
     try {
       const text = box.getItem(SAVE_NAME);
-      if (text === null) return;
+      if (text === null) { if (saved) save = freeze(emptySave(now())); saved = false; return; }
       const found = parseSave(text);
-      if (found) { save = found; return; }
+      if (found) { save = freeze(found); saved = true; return; }
       box.setItem(BROKEN_NAME, text);
       box.removeItem(SAVE_NAME);
+      save = freeze(emptySave(now()));
+      saved = false;
     } catch {
       persistent = false;
     }
@@ -90,9 +93,9 @@ export function createStore(box: Box | null, now: () => string = () => new Date(
   const tell = () => { for (const listener of [...listeners]) listener(save); };
   const change = (next: (save: Save) => Save) => {
     load();
-    save = next(save);
+    save = freeze(next(save));
     if (box && persistent) {
-      try { box.setItem(SAVE_NAME, JSON.stringify(save)); } catch { persistent = false; }
+      try { box.setItem(SAVE_NAME, JSON.stringify(save)); saved = true; } catch { persistent = false; }
     }
     tell();
   };
@@ -101,18 +104,32 @@ export function createStore(box: Box | null, now: () => string = () => new Date(
   return {
     get persistent() { return persistent; },
     read: () => save,
-    record: (world, event) => change((s) => ({ ...s, log: trimLog([...s.log, { t: now(), world, ...event }]) })),
-    setPrefs: (prefs) => change((s) => ({ ...s, prefs: { ...s.prefs, ...prefs } })),
-    setAt: (at) => change((s) => ({ ...s, at })),
+    record(world, event) {
+      const item = structuredClone({ ...event, t: now(), world });
+      if (!validEvent(item, false)) throw new TypeError("Invalid play event");
+      change((s) => ({ ...s, log: trimLog([...s.log, item]) }));
+    },
+    setPrefs(patch) {
+      change((s) => {
+        const merged = { ...s.prefs, ...patch };
+        if (patch.motion && !patch.mode) merged.mode = patch.motion === "reduced" ? "reduced" : "full";
+        return { ...s, prefs: preferences(merged) };
+      });
+    },
+    setAt(at) {
+      if (!position(at)) throw new TypeError("Invalid play location");
+      change((s) => ({ ...s, at: structuredClone(at) }));
+    },
     subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     exportText: () => JSON.stringify(save, null, 2),
     erase() {
       try { box?.removeItem(SAVE_NAME); box?.removeItem(BROKEN_NAME); } catch { persistent = false; }
-      save = emptySave(now());
+      save = freeze(emptySave(now()));
+      saved = false;
       tell();
     },
     refresh() {
-      save = emptySave(save.startedAt);
+      if (!persistent) return;
       load();
       tell();
     },

@@ -27,8 +27,8 @@ test("a new book is a form with every field blank", () => {
 test("stops and calls written by a world fill their fields after a reload", () => {
   write("deck",
     { k: "job.taken", job: "judge" },
-    { k: "job.step", job: "judge", step: 0, door: "25" },
-    { k: "call.made", subject: "judge", call: "no", confidence: 3, outcome: "wrong", figures: { flipRate: 0.1234 }, doors: ["25"] },
+    { k: "job.step", job: "judge", step: 1, door: "25" },
+    { k: "call.made", subject: "job:judge", call: "no", confidence: 3, outcome: "wrong", figures: { flipRate: 0.1234 }, doors: ["25"] },
     { k: "door.opened", door: "11" });
   const save = open().read(); // a second store reads what the first one saved
   const book = readBook(manifest, save);
@@ -40,15 +40,15 @@ test("stops and calls written by a world fill their fields after a reload", () =
 
 test("a changed mind keeps both calls, oldest first, in one field", () => {
   write("deck",
-    { k: "call.made", subject: "judge", call: "no", confidence: 1, outcome: "wrong", figures: {}, doors: [] },
-    { k: "call.made", subject: "judge", call: "yes", outcome: "right", figures: {}, doors: [] });
+    { k: "call.made", subject: "job:judge", call: "no", confidence: 1, outcome: "wrong", figures: {}, doors: [] },
+    { k: "call.made", subject: "job:judge", call: "yes", confidence: 2, outcome: "right", figures: {}, doors: [] });
   const book = readBook(manifest, open().read());
-  expect(book.calls[0].entries.map((entry) => [entry.choice, entry.confidence])).toEqual([["Drop it", 1], ["Use it", undefined]]);
+  expect(book.calls[0].entries.map((entry) => [entry.choice, entry.confidence])).toEqual([["Drop it", 1], ["Use it", 2]]);
   expect(book.filled).toBe(1);
 });
 
 test("an answer to a removed question is kept", () => {
-  write("city", { k: "call.made", subject: "old-machine", call: "too-high", outcome: "close", figures: {}, doors: [] });
+  write("city", { k: "call.made", subject: "machine:old-machine", confidence: 1, call: "too-high", outcome: "close", figures: {}, doors: [] });
   const book = readBook(manifest, open().read());
   expect(book.calls[0]).toMatchObject({ title: "Old machine", href: null, entries: [{ choice: "Too high" }] });
   expect(book.total).toBe(27);
@@ -67,3 +67,20 @@ test("a full book says so", () => {
 });
 
 test("figures read as words", () => expect(figureLine({ flipRate: 0.12345, approved_mw: 9456 })).toBe("flip rate 0.123, approved mw 9,456"));
+
+test("a shared id, legacy bare answers and confidence left blank survive a reload", () => {
+  const machine = { ...job, door: "25", text: "A machine", title: "The machine", sources: [],
+    calls: job.calls.map((c) => ({ ...c, reply: "Machine reply" })) };
+  const store = open();
+  const legacy = { k: "call.made", subject: "judge", t: store.read().startedAt, world: "deck",
+    call: "yes", outcome: "right", figures: {}, doors: ["25"] };
+  box.setItem("athena.play", JSON.stringify({ ...store.read(), log: [legacy] }));
+  write("city", { k: "call.made", subject: "machine:judge", call: "no", outcome: "wrong", confidence: 2, figures: {}, doors: ["25"] });
+  const book = readBook({ ...manifest, machines: [machine] }, open().read());
+  expect(book.calls).toMatchObject([
+    { subject: "job:judge", entries: [{ reply: "It agrees with people.", confidence: undefined }] },
+    { subject: "machine:judge", entries: [{ reply: "Machine reply", confidence: 2 }] },
+  ]);
+  expect(book.filled).toBe(2);
+  expect(readBook({ ...manifest, jobs: [], machines: [machine] }, open().read()).calls[0].entries).toHaveLength(2);
+});

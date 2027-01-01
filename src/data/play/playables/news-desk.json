@@ -9,9 +9,9 @@
   "sources": [
     {
       "label": "ai-field-brief, 2026-W41 and 2026-W40 issues",
-      "url": "https://github.com/AthenaTheOwl/ai-field-brief/blob/main/briefs/2026-W41/brief.md",
+      "url": "https://github.com/AthenaTheOwl/ai-field-brief/blob/40c01cd15a73cd204e624aa91fe5688a9acad0ef/briefs/2026-W41/brief.md",
       "date": "2026-10",
-      "commit": "40c01cd"
+      "commit": "40c01cd15a73cd204e624aa91fe5688a9acad0ef"
     },
     {
       "label": "The Register on the United Airlines story",

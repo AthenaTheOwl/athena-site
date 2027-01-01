@@ -16,7 +16,7 @@ const world: WorldModule = {
     const runner = new Runner({
       manifest: ctx.manifest, state: ctx.state, sound: ctx.sound, motion: ctx.motion, signal: ctx.signal,
       announce: say,
-      light(share) { scene.light(share); return !!stage; },
+      light(share) { scene.light(share); stage?.invalidate(); return !!stage; },
       changed: () => refresh(),
       async travel(place) {
         const spot = places.find((p) => p.id === place);
@@ -48,8 +48,13 @@ const world: WorldModule = {
         target: job && target >= 0 ? job.steps[target]!.door : null,
         outcome: now?.call?.outcome ?? null,
       });
+      stage?.invalidate();
       root.classList.toggle("has-panel", !runner.element.hidden);
     };
+
+    // With no walking controls the board is the only way back to the stops.
+    const board = button("Job board", () => runner.board(), "quiet");
+    if (ctx.mode === "quick") toggle.after(board);
 
     const use = (id: string) => {
       if (travelling) return;
@@ -89,12 +94,20 @@ const world: WorldModule = {
     }, { signal: ctx.signal });
 
     ctx.sound.setWorld("deck");
-    openScene();
+    if (ctx.mode === "quick") {
+      sceneHost.hidden = true;
+      root.classList.add("no-scene");
+      toggle.remove();
+    } else openScene();
 
     const asked = runner.jobs.find((job) => job.id === ctx.job);
     const started = runner.jobs.find((job) => { const now = runner.progress(job); return now.taken && !now.call; });
     const closed = runner.jobs.findLast((job) => runner.progress(job).call);
     if (asked) void (runner.progress(asked).taken ? runner.resume(asked) : runner.take(asked));
+    else if (ctx.mode === "quick" && runner.jobs.length === 1 && !closed) {
+      if (started) void runner.resume(started);
+      else void runner.take(runner.jobs[0]!);
+    }
     else { runner.job = started ?? closed ?? null; runner.board(); }
 
     return {

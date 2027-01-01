@@ -19,10 +19,13 @@ export function mountPage(session: Session): () => void {
     if (leaving.signal.aborted) return;
     const module = (loaded as { default: WorldModule | PanelModule }).default;
     const made = module.mount(host, {
-      manifest, state: session.state, sound: session.sound, motion: session.motion(), signal: leaving.signal,
+      manifest, state: session.state, sound: session.sound, motion: session.motion(), mode: session.state.read().prefs.mode, signal: leaving.signal,
       job: new URLSearchParams(location.search).get("job") ?? undefined,
     });
     running.push(made);
+    if (host.dataset.playWorld && session.state.read().prefs.mode === "full" && session.sound.state === "running") {
+      void session.sound.say(host.dataset.playWorld + "-arrival", leaving.signal, "cut");
+    }
     host.dataset.ready = "true";
   };
   const begin = (host: HTMLElement, loader: Loader | undefined) => {

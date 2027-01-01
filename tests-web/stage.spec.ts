@@ -46,7 +46,7 @@ test("walk, talk and make a call using only the keyboard", async ({ page }) => {
   await expect(dialogue).toContainText("How sure are you?");
   await page.keyboard.press("3");
   await expect(page.locator(".stage-live")).toHaveText("Right. It is a sample.");
-  expect(await log(page)).toMatchObject([{ k: "call.made", subject: "sample", call: "yes", confidence: 3, outcome: "right" }]);
+  expect(await log(page)).toMatchObject([{ k: "call.made", subject: "job:sample", call: "yes", confidence: 3, outcome: "right" }]);
 });
 
 test("closing a question records nothing, and a wrong call reads differently", async ({ page }) => {

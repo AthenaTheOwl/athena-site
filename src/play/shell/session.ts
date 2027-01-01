@@ -10,7 +10,12 @@ export function openSession(): Session {
   if (window.__play) return window.__play;
   const state = openState();
   const sound = createSound();
-  sound.setVolume(state.read().prefs.volume);
+  const { prefs } = state.read();
+  sound.setVolume(prefs.volume);
+  for (const bus of ["music", "effects", "voice"] as const) {
+    sound.setBusVolume(bus, prefs.buses[bus].volume);
+    sound.setBusMuted(bus, prefs.buses[bus].muted);
+  }
   let manifest: Promise<Manifest> | undefined;
   return (window.__play = {
     state,
@@ -19,6 +24,6 @@ export function openSession(): Session {
       if (!response.ok) throw new Error(`The manifest returned ${response.status}`);
       return response.json() as Promise<Manifest>;
     }).catch((error) => { manifest = undefined; throw error; })),
-    motion: () => state.read().prefs.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full",
+    motion: () => state.read().prefs.mode === "reduced" ? "reduced" : "full",
   });
 }

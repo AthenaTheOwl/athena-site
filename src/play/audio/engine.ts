@@ -2,11 +2,16 @@ import type { CueName, Intensity, SoundPort, SoundState, SoundWorld } from "../c
 import { playCue } from "./cues";
 import { Fader } from "./fader";
 import { Mix } from "./mix";
+import { type Bus, clamp, initialBuses, Output } from "./output";
 import { builtInStems, decode, type StemSource } from "./stems";
-import { type Clip, clips as builtInClips, clipUrl, runCaptions } from "./voice";
+import { type Clip, clips as builtInClips, clipUrl, Dialogue, runCaptions } from "./voice";
 
 const FADE = 0.15;
-const REPEAT: Partial<Record<CueName, number>> = { step: 0.12 };
+// Leave room for the last attack of each multi-note cue.
+const REPEAT: Record<CueName, number> = {
+  step: 0.15, open: 0.2, close: 0.2, choose: 0.15, call: 0.45,
+  lit: 0.45, turn: 0.2, page: 0.25, owl: 0.85, error: 0.35,
+};
 
 export interface SoundOptions {
   stems?: StemSource;
@@ -14,7 +19,7 @@ export interface SoundOptions {
   clipUrl?: (id: string) => string | null;
   saveData?: boolean;
 }
-interface Live { ctx: AudioContext; mix: Mix; volume: Fader; gate: Fader; cues: GainNode; voice: GainNode }
+interface Live { ctx: AudioContext; mix: Mix; output: Output }
 
 function savingData(): boolean {
   return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
@@ -31,7 +36,8 @@ export class SoundEngine implements SoundPort {
   #told: SoundState = "locked";
   #listeners = new Set<(state: SoundState) => void>();
   #sleep: ReturnType<typeof setTimeout> | undefined;
-  #speaking: AbortController | null = null;
+  #buses = initialBuses();
+  #dialogue = new Dialogue((clip, signal) => this.#play(clip, signal));
   #lastCue = new Map<CueName, number>();
   #options: Required<SoundOptions>;
 
@@ -39,7 +45,7 @@ export class SoundEngine implements SoundPort {
     const saveData = options.saveData ?? savingData();
     this.#options = {
       saveData,
-      stems: saveData ? () => null : options.stems ?? builtInStems,
+      stems: saveData ? () => [] : options.stems ?? builtInStems,
       clips: options.clips ?? builtInClips,
       clipUrl: options.clipUrl ?? clipUrl,
     };
@@ -62,8 +68,12 @@ export class SoundEngine implements SoundPort {
   }
 
   setWorld(world: SoundWorld): void {
+    if (world !== this.#world) this.#dialogue.clear();
     this.#world = world;
     if (this.#unlocked) this.#live!.mix.setWorld(world, this.#live!.ctx.currentTime);
+  }
+  activity(): void {
+    if (this.#unlocked) this.#live!.mix.activity(this.#live!.ctx.currentTime);
   }
   setIntensity(level: Intensity): void {
     this.#level = level;
@@ -71,55 +81,83 @@ export class SoundEngine implements SoundPort {
   }
 
   cue(name: CueName): void {
-    if (this.state !== "running") return;
-    const { ctx, mix, cues } = this.#live!, now = ctx.currentTime;
-    if (now - (this.#lastCue.get(name) ?? -1) < (REPEAT[name] ?? 0.05)) return;
+    if (this.state !== "running" || document.hidden || this.#silent("effects")) return;
+    const { ctx, mix, output } = this.#live!, now = ctx.currentTime;
+    if (now - (this.#lastCue.get(name) ?? -1) < REPEAT[name]) return;
     this.#lastCue.set(name, now);
-    playCue({ ctx, out: cues, noise: mix.noise }, name, mix.music, now + 0.005);
+    playCue({ ctx, out: output.effects, noise: mix.noise }, name, mix.music, now + 0.005);
   }
 
-  async say(clipId: string): Promise<void> {
+  /**
+   * Plays a clip with its captions. Both stop for good when the signal aborts, the page changes, the visitor
+   * mutes, or the tab is hidden. Settles either way. Asked for while muted or locked, it shows captions alone.
+   */
+  async say(clipId: string, signal?: AbortSignal, policy: "wait" | "cut" = "cut"): Promise<void> {
     const clip = this.#options.clips.find((c) => c.id === clipId);
-    if (!clip) return;
-    this.#speaking?.abort();
-    const turn = (this.#speaking = new AbortController());
-    const live = this.#unlocked && !this.#muted && !this.#options.saveData ? this.#live : null;
-    const url = live && this.#options.clipUrl(clipId);
-    const buffer = live && url ? await decode(live.ctx, url).catch(() => null) : null;
-    if (turn.signal.aborted) return;
+    if (clip) await this.#dialogue.enqueue(clip, signal, policy);
+  }
 
-    let node: AudioBufferSourceNode | null = null;
-    let position: () => number;
+  async #play(clip: Clip, signal: AbortSignal): Promise<void> {
+    const live = this.state === "running" && !this.#silent("voice") && !this.#options.saveData ? this.#live : null;
+    const url = live && this.#options.clipUrl(clip.id);
+    const buffer = live && url ? await decode(live.ctx, url, signal).catch(() => null) : null;
+    if (signal.aborted) return;
     if (live && buffer) {
-      node = live.ctx.createBufferSource();
+      const { ctx, mix, output } = live;
+      // Wait for the previous 30 ms fade and the new music duck before the next attack.
+      const node = ctx.createBufferSource(), gain = ctx.createGain(), from = ctx.currentTime + 0.1;
+      const duration = Math.min(buffer.duration, clip.seconds);
+      const fader = new Fader(gain.gain, 1, ctx.currentTime);
       node.buffer = buffer;
-      node.connect(live.voice);
-      const from = live.ctx.currentTime + 0.1;
-      live.mix.setDuck(true, live.ctx.currentTime);
-      node.start(from);
-      position = () => live.ctx.currentTime - from;
+      node.connect(gain).connect(output.voice);
+      mix.setDuck(true, ctx.currentTime);
+      try {
+        node.start(from, 0, duration);
+        await runCaptions({ ...clip, seconds: duration }, () => ctx.currentTime - from, signal);
+      } finally {
+        if (signal.aborted) {
+          fader.to(0, ctx.currentTime, ctx.currentTime, 0.03);
+          node.stop(ctx.currentTime + 0.03);
+        }
+        mix.setDuck(false, ctx.currentTime);
+      }
     } else {
       const from = performance.now();
-      position = () => (performance.now() - from) / 1000;
+      await runCaptions(clip, () => (performance.now() - from) / 1000, signal);
     }
-    await runCaptions(clip, position, turn.signal);
-    node?.stop();
-    if (this.#speaking !== turn) return; // a newer clip has taken over, and the lowered music with it
-    this.#speaking = null;
-    this.#live?.mix.setDuck(false, this.#live.ctx.currentTime);
-    this.#settle();
+  }
+
+  #silent(bus: Bus): boolean {
+    return this.#volume === 0 || this.#buses[bus].muted || this.#buses[bus].volume === 0;
+  }
+  setBusVolume(bus: Bus, value: number): void {
+    if (!Number.isFinite(value)) return;
+    this.#adjust(bus, clamp(value), this.#buses[bus].muted);
+  }
+  setBusMuted(bus: Bus, muted: boolean): void {
+    this.#adjust(bus, this.#buses[bus].volume, muted);
+  }
+  #adjust(bus: Bus, volume: number, muted: boolean): void {
+    const prev = this.#buses[bus];
+    if (prev.volume === volume && prev.muted === muted) return;
+    this.#buses[bus] = { volume, muted };
+    if (bus === "voice" && ((muted && !prev.muted) || (!volume && prev.volume))) this.#dialogue.clear();
+    const live = this.#live;
+    if (live) live.output.adjust(bus, this.#buses[bus], live.ctx.currentTime);
   }
 
   setMuted(muted: boolean): void {
+    if (muted && !this.#muted) this.#dialogue.clear();
     this.#muted = muted;
     this.#settle();
     this.#changed();
   }
   setVolume(volume: number): void {
     if (!Number.isFinite(volume)) return;
-    this.#volume = Math.min(1, Math.max(0, volume));
+    if (volume <= 0 && this.#volume > 0) this.#dialogue.clear();
+    this.#volume = clamp(volume);
     const live = this.#live;
-    if (live) live.volume.to(this.#volume ** 2, live.ctx.currentTime, live.ctx.currentTime, 0.05);
+    if (live) live.output.volume.to(this.#volume ** 2, live.ctx.currentTime, live.ctx.currentTime, 0.05);
   }
   onState(listener: (state: SoundState) => void): () => void {
     this.#listeners.add(listener);
@@ -128,18 +166,10 @@ export class SoundEngine implements SoundPort {
 
   #build(): Live {
     const ctx = new AudioContext(), now = ctx.currentTime;
-    const volume = ctx.createGain(), gate = ctx.createGain(), cues = ctx.createGain(), voice = ctx.createGain();
-    volume.connect(gate).connect(ctx.destination);
-    cues.connect(volume);
-    voice.connect(volume);
+    const output = new Output(ctx, this.#buses, this.#volume, !document.hidden && !this.#muted);
     ctx.addEventListener("statechange", () => this.#changed());
     document.addEventListener("visibilitychange", () => this.#settle());
-    return {
-      ctx, cues, voice,
-      mix: new Mix(ctx, volume, this.#options.stems, now),
-      volume: new Fader(volume.gain, this.#volume ** 2, now),
-      gate: new Fader(gate.gain, 1, now),
-    };
+    return { ctx, output, mix: new Mix(ctx, output.music, this.#options.stems, now) };
   }
 
   /** Runs after anything that may have changed the state, and tells listeners once. */
@@ -162,12 +192,11 @@ export class SoundEngine implements SoundPort {
   #settle(): void {
     const live = this.#live;
     if (!live || !this.#unlocked) return;
-    const { ctx, gate } = live, now = ctx.currentTime;
+    const { ctx, output } = live, now = ctx.currentTime;
     const heard = !document.hidden && !this.#muted;
-    gate.to(heard ? 1 : 0, now, now, FADE);
+    output.gate.to(heard ? 1 : 0, now, now, FADE);
     clearTimeout(this.#sleep);
-    // A clip that is being spoken keeps the clock going while muted, so its captions carry on.
-    if (heard || (this.#speaking && !document.hidden)) void ctx.resume().catch(() => {});
+    if (heard) void ctx.resume().catch(() => {});
     else this.#sleep = setTimeout(() => void ctx.suspend().catch(() => {}), FADE * 1000 + 50);
   }
 }

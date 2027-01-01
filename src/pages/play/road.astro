@@ -1,17 +1,35 @@
 ---
 import Play from "../../layouts/Play.astro";
-import DoorLinks from "../../components/play/DoorLinks.astro";
 import { manifest, worlds } from "../../play/manifest/build";
+import { plainName } from "../../play/sky/names";
+import { buildRoutes } from "../../play/worlds/road/routes";
 import "../../play/worlds/road/road.css";
 
 const world = worlds.road;
-const doors = manifest.doors;
+const routes = buildRoutes(manifest);
+const places = manifest.doors.map((door) => ({
+  door,
+  scene: manifest.scenes.find((scene) => scene.id === `road-${door.id}`),
+  ways: routes.get(door.id) ?? [],
+}));
 ---
 
 <Play title={world.title} description={world.summary}>
-  <h1>{world.title}</h1>
-  <p>{world.summary}</p>
-  <div data-play-world="road"></div>
-  <h2>Doors here</h2>
-  <DoorLinks doors={doors} />
+  <div class="road-page">
+    <h1>{world.title}</h1>
+    <p>Walk to a door and open it, or choose a road at the sign. Gold boards are links recorded between projects.</p>
+    <div data-play-world="road"></div>
+    <h2 data-play-text>Every place on the road</h2>
+    <p>The same road as a list. Each place opens its door page and names the roads that leave it.</p>
+    <ul class="road-places">
+      {places.map(({ door, scene, ways }) => (
+        <li id={`place-${door.id}`}>
+          <a href={door.page}>Door {door.id}, {plainName(door.name)}</a><br />
+          <strong>{scene?.title}.</strong> {scene?.text}<br />
+          Roads to {ways.map(({ to, recorded }, i) => <>{i > 0 && ", "}<a href={`#place-${to}`}>{to}</a>{recorded ? " (recorded link)" : " (footpath)"}</>)}
+        </li>
+      ))}
+    </ul>
+    <p>"Floors, not thrones" is a line from the serial <a href="https://www.royalroad.com/fiction/149065/starforge-canticles">Starforge Canticles</a>.</p>
+  </div>
 </Play>

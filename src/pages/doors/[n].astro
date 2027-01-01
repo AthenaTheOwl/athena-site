@@ -1,4 +1,5 @@
 ---
+import { caseSection } from "../../play/cases";
 import Playable from "../../components/play/Playable.astro";
 import Base from "../../layouts/Base.astro";
 import { manifest } from "../../play/manifest/build";
@@ -40,7 +41,7 @@ const playable = manifest.playables.find((item) => item.id === door.playable);
         <h2>{job.question}</h2>
         <p>{job.evidence}</p>
         <dl>
-          {job.calls.map((call) => <div id={`case-${job.id}-${call.id}`} tabindex="-1"><dt>{call.label}</dt><dd>{call.reply}</dd></div>)}
+          {job.calls.map((call) => <div id={caseSection(job.id, call)} tabindex="-1"><dt>{call.label}</dt><dd>{call.reply}</dd></div>)}
         </dl>
         <h3>Sources</h3>
         <ul>

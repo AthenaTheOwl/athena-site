@@ -9,15 +9,15 @@
   "sources": [
     {
       "label": "procurement-negotiation-lab, the simple rules in Python (synthetic figures)",
-      "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab/blob/main/src/procurement_lab/algorithms/simple.py",
+      "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab/blob/8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad/src/procurement_lab/algorithms/simple.py",
       "date": "2026-12-22",
-      "commit": "8a9e0fe"
+      "commit": "8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad"
     },
     {
       "label": "procurement-negotiation-lab, mechanism scorecard",
-      "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab/blob/main/reports/mechanism-scorecard.md",
+      "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab/blob/8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad/reports/mechanism-scorecard.md",
       "date": "2026-12-22",
-      "commit": "8a9e0fe"
+      "commit": "8a9e0fe83b230655d85b1b1ba2d611eaa179f3ad"
     }
   ]
 }

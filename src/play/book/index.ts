@@ -17,9 +17,10 @@ function doorField({ door, visit }: DoorField): HTMLElement {
 
 function sure(entry: CallEntry): HTMLElement {
   const level = entry.confidence;
+  if (level === undefined) return blank();
   return h("span", { class: "book-sure" },
-    h("span", { class: "book-boxes", "aria-hidden": "true" }, ...[1, 2, 3].map((n) => h("i", { "data-on": !!level && n <= level }))),
-    level ? `${SURE[level]}, ${level} of 3` : "Not given");
+    h("span", { class: "book-boxes", "aria-hidden": "true" }, ...[1, 2, 3].map((n) => h("i", { "data-on": n <= level }))),
+    `${SURE[level]}, ${level} of 3`);
 }
 
 function callField(field: CallField): HTMLElement {

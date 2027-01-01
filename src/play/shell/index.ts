@@ -1,4 +1,4 @@
-import type { PlayEventBody, WorldId } from "../contracts";
+import type { PlayEventBody, PlayMode, WorldId } from "../contracts";
 import { adoptPages } from "./adopt";
 import { startHud, turnSoundOff, turnSoundOn } from "./hud";
 import { mountPage } from "./mount";
@@ -15,6 +15,16 @@ function notePage(session: Session): void {
 }
 
 function wireStart(session: Session): void {
+  const chooser = document.querySelector<HTMLFieldSetElement>(".play-mode");
+  if (chooser) {
+    chooser.hidden = false;
+    for (const radio of chooser.querySelectorAll("input")) {
+      radio.checked = session.state.read().prefs.mode === radio.value;
+      radio.addEventListener("change", () => {
+        if (radio.checked) session.state.setPrefs({ mode: radio.value as PlayMode });
+      });
+    }
+  }
   for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-enter]")) {
     link.addEventListener("click", (event) => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -25,6 +35,7 @@ function wireStart(session: Session): void {
 
 function begin(session: Session): void {
   stop?.();
+  document.documentElement.dataset.playMode = session.state.read().prefs.mode;
   const world = document.querySelector<HTMLElement>("[data-play-world]")?.dataset.playWorld as WorldId | undefined;
   session.sound.setWorld(world ?? "page");
   session.sound.setIntensity(0);

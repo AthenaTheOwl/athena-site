@@ -1,4 +1,5 @@
 ---
+import { caseSection } from "../../play/cases";
 import Play from "../../layouts/Play.astro";
 import DoorLinks from "../../components/play/DoorLinks.astro";
 import { manifest, worlds } from "../../play/manifest/build";
@@ -38,7 +39,7 @@ const figure = (value: string | number) => (typeof value === "number" ? value.to
             <details>
               <summary>{call.label}</summary>
               <p>{call.reply}</p>
-              <p><a href={`/doors/${job.caseDoor}/#case-${job.id}-${call.id}`}>Open the case file at door {job.caseDoor}</a></p>
+              <p><a href={`/doors/${job.caseDoor}/#${caseSection(job.id, call)}`}>Open the case file at door {job.caseDoor}</a></p>
             </details>
           ))}
         </article>

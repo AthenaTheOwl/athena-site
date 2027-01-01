@@ -1,6 +1,7 @@
 import type { Confidence, Figures, Job, Manifest, SoundPort, StatePort, Motion } from "../../contracts";
+import { caseLink, finishJob } from "../../cases";
 import { CASES, onConfidence } from "./cases";
-import { nextStop, openedDoors, progressOf, subjectOf, type Progress } from "./progress";
+import { nextStop, openedDoors, progressOf, type Progress } from "./progress";
 import { button, dateWords, h } from "./stops/stop";
 
 export interface RunnerContext {
@@ -127,6 +128,12 @@ export class Runner {
     this.#ctx.changed();
     const { signal } = this.#view;
     try {
+      if (step.playable) {
+        const { playStep } = await import("../../shell/playables");
+        const reading = await playStep(host, step.playable, signal);
+        if (reading && !signal.aborted && visit === this.#visit) this.#logged(job, n, reading);
+        return;
+      }
       const bench = await CASES[job.id]!.stops[n - 1]!();
       if (signal.aborted || visit !== this.#visit) return;
       host.replaceChildren();
@@ -138,7 +145,12 @@ export class Runner {
         log: (reading) => this.#logged(job, n, reading),
       });
     } catch (error) {
+      if (signal.aborted || visit !== this.#visit) return;
       console.error(error);
+      if (!step.reading) {
+        host.replaceChildren(h("p", {}, step.text), button("Try again", () => void this.stop(job, n), "main"));
+        return;
+      }
       // The written finding stands in, and the job can still go on.
       host.replaceChildren(h("p", {}, "This one did not load. Here is what it shows."), h("p", {}, step.text),
         button("Log this reading", () => this.#logged(job, n, step.reading ?? {}), "main"));
@@ -186,13 +198,9 @@ export class Runner {
   }
 
   #close(job: Job, id: string, confidence: Confidence): void {
-    const choice = job.calls.find((call) => call.id === id)!;
     const readings = this.progress(job).readings;
     const figures: Figures = Object.assign({}, ...readings.filter(Boolean));
-    this.#ctx.state.record("deck", {
-      k: "call.made", subject: subjectOf(job), call: id, confidence, outcome: choice.outcome, figures,
-      doors: job.steps.map((step) => step.door),
-    });
+    const choice = finishJob(this.#ctx.state, job, id, confidence, figures);
     this.#ctx.sound.cue("call");
     if (choice.outcome === "right") {
       this.#ctx.sound.setIntensity(4);
@@ -219,7 +227,7 @@ export class Runner {
       h("p", {}, onConfidence(right, made.confidence)),
       h("h3", {}, "What this cannot tell you"), h("p", {}, kit.limit),
       h("div", { class: "deck-next" },
-        h("a", { class: "deck-button main", href: `${door.page}#case-${job.id}-${choice.id}` }, `Open the case file at door ${door.id}`),
+        h("a", { class: "deck-button main", href: caseLink(door.page, job, choice) }, `Open the case file at door ${door.id}`),
         !right && again ? button(`Check stop ${again} again`, () => void this.#goTo(again)) : null,
         button(right ? "Make a different call" : "Change the call", () => this.call(job), "quiet"),
         this.jobs.length > 1 ? button("Back to the board", () => this.board(), "quiet") : null,
