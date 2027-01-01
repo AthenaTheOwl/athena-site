@@ -3,13 +3,19 @@ import Play from "../../layouts/Play.astro";
 import DoorLinks from "../../components/play/DoorLinks.astro";
 import { manifest } from "../../play/manifest/build";
 import "../../play/book/book.css";
+
+const questions = [...manifest.jobs, ...manifest.machines];
 ---
 
-<Play title="The book" description="A record of the doors you opened and the calls you made, kept in this browser.">
-  <h1>The book</h1>
-  <p>A record of the doors you opened and the calls you made, kept in this browser.</p>
-  <div data-play-panel="book"></div>
-  <noscript><p>The book needs JavaScript, because the record lives in your browser. Every door is listed below.</p></noscript>
-  <h2>All doors</h2>
-  <DoorLinks doors={manifest.doors} />
+<Play title="The book" description="A form that fills in as you visit doors and make calls. It is kept in this browser.">
+  <div class="book-page">
+    <h1>The book</h1>
+    <p>A form with one field for each door and one for each call. Visit a door or make a call and its field fills in. What you have not done stays blank. The record stays in this browser.</p>
+    <div data-play-panel="book"></div>
+    <noscript><p>The book needs JavaScript, because the record lives in your browser. Every field is listed below.</p></noscript>
+    {questions.length > 0 && <h2 data-play-text>Every question</h2>}
+    {questions.length > 0 && <ul>{questions.map((each) => <li>{each.title}: {each.question}</li>)}</ul>}
+    <h2 data-play-text={questions.length ? undefined : true}>Every door</h2>
+    <DoorLinks doors={manifest.doors} />
+  </div>
 </Play>
