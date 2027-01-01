@@ -5,8 +5,16 @@ import { playRoutes } from "./site";
 for (const route of [...playRoutes, "/doors/22/"]) {
   test(`touch at 375px on ${route}`, async ({ page }) => {
     await page.goto(route);
-    expect(await page.evaluate(() => navigator.maxTouchPoints)).toBeGreaterThan(0);
     await settle(page);
+    // Emulated WebKit can report zero physical touch points. Check delivery of
+    // a real touch event to the page instead of relying on a hardware count.
+    await page.evaluate(() => {
+      document.addEventListener("touchstart", (event) => {
+        if (event.isTrusted && event.touches.length === 1) document.documentElement.dataset.tapped = "yes";
+      }, { capture: true, once: true });
+    });
+    await page.locator("h1").first().tap();
+    await expect(page.locator("html")).toHaveAttribute("data-tapped", "yes");
     const width = () => page.evaluate(() => document.documentElement.scrollWidth);
     expect(await width()).toBeLessThanOrEqual(375);
     if (route.startsWith("/play/")) {

@@ -37,6 +37,12 @@ test("the mode group takes one Tab stop and arrow keys reach every mode", async 
     await page.keyboard.press("ArrowRight");
   }
   await expect(buttons.first()).toBeChecked();
+  await expect(buttons.first()).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(buttons.last()).toBeChecked();
+  await expect(buttons.last()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator('[data-enter="sound"]')).toBeFocused();
 });
 test("every Tab stop on the start screen shows where focus is", async ({ page }) => {
   await page.goto("/play/");

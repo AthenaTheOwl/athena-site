@@ -18,7 +18,21 @@ function wireStart(session: Session): void {
   const chooser = document.querySelector<HTMLFieldSetElement>(".play-mode");
   if (chooser) {
     chooser.hidden = false;
-    for (const radio of chooser.querySelectorAll("input")) {
+    const radios = [...chooser.querySelectorAll("input")];
+    // Some browsers stop at the ends of a radio group. Keep both directions
+    // available from every choice, leaving ordinary arrow movement native.
+    chooser.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+      const back = event.key === "ArrowLeft" || event.key === "ArrowUp";
+      const next = forward && event.target === radios.at(-1) ? radios[0]
+        : back && event.target === radios[0] ? radios.at(-1) : null;
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+      next.click();
+    });
+    for (const radio of radios) {
       radio.checked = session.state.read().prefs.mode === radio.value;
       radio.addEventListener("change", () => {
         if (radio.checked) session.state.setPrefs({ mode: radio.value as PlayMode });
