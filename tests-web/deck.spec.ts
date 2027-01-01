@@ -84,6 +84,8 @@ test("the whole job works from the keyboard", async ({ page }) => {
   await use("TSMC");
   await use("Log this reading");
   await title(page, "How old the news is");
+  // The heading is visible while the headline module is still loading.
+  await expect(panel(page).getByRole("button", { name: "Hold it" })).toBeVisible();
   for (const key of ["2", "1", "2", "1", "2"]) {
     await page.keyboard.press(key);
     await use(/Next headline|See the week's count/);
