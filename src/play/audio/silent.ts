@@ -2,6 +2,7 @@ import type { SoundPort, SoundState } from "../contracts";
 
 /** Meets the sound contract and plays nothing. Creates no audio context. */
 export class SilentSound implements SoundPort {
+  readonly beat = null;
   #unlocked = false;
   #muted = false;
   #listeners = new Set<(state: SoundState) => void>();

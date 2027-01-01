@@ -1,7 +1,9 @@
 // The street: still layers, the clock, the working parts on each building, the keeper and the owl.
-import type { LayerSpec, View, Walker } from "../../contracts";
+import type { LayerSpec, SoundPort, View, Walker } from "../../contracts";
 import type { Outcome } from "./model";
-import { box, dot, gear as cutGear, glow as castGlow, INK, line, plate, POSTER, stamp, turning, words, type G } from "./brass";
+import { box, dot, gear as cutGear, glow as castGlow, INK, line, plate, POSTER, stamp, words, type G } from "./brass";
+import { clockface, gearWheel } from "./clockface";
+import { cityBeat, gaitFor, ticking, travel, turning, type Gait } from "./motion";
 import { GROUND, LAMPS, QUAY, STREET, type Building, type District } from "./plan";
 import sheet from "./art/layers.json";
 
@@ -14,23 +16,28 @@ const gear = (g: G, x: number, y: number, r: number, teeth: number, angle: numbe
 const glow = (g: G, x: number, y: number, r: number, colour: string, alpha = 1) => stamp(g, `glow ${r} ${colour} ${alpha}`, r * 2, x, y, 0, (c) => castGlow(c, 0, 0, r, colour, alpha));
 
 /** What the street needs to know: how each district's machine was last judged, and who is near. */
-export interface StreetState { judged(d: District): Outcome | null; lamps(): number; near(): string | null }
+export interface StreetState { sound: Pick<SoundPort, "beat">; judged(d: District): Outcome | null; lamps(): number; near(): string | null }
 
 const seen = (x: number, half: number, v: View) => x + half > v.x && x - half < v.x + v.width;
 
 export function streetLayers(state: StreetState): LayerSpec[] {
-  const gait = (d: District) => { const o = state.judged(d); return o === null ? "stopped" : o === "wrong" ? "slips" : "smooth"; };
+  // The clock is the first moving layer. Read the transport once for the whole frame.
+  let beat = 0;
+  const gait = (d: District) => gaitFor(state.judged(d));
   const count = () => ([0, 1, 2, 3] as District[]).filter((d) => gait(d) === "smooth").length;
-  const row = (g: G, v: View, list: number[][], colour: string, dark: string, speed: number) => {
-    for (const [i, [x, y, r, d]] of list.entries()) if (seen(x, r * 1.2, v)) gear(g, x, y, r, 20, (i % 2 ? -1 : 1) * turning(v.time, gait(d as District), speed), colour, dark);
+  const row = (g: G, v: View, list: number[][], colour: string, dark: string, step: number) => {
+    for (const [i, [x, y, r, d]] of list.entries()) if (seen(x, r * 1.2, v)) gear(g, x, y, r, 20, (i % 2 ? -1 : 1) * turning(travel(beat, gait(d as District)), 20, step), colour, dark);
   };
   return [
     { id: "sky", depth: depth("sky"), images: strips("sky") },
-    { id: "clock", depth: 0.06, draw: (g, v) => clock(g, v, count()) },
-    { id: "far", depth: depth("far"), images: strips("far"), draw: (g, v) => row(g, v, [[520, 430, 74, 0], [1180, 410, 92, 1], [1700, 440, 80, 2], [2250, 420, 86, 3]], "#c47c72", "#6a3a63", 0.4) },
-    { id: "near", depth: depth("near"), images: strips("near"), draw: (g, v) => row(g, v, [[250, 520, 60, 0], [700, 500, 84, 0], [1120, 540, 66, 1], [1560, 505, 90, 1], [2020, 520, 74, 2], [2500, 505, 82, 3]], "#b8782f", "#3a2140", 0.7) },
+    { id: "clock", depth: 0.06, draw: (g, v) => {
+      beat = cityBeat(state.sound, v.time, v.motion === "reduced");
+      clock(g, v, count(), beat);
+    } },
+    { id: "far", depth: depth("far"), images: strips("far"), draw: (g, v) => row(g, v, [[520, 430, 74, 0], [1180, 410, 92, 1], [1700, 440, 80, 2], [2250, 420, 86, 3]], "#c47c72", "#6a3a63", 1) },
+    { id: "near", depth: depth("near"), images: strips("near"), draw: (g, v) => row(g, v, [[250, 520, 60, 0], [700, 500, 84, 0], [1120, 540, 66, 1], [1560, 505, 90, 1], [2020, 520, 74, 2], [2500, 505, 82, 3]], "#b8782f", "#3a2140", 2) },
     { id: "street", depth: depth("street"), images: strips("street"), draw: (g, v) => {
-      for (const b of STREET) if (seen(b.x, b.w / 2 + 160, v)) { feature(g, b, v, gait(b.district)); doorway(g, b, state.near() === b.door, b.machine ? state.judged(b.district) : undefined); }
+      for (const b of STREET) if (seen(b.x, b.w / 2 + 160, v)) { feature(g, b, v, gait(b.district), beat); doorway(g, b, state.near() === b.door, b.machine ? state.judged(b.district) : undefined); }
       LAMPS.forEach((x, i) => { if (seen(x, 100, v)) lamp(g, x, i < state.lamps()); });
     } },
     { id: "glints", depth: 1, effect: true, draw: (g, v) => {
@@ -38,18 +45,58 @@ export function streetLayers(state: StreetState): LayerSpec[] {
       for (let i = 0; i < 26; i++) { const x = v.x + ((((i * 173 + v.time * 14 - v.x) % (v.width + 100)) + v.width + 100) % (v.width + 100)) - 50, y = QUAY + 14 + ((i * 47) % 160); g.moveTo(x, y); g.lineTo(x + 34 + (i % 4) * 14, y); }
       g.stroke();
     } },
+    { id: "quay", depth: 1, draw: (g, v) => {
+      for (const x of [170, 1790, 3480]) if (seen(x + 80, 220, v)) pump(g, x, beat);
+    } },
   ];
 }
 
-function clock(g: G, v: View, n: number) {
-  const x = v.width * 0.5, y = 205, R = 165, hour = -Math.PI / 2 + (n * Math.PI) / 6, minute = n ? v.time * 0.1 * n : 0;
-  glow(g, x, y, 380, "#fff0b8", 0.7); gear(g, x, y, R + 13, 44, minute * 0.3, "#d99a3a", "#6b4614", 0);
-  stamp(g, "clock face", R * 2 + 4, x, y, 0, (c) => {
-    dot(c, 0, 0, R, "#fff1cc"); c.strokeStyle = "#c9802f"; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, R - 13, 0, 7); c.stroke();
-    ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((s, i) => words(c, s, Math.sin((i * Math.PI) / 6) * (R - 42), -Math.cos((i * Math.PI) / 6) * (R - 42) + 13, 38, "#7a2f3b", "center", POSTER));
-  });
-  for (const [a, l, w] of [[hour, 78, 12], [minute, 116, 7]]) line(g, [[x, y], [x + Math.sin(a) * l, y - Math.cos(a) * l]], "#4a1a28", w);
-  dot(g, x, y, 12, INK.brass);
+function clock(g: G, v: View, n: number, beat: number) {
+  // Leave the hub clear of the Fee House roof, including on a portrait screen.
+  const x = v.width < 1080 ? Math.max(210 + v.x, 250) : 850, y = 205, R = 165;
+  const hour = (n - 3) * Math.PI / 6, minute = turning(ticking(beat), 12);
+  glow(g, x, y, 380, "#fff0b8", 0.7);
+  if (!clockface(g, x, y, R, beat)) {
+    gear(g, x, y, R + 13, 44, turning(ticking(beat), 44), "#d99a3a", "#6b4614", 0);
+    stamp(g, "clock face", R * 2 + 4, x, y, 0, (c) => {
+      dot(c, 0, 0, R, "#fff1cc"); c.strokeStyle = "#c9802f"; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, R - 13, 0, 7); c.stroke();
+      ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((s, i) => words(c, s, Math.sin((i * Math.PI) / 6) * (R - 42), -Math.cos((i * Math.PI) / 6) * (R - 42) + 13, 38, "#7a2f3b", "center", POSTER));
+    });
+  }
+  // A short hand marks progress. The long hand and its counterweight tick even at first arrival.
+  line(g, [[x, y], [x + Math.sin(hour) * 78, y - Math.cos(hour) * 78]], "#37213a", 13);
+  g.save(); g.translate(x, y); g.rotate(minute);
+  line(g, [[0, 54], [0, -121]], "#5a1a25", 9);
+  line(g, [[0, 54], [0, -121]], "#ce4432", 4);
+  dot(g, 0, 54, 11, "#5a1a25"); dot(g, 0, 54, 6, INK.brass);
+  dot(g, 0, 0, 14, "#6b4614"); dot(g, 0, 0, 10, INK.brass); dot(g, -2, -2, 5, INK.milk);
+  g.restore();
+}
+
+/** A pair of equal pinions meshed tooth to gap. Both drawings share the same pitch radius. */
+function pair(g: G, x: number, y: number, r: number, angle: number) {
+  for (const side of [-1, 1]) {
+    const cx = x + side * 0.91 * r, a = side < 0 ? angle : Math.PI / 16 - angle;
+    if (!gearWheel(g, cx, y, r, a)) gear(g, cx, y, r * 0.85, 16, a, side < 0 ? INK.brass : INK.copper, INK.shade, 6);
+  }
+}
+
+/** The quay pumps run from the main clock even before a district has been wound. */
+function pump(g: G, x: number, beat: number) {
+  const y = QUAY + 91, r = 66, a = turning(beat, 16, 4), axle = x + 0.91 * r;
+  for (const cx of [x - 0.91 * r, axle, x + 228]) {
+    box(g, cx - 12, QUAY, 24, 97, 6, "#2b293e");
+    box(g, cx - 16, QUAY, 32, 12, 3, "#a96b31");
+  }
+  pair(g, x, y, r, a);
+  // A fixed-length rod between the crank pin and the horizontally constrained piston.
+  const crank = Math.PI / 16 - a, dy = Math.sin(crank) * 35, pin = axle + Math.cos(crank) * 35;
+  const joint = pin + Math.sqrt(105 ** 2 - dy ** 2);
+  line(g, [[pin, y + dy], [joint, y], [x + 235, y]], "#402435", 17);
+  line(g, [[pin, y + dy], [joint, y], [x + 235, y]], "#e9b455", 9);
+  for (const [cx, cy] of [[pin, y + dy], [joint, y]]) { dot(g, cx, cy, 10, "#572e27"); dot(g, cx, cy, 6, INK.brass); }
+  box(g, x + 209, y - 19, 58, 38, 6, INK.enamel);
+  for (const dx of [209, 253]) box(g, x + dx, y - 23, 12, 46, 4, INK.brass);
 }
 
 function lamp(g: G, x: number, on: boolean) {
@@ -75,32 +122,32 @@ function doorway(g: G, b: Building, hot: boolean, judged?: Outcome | null) {
 }
 
 /** The working part on each roof. */
-function feature(g: G, b: Building, v: View, gait: "smooth" | "slips" | "stopped") {
-  const top = GROUND - b.h, a = turning(v.time, gait, 1), on = gait === "stopped" ? 0 : 1, t = v.time;
+function feature(g: G, b: Building, v: View, gait: Gait, beat: number) {
+  const top = GROUND - b.h, t = travel(beat, gait), a = turning(t, 16, 2), on = gait === "stopped" ? 0 : 1;
   const window = (x: number, y: number, w: number, h: number, draw: () => void) => { g.save(); box(g, x, y, w, h, 30, INK.dark); g.clip(); draw(); g.restore(); };
   if (b.door === "17") {
-    const tilt = gait === "slips" ? 0.2 : Math.sin(a * 0.6) * 0.14, y = top - 176;
+    const tilt = gait === "slips" ? 0.2 - 0.15 * t : Math.sin(a) * 0.14, y = top - 176;
     line(g, [[b.x, top - 74], [b.x, y]], INK.brass, 10); line(g, [[b.x - 150 * Math.cos(tilt), y - 150 * Math.sin(tilt)], [b.x + 150 * Math.cos(tilt), y + 150 * Math.sin(tilt)]], INK.brass, 9); dot(g, b.x, y, 15, INK.brass);
     for (const s of [-1, 1]) { const X = b.x + s * 150 * Math.cos(tilt), Y = y + s * 150 * Math.sin(tilt); line(g, [[X - 34, Y + 56], [X, Y], [X + 34, Y + 56]], INK.brass, 2.5); g.fillStyle = INK.brass; g.beginPath(); g.arc(X, Y + 56, 36, 0, Math.PI); g.fill(); }
-    window(b.x - 118, top + 24, 236, 82, () => { gear(g, b.x - 54, top + 64, 46, 16, a, INK.brass, INK.shade); gear(g, b.x + 46, top + 66, 44, 15, -a * 1.06 + 0.2, INK.copper, "#4a1f18"); });
+    window(b.x - 118, top + 16, 236, 96, () => pair(g, b.x, top + 64, 54, a));
   } else if (b.door === "10") {
     line(g, [[b.x - 122, top - 74], [b.x - 122, top - 114], [b.x + 122, top - 114], [b.x + 122, top - 74]], "#2d2036", 6);
-    for (let i = 0; i < 5; i++) { g.save(); g.translate(b.x - 96 + i * 48, top - 112); g.rotate(Math.sin(t * 5 + i) * 0.25 * on); g.fillStyle = INK.brass; g.beginPath(); g.moveTo(-15, 32); g.quadraticCurveTo(-13, 2, 0, 0); g.quadraticCurveTo(13, 2, 15, 32); g.fill(); dot(g, 0, 35, 5, INK.brass); g.restore(); }
+    for (let i = 0; i < 5; i++) { g.save(); g.translate(b.x - 96 + i * 48, top - 112); g.rotate(Math.sin(t * Math.PI + i * Math.PI / 4) * 0.25 * on); g.fillStyle = INK.brass; g.beginPath(); g.moveTo(-15, 32); g.quadraticCurveTo(-13, 2, 0, 0); g.quadraticCurveTo(13, 2, 15, 32); g.fill(); dot(g, 0, 35, 5, INK.brass); g.restore(); }
   } else if (b.door === "04") {
-    const y = top - 195 + Math.sin(t * 0.8) * 7, x = b.x + 110 + Math.sin(a * 0.25) * 40 * on;
+    const y = top - 195 + Math.sin(a) * 7, x = b.x + 110 + Math.sin(a * 0.25) * 40;
     line(g, [[x - 30, y + 40], [b.x + 10, top - 130]], "#4a2a3a", 2); g.fillStyle = "#f6dfae"; g.beginPath(); g.ellipse(x, y, 130, 42, 0, 0, 7); g.fill();
     g.fillStyle = "#c9484f"; for (const q of [-70, 0, 70]) { g.beginPath(); g.ellipse(x + q, y, 15, 42 * Math.sqrt(1 - (q / 130) ** 2), 0, 0, 7); g.fill(); }
     box(g, x - 38, y + 42, 76, 18, 7, "#4a2a3a"); g.save(); g.translate(x - 134, y); g.rotate(a * 3); g.fillStyle = INK.brass; g.fillRect(-4, -30, 8, 60); g.restore();
   } else if (b.door === "06") {
-    for (let i = 0; i < 5; i++) { const X = b.x - 108 + i * 54, Y = top - 122 - (i % 2) * 24, lit = on > 0 && (gait === "smooth" ? Math.floor(t * 0.8) % 5 !== i : i % 2 === 0); line(g, [[X, top - 74], [X, Y + 10]], "#2d2036", 5); if (lit) glow(g, X, Y, 52, INK.mint, 0.9); dot(g, X, Y, 14, lit ? "#e4fff4" : "#57807f"); }
+    for (let i = 0; i < 5; i++) { const X = b.x - 108 + i * 54, Y = top - 122 - (i % 2) * 24, lit = on > 0 && (gait === "smooth" ? Math.floor(t) % 5 !== i : i % 2 === 0 && t < 0.65); line(g, [[X, top - 74], [X, Y + 10]], "#2d2036", 5); if (lit) glow(g, X, Y, 52, INK.mint, 0.9); dot(g, X, Y, 14, lit ? "#e4fff4" : "#57807f"); }
   } else if (b.door === "05") {
-    dot(g, b.x, top + 70, 64, "#fff0cd"); g.save(); g.beginPath(); g.arc(b.x, top + 70, 57, 0, 7); g.fillStyle = "#26324f"; g.fill(); g.clip(); g.translate(b.x, top + 70); g.rotate(a * 0.4);
+    dot(g, b.x, top + 70, 64, "#fff0cd"); g.save(); g.beginPath(); g.arc(b.x, top + 70, 57, 0, 7); g.fillStyle = "#26324f"; g.fill(); g.clip(); g.translate(b.x, top + 70); g.rotate(a * 0.5);
     for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { g.fillStyle = ["#7fd4c8", "#e0a93f", "#ec8f7f", "#9b86d8"][(i * 3 + j * 5 + 40) % 4]; g.fillRect(i * 17 - 7, j * 17 - 7, 14, 14); } g.restore();
     if (on && v.quality.effects) for (let i = 0; i < 4; i++) { const q = (t * 0.25 + i / 4) % 1; g.fillStyle = `rgba(255,236,214,${0.5 * (1 - q)})`; g.beginPath(); g.arc(b.x + b.w / 2 - 43 + q * 70, top - 160 - q * 110, 12 + q * 30, 0, 7); g.fill(); }
   } else if (b.door === "03") {
-    box(g, b.x - 124, top + 14, 248, 122, 30, "#fff0cd"); window(b.x - 116, top + 22, 232, 106, () => gear(g, b.x, top + 96, 92, 28, a * 0.6, INK.brass, INK.shade, 8));
+    box(g, b.x - 124, top + 14, 248, 122, 30, "#fff0cd"); window(b.x - 116, top + 22, 232, 106, () => gear(g, b.x, top + 96, 92, 28, turning(t, 28, 2), INK.brass, INK.shade, 8));
   } else {
-    const q = (((a * 0.2) % 1) + 1) % 1, arc = (k: number) => [b.x - 120 + 240 * k, top - 74 - Math.sin(k * Math.PI) * 110];
+    const q = (t / 4) % 1, arc = (k: number) => [b.x - 120 + 240 * k, top - 74 - Math.sin(k * Math.PI) * 110];
     g.save(); g.setLineDash([4, 12]); line(g, Array.from({ length: 21 }, (_, i) => arc(i / 20)), "rgba(255,244,214,.8)", 4); g.restore(); const [X, Y] = arc(q); dot(g, X, Y, 17, "#fff7e2"); dot(g, X, Y, 6, "#3b2340");
   }
 }

@@ -57,6 +57,13 @@ export class SoundEngine implements SoundPort {
     return this.#live?.ctx.state === "running" ? "running" : "suspended";
   }
 
+  get beat(): number | null {
+    if (!this.#live || this.state !== "running") return null;
+    const { ctx, mix } = this.#live;
+    // Prefer the sample reaching the speakers to the render head ahead of it.
+    return mix.beatAt(ctx.getOutputTimestamp?.().contextTime ?? ctx.currentTime);
+  }
+
   /** Settles within a second even when the browser refuses. Read `state` to see which it was. */
   async unlock(): Promise<void> {
     let live: Live;

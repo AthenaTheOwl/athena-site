@@ -4,10 +4,12 @@ import { createStage } from "../../engine";
 import { h } from "../../sky/dom";
 import { readSky } from "../../sky/model";
 import { count, plainName } from "../../sky/names";
-import { doorLayer, drawVisitor, signLayer, starLayer } from "./draw";
+import { doorLayer, drawVisitor, ferryLayer, loadImage, signLayer, starLayer } from "./draw";
 import { drawOwl } from "./owl";
 import { groundAt, regionOf, WIDTH, type Region } from "./regions";
 import { buildRoutes, nearestDark } from "./routes";
+import arch from "./art/arch.webp";
+import ferry from "./art/ferry.webp";
 import dusk from "./art/dusk.webp";
 import gardenHills from "./art/hills-garden.webp";
 import emberHills from "./art/hills-ember.webp";
@@ -43,6 +45,9 @@ const world: WorldModule = {
     const scene = h("div", { class: "road-scene" });
     host.replaceChildren(caption, scene);
     let stage: Stage | null = null;
+    const load = (src: string) => loadImage(src, () => stage?.invalidate(), ctx.signal);
+    const skyFerry = ctx.mode === "quick" ? null : ferryLayer(load(ferry.src));
+    let gate: HTMLImageElement | undefined;
     let sky = readSky(manifest, state.read().log);
     let seen: ReadonlySet<DoorId> = lit();
 
@@ -85,17 +90,20 @@ const world: WorldModule = {
         if (from) open.focus();
         return;
       }
+      if (here === FIRST) gate ??= load(arch.src);
       const layers: LayerSpec[] = [
         { id: "dusk", depth: 0, images: [{ src: dusk.src, x: 0, y: 0, width: 2000, height: 900 }] },
         starLayer(() => sky, here),
         { id: "hills", depth: 0.35, images: [{ src: art.hills, x: 0, y: 400, width: 2240, height: 330 }] },
+        ...(skyFerry ? [skyFerry] : []),
         { id: "land", depth: 1, images: [{ src: art.land, x: 0, y: 460, width: WIDTH, height: 440 }] },
         signLayer(SIGN_X, ways, () => seen),
-        doorLayer(here, DOOR_X, () => seen.has(here)),
+        doorLayer(here, DOOR_X, () => seen.has(here), here === FIRST ? gate : undefined),
       ];
       const next = createStage(scene, {
         width: WIDTH,
-        start: from ? ENTER_X : DOOR_X - 240,
+        // Frame the whole gate on a portrait screen.
+        start: from ? ENTER_X : DOOR_X - (matchMedia("(orientation: portrait) and (max-width: 48rem)").matches ? 32 : 310),
         speed: 420,
         groundAt,
         layers,

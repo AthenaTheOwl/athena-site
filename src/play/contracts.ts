@@ -37,6 +37,8 @@ export interface SoundPort {
   setMuted(muted: boolean): void;
   setVolume(volume: number): void;
   readonly state: SoundState;
+  /** Continuous fractional beats since the first music downbeat, or null without a running transport. */
+  readonly beat: number | null;
   /** Returns a function that removes the listener. */
   onState(listener: (state: SoundState) => void): () => void;
 }

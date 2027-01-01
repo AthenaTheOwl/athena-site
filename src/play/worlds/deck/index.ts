@@ -24,8 +24,10 @@ const world: WorldModule = {
         travelling = true;
         await stage.goTo(place);
         travelling = false;
-        ctx.state.setAt({ world: "deck", spot: place });
-        return !stage || Math.abs(stage.walker.x - spot.x) < 2;
+        if (ctx.signal.aborted) return false;
+        const arrived = !stage || Math.abs(stage.walker.x - spot.x) < 2;
+        if (arrived) ctx.state.setAt({ world: "deck", spot: place });
+        return arrived;
       },
     });
     const places = placesFor(runner.jobs, ctx.manifest);
@@ -34,7 +36,7 @@ const world: WorldModule = {
     const room = h("div", { class: "deck-room" });
     const sceneHost = h("div", { class: "deck-scene" });
     const toggle = button("Work without the picture", () => (stage ? closeScene() : openScene()), "quiet");
-    const root = h("div", { class: "deck" }, room, h("div", { class: "deck-tools" }, toggle), live);
+    const root = h("div", { class: "deck" }, runner.path, room, h("div", { class: "deck-tools" }, toggle), live);
     room.append(sceneHost, runner.element);
     host.append(root);
 
@@ -54,7 +56,8 @@ const world: WorldModule = {
 
     // With no walking controls the board is the only way back to the stops.
     const board = button("Job board", () => runner.board(), "quiet");
-    if (ctx.mode === "quick") toggle.after(board);
+    toggle.after(board);
+    board.classList.add("deck-board");
 
     const use = (id: string) => {
       if (travelling) return;
@@ -87,7 +90,7 @@ const world: WorldModule = {
 
     // Number keys answer the panel. The stage handles them only while its own dialogue is open.
     root.addEventListener("keydown", (event) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || runner.element.hidden) return;
+      if (travelling || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || runner.element.hidden) return;
       if (root.querySelector(".stage-dialogue:not([hidden])")) return;
       if (/^[1-9]$/.test(event.key) && runner.pick(Number(event.key))) event.preventDefault();
       else if (event.key === "Escape") { event.preventDefault(); runner.close(); root.querySelector<HTMLElement>(".stage-frame")?.focus({ preventScroll: true }); }

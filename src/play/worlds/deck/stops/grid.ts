@@ -55,7 +55,7 @@ const stop: Stop = {
     input.addEventListener("input", show);
     show();
     const ask = h("div", {},
-      h("p", {}, `You run supply for the grid. Large loads holding approval to take power: ${number(latest.approved)} MW in ${dateWords(latest.month)}. Each one will hit its own peak this month.`),
+      h("p", {}, `New customers could draw up to ${number(latest.approved)} MW in ${dateWords(latest.month)}. Move the slider to plan how much power to set aside, then commit to see the meters.`),
       h("label", { for: "deck-plan" }, "How much power do you get ready for them?"),
       shown, input,
       button("Commit this plan", () => {
@@ -68,10 +68,10 @@ const stop: Stop = {
         const heading = h("h3", { tabindex: -1 }, `They drew ${number(latest.drawn)} MW. ${result}`);
         ask.replaceWith(h("div", {},
           heading,
-          h("p", {}, `That is ${Math.round(share(latest) * 100)}% of what was approved.${seen ? " The city shows it now: that share of its windows is still lit." : ""} The highest month of the twelve was ${dateWords(highest.month)}, at ${number(highest.drawn)} MW.`),
+          h("p", {}, `That is ${Math.round(share(latest) * 100)}% of what was approved.${seen ? " Look at the skyline. That fraction of the windows stayed lit." : ""} The highest month of the twelve was ${dateWords(highest.month)}, at ${number(highest.drawn)} MW.`),
           chart(planned, host.clientWidth),
           h("p", { class: "deck-limit" }, "Each load reaches its peak at its own hour, so the draw at any one moment was at most this sum. The figures cover all approved large loads, not only data centers."),
-          logButton(() => ctx.log({ "Your plan (MW)": planned, "Approved (MW)": latest.approved, "Drawn (MW)": latest.drawn })),
+          logButton(ctx.next, () => ctx.log({ "Your plan (MW)": planned, "Approved (MW)": latest.approved, "Drawn (MW)": latest.drawn })),
         ));
         heading.focus({ preventScroll: true });
       }, "main"),
