@@ -1,5 +1,8 @@
 ---
 import Base from "./Base.astro";
+import Fold from "../components/play/Fold.astro";
+
+const slug = Astro.url.pathname.split("/").filter(Boolean).at(-1) ?? "";
 
 const { frontmatter } = Astro.props;
 const title = `${frontmatter.title} | Vignesh Gopalakrishnan`;
@@ -18,8 +21,13 @@ const description = frontmatter.description;
         <span>{frontmatter.readingTime}</span>
       </div>
     </header>
+    <Fold slug={slug} />
     <div class="prose prose-stone mt-10 max-w-3xl prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-headings:font-semibold prose-p:leading-8 prose-p:whitespace-pre-line">
       <slot />
     </div>
   </article>
 </Base>
+
+<style>
+  article { overflow-wrap: anywhere; }
+</style>

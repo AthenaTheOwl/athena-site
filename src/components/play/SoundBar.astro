@@ -1,0 +1,26 @@
+---
+// Stays on screen through page changes, so its styles travel inside it.
+---
+
+<div id="play-hud" transition:persist="play-hud" role="group" aria-label="Sound and settings" hidden>
+  <style is:inline>
+    #play-hud { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 50; display: flex; align-items: flex-end; gap: 0.5rem; font: 1rem/1.4 ui-sans-serif, system-ui, sans-serif; color: #f2eee4; }
+    #play-hud[hidden] { display: none; }
+    #play-hud button, #play-hud summary { box-sizing: border-box; min-height: 44px; padding: 0.6rem 0.9rem; font: inherit; color: inherit; background: #1d2739; border: 1px solid #8a97ae; border-radius: 4px; cursor: pointer; }
+    #play-hud button:hover, #play-hud summary:hover { background: #2b3953; }
+    #play-hud button:focus-visible, #play-hud summary:focus-visible, #play-hud input:focus-visible { outline: 3px solid #ffd479; outline-offset: 2px; }
+    #play-hud form { position: absolute; right: 0; bottom: 52px; box-sizing: border-box; width: 17rem; padding: 0.5rem 1rem; background: #0c111b; border: 1px solid #8a97ae; border-radius: 4px; }
+    #play-hud label { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
+    #play-hud input[type=range] { flex: 1; min-width: 0; }
+    #play-hud input[type=checkbox] { width: 1.25rem; height: 1.25rem; }
+  </style>
+  <details>
+    <summary>Settings</summary>
+    <form>
+      <label>Volume <input type="range" name="volume" min="0" max="1" step="0.05" /></label>
+      <label><input type="checkbox" name="captions" /> Show captions</label>
+      <label><input type="checkbox" name="reduced" /> Reduce motion</label>
+    </form>
+  </details>
+  <button type="button" data-sound>Turn sound on</button>
+</div>

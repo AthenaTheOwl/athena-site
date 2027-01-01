@@ -64,6 +64,8 @@ test("a wrong call and a right call get different answers, and the case file ope
   await panel(page).getByRole("link", { name: "Open the case file at door 22" }).click();
   await expect(page).toHaveURL(/\/doors\/22\/#case-buildout-half-built$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("grid-silicon");
+  await expect(page.locator(".case :target")).toContainText("which is 51 percent");
+  await expect(page.locator(".case dl > div:visible")).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

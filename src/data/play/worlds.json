@@ -2,7 +2,8 @@
   "deck": {
     "title": "The deck",
     "summary": "A rooftop at night. Look at the evidence at three stops, then make a call.",
-    "page": "/play/deck/"
+    "page": "/play/deck/",
+    "open": true
   },
   "city": {
     "title": "The clockwork city",
@@ -16,11 +17,13 @@
       "10",
       "17",
       "21"
-    ]
+    ],
+    "open": false
   },
   "road": {
     "title": "The road",
     "summary": "A painted road under the stars. It passes every door and keeps the record.",
-    "page": "/play/road/"
+    "page": "/play/road/",
+    "open": false
   }
 }

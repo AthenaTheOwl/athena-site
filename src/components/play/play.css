@@ -5,3 +5,8 @@
 .play-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .play main { max-width: 62rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
 .play h1 { line-height: 1.15; }
+.play main { padding-bottom: 6rem; }
+.start-choices { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.start-choices a { box-sizing: border-box; display: block; height: 100%; padding: 1rem 1.25rem; color: inherit; text-decoration: none; background: #1d2739; border: 1px solid #6f7c94; border-radius: 6px; }
+.start-choices a:hover { background: #2b3953; }
+.start-choices strong { display: block; font-size: 1.25rem; }

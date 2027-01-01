@@ -11,15 +11,25 @@ test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]));
 
 const ready = (page: Page) => expect(page.locator("[data-play-world]")).toHaveAttribute("data-ready", "true");
 const x = (page: Page) => page.evaluate(() => window.__sample!.x);
+// Checks every frame, because the walker can pass a place between slower checks.
+const walkUntil = async (page: Page, key: string, prompt: string) => {
+  const seen = page.waitForFunction((text) => {
+    const shown = document.querySelector(".stage-prompt")?.textContent === text;
+    if (shown) dispatchEvent(new Event("blur")); // lets go of every key
+    return shown;
+  }, prompt, { polling: "raf" });
+  await page.keyboard.down(key);
+  await seen;
+  await page.keyboard.up(key);
+  await expect(page.locator(".stage-prompt")).toHaveText(prompt);
+};
 const log = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("athena.play") ?? '{"log":[]}').log);
 
 test("walk, talk and make a call using only the keyboard", async ({ page }) => {
   await page.goto("/play/sample/");
   await ready(page);
   const from = await x(page);
-  await page.keyboard.down("ArrowRight");
-  await expect(page.locator(".stage-prompt")).toHaveText("Enter: Read the sign");
-  await page.keyboard.up("ArrowRight");
+  await walkUntil(page, "ArrowRight", "Enter: Read the sign");
   expect(await x(page)).toBeGreaterThan(from);
   await page.keyboard.press("Enter");
   const dialogue = page.getByRole("dialog");
@@ -27,9 +37,7 @@ test("walk, talk and make a call using only the keyboard", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(dialogue).toBeHidden();
 
-  await page.keyboard.down("d");
-  await expect(page.locator(".stage-prompt")).toHaveText("Enter: Make a call");
-  await page.keyboard.up("d");
+  await walkUntil(page, "d", "Enter: Make a call");
   await page.keyboard.press("Enter");
   await expect(dialogue).toContainText("Is this scene a sample?");
   await page.keyboard.press("Enter"); // nothing is preselected
