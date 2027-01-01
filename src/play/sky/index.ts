@@ -96,7 +96,8 @@ const panel: PanelModule = {
         button.style.top = `${star.y / sky.height * 100}%`;
         button.dataset.state = stateOf(star);
         button.dataset.world = star.door.world;
-        button.dataset.edge = star.x / sky.width < 0.12 ? "left" : star.x / sky.width > 0.86 ? "right" : "";
+        const across = star.x / sky.width, margin = narrow.matches ? 0.32 : 0.12;
+        button.dataset.edge = across < margin ? "left" : across > 1 - margin ? "right" : "";
         button.toggleAttribute("data-near", near.has(id));
         button.setAttribute("aria-pressed", String(id === selected));
         button.setAttribute("aria-label", `Door ${id}, ${plainName(name)}, ${stateOf(star)}, ${star.door.linked.length ? count(star.door.linked.length, "link") : "no links"}`);
