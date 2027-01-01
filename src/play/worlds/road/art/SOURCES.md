@@ -4,5 +4,4 @@ Each file here is listed with how it was made, the tool, and its label from `LIC
 
 | File | Made by | Tool | Label |
 |---|---|---|---|
-
-No files yet.
+| `src/play/sky/night.webp` | `paint.mjs`, painter `night` | `node src/play/worlds/road/art/bake.mjs night` | Open media |
