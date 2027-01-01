@@ -1,5 +1,5 @@
-// Pictures for a person to look at. Nothing is compared.
-import { test } from "@playwright/test";
+// Check for overflow and keep a picture for visual review.
+import { expect, test } from "@playwright/test";
 import { settle } from "./settle";
 import { playRoutes } from "./site";
 

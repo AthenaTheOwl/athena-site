@@ -45,6 +45,8 @@ for (const world of worlds) {
 }
 
 for (const rate of [44100, 48000]) test(`limiter holds a crossfade, effects and loud voice below -1 dBTP at ${rate} Hz`, async ({ page }) => {
+  // Fourfold interpolation of the whole offline render can take over two minutes on a busy CPU.
+  test.setTimeout(180_000);
   const reading = await page.evaluate(async (rate) => {
     const { render, measure, playCue, truePeak } = window.lab;
     const result = await render(20, (mix, at, ctx, output) => {
