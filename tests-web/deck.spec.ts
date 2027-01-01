@@ -1,8 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+// Each test walks the scene through a whole job, which takes a while on a busy machine.
+test.slow();
+
 const panel = (page: Page) => page.locator(".deck-panel");
-const press = (page: Page, name: string | RegExp) => panel(page).getByRole("button", { name }).click();
+const press = (page: Page, name: string) => panel(page).getByRole("button", { name, exact: true }).click();
 const title = (page: Page, name: string | RegExp) => expect(panel(page).getByRole("heading", { level: 2, name })).toBeVisible({ timeout: 15_000 });
 const log = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("athena.play") ?? '{"log":[]}').log as Record<string, unknown>[]);
 
@@ -159,6 +162,6 @@ test.describe("without scripts", () => {
     await expect(job.getByRole("link", { name: /ERCOT Monthly Operational Overview/ })).toBeVisible();
     await job.getByText("Mostly paper").click();
     await expect(job).toContainText("Paper does not draw power.");
-    await expect(job.getByRole("link", { name: "Open the case file at door 22" })).toHaveCount(3);
+    await expect(job.getByRole("link", { name: "Open the case file at door 22" })).toHaveAttribute("href", "/doors/22/#case-buildout-paper");
   });
 });

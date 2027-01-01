@@ -60,20 +60,22 @@ function city(seed: number, width: number, body: string, edge: string, low: numb
       g.fillRect(x, top, 2, GROUND - top);
       const tint = rnd() < 0.22 ? C.cyan : rnd() < 0.2 ? C.violet : "#ffd9a0";
       for (let wy = top + 14; wy < GROUND - 24; wy += pane * 2.1) {
-        for (let wx = x + 9; wx < x + w - pane - 4; wx += pane * 1.7) panes.push({ x: wx, y: wy, w: pane, h: pane * 1.1, rank: rnd(), color: tint });
+        for (let wx = x + 9; wx < x + w - pane - 4; wx += pane * 1.7) panes.push({ x: Math.round(wx), y: Math.round(wy), w: pane, h: Math.round(pane * 1.1), rank: rnd(), color: tint });
       }
       x += w + (rnd() < 0.25 ? 14 : 3);
     }
   });
-  // Ranks become evenly spaced, so the lit share on screen is the share asked for.
-  [...panes].sort((a, b) => a.rank - b.rank).forEach((p, i) => { p.rank = (i + 0.5) / panes.length; });
+  // In rank order and evenly spaced, so the lit share on screen is the share asked for.
+  panes.sort((a, b) => a.rank - b.rank).forEach((p, i) => { p.rank = (i + 0.5) / panes.length; });
   return { width, towers, panes, lights: bake(width, GROUND, () => {}) };
 }
-function lightCity(c: City, share: number, strength: number): void {
+/** Repaints only the windows between two shares, so a change costs little per frame. */
+function lightCity(c: City, share: number, strength: number, from = 0, to = 1): void {
   const g = c.lights.getContext("2d")!;
-  g.clearRect(0, 0, c.width, GROUND);
-  for (const p of c.panes) {
+  const first = Math.max(0, Math.floor(Math.min(from, to) * c.panes.length) - 1), last = Math.ceil(Math.max(from, to) * c.panes.length) + 1;
+  for (const p of c.panes.slice(first, last)) {
     const lit = p.rank <= share;
+    g.clearRect(p.x, p.y, p.w, p.h);
     g.globalAlpha = lit ? strength * (0.6 + 0.4 * ((p.rank * 97) % 1)) : 0.07;
     g.fillStyle = lit ? p.color : "#8f86c4";
     g.fillRect(p.x, p.y, p.w, p.h);
@@ -127,8 +129,8 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
 
   const far = city(7, 1900, C.far, "#2a2266", 170, 470, 6);
   const mid = city(23, 2300, C.mid, "#2f2570", 300, 590, 9);
-  const relight = () => { lightCity(far, share, 0.55); lightCity(mid, share, 0.95); };
-  relight();
+  const relight = (from: number, to: number) => { lightCity(far, share, 0.55, from, to); lightCity(mid, share, 0.95, from, to); };
+  relight(0, 1);
 
   const sky = bake(8, 900, (g) => {
     const fill = g.createLinearGradient(0, 0, 0, 760);
@@ -319,9 +321,9 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
       update(dt, view) {
         if (walker()?.moving) stride += dt * 11;
         if (share !== want) {
-          const step = view.motion === "reduced" ? 1 : dt * 0.35;
+          const before = share, step = view.motion === "reduced" ? 1 : dt * 0.35;
           share = Math.abs(want - share) <= step ? want : share + Math.sign(want - share) * step;
-          relight();
+          relight(before, share);
         }
       },
     }),
