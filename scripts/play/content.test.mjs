@@ -23,6 +23,10 @@ describe("contentProblems", () => {
     const bad = { label: "", url: "http://example.com", date: "today" };
     expect(contentProblems("playables", "p", { sources: [bad] })).toHaveLength(3);
   });
+  test("accepts an essay or door page on this site as a source", () => {
+    const own = { ...source, url: "/essays/two-places/" };
+    expect(contentProblems("playables", "p", { sources: [own] })).toEqual([]);
+  });
   test("wants a separate reply for each choice", () => {
     const same = calls.map((call) => ({ ...call, reply: "Noted." }));
     expect(contentProblems("jobs", "j", { ...job, calls: same })).toEqual(["j: two choices share a reply"]);

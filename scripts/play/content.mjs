@@ -9,7 +9,7 @@ function sourceProblems(where, sources) {
     const at = `${where} source ${i + 1}`;
     const problems = [];
     if (!filled(source?.label)) problems.push(`${at}: has no label`);
-    if (!/^https:\/\/[^\s]+$/.test(source?.url ?? "")) problems.push(`${at}: url must be a full https address`);
+    if (!/^(https:\/\/|\/(essays|doors)\/)\S+$/.test(source?.url ?? "")) problems.push(`${at}: url must be https, or an essay or door page on this site`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(source?.date ?? "")) problems.push(`${at}: date must be YYYY-MM-DD`);
     return problems;
   });

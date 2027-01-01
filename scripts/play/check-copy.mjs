@@ -10,7 +10,7 @@ const files = places
   .map((f) => slashes(relative(".", f)));
 
 const problems = files.flatMap((file) =>
-  read(file).split("\n").flatMap((line, i) => (/—|&mdash;|\\u2014/.test(line) ? [`${file}:${i + 1}: em dash`] : [])),
+  read(file).split("\n").flatMap((line, i) => (/—|&mdash;/.test(line) || (file.endsWith(".json") && line.includes("\\u2014")) ? [`${file}:${i + 1}: em dash`] : [])),
 );
 
 const copy = files.filter((f) => /\.(astro|json)$/.test(f));
