@@ -21,6 +21,30 @@ test("is silent and makes no audio context before a gesture, then plays", async 
   expect(await page.evaluate(() => window.lab.contexts.length)).toBe(1);
 });
 
+test("a mute during device startup keeps the first music samples silent", async ({ page }) => {
+  await open(page, plain);
+  await page.evaluate(() => {
+    // The first click starts the real device. Mute before the resume promise resolves.
+    document.querySelector("#start")!.addEventListener("click", () => {
+      window.engine.setMuted(true);
+      const samples: number[] = [];
+      Object.assign(window, { startupLevels: samples });
+      const probe = setInterval(() => {
+        samples.push(window.lab.level());
+        if (window.engine.state === "muted" && window.lab.contexts[0].state === "suspended") clearInterval(probe);
+      }, 8);
+    }, { once: true });
+  });
+  await page.click("#start");
+  await expect.poll(() => state(page)).toBe("muted");
+  await expect.poll(() => page.evaluate(() => window.lab.contexts[0].state)).toBe("suspended");
+  const samples = await page.evaluate<number[]>("window.startupLevels");
+  expect(samples.length).toBeGreaterThan(0);
+  expect(Math.max(...samples)).toBe(0);
+  await page.evaluate(() => window.engine.setMuted(false));
+  await expect.poll(() => level(page)).toBeGreaterThan(0.001);
+});
+
 test("mute fades to silence, rests the clock, and comes back", async ({ page }) => {
   await open(page, `${plain}; window.told = []; engine.onState((s) => told.push(s))`);
   await page.click("#start");

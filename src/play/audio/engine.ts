@@ -166,7 +166,9 @@ export class SoundEngine implements SoundPort {
 
   #build(): Live {
     const ctx = new AudioContext(), now = ctx.currentTime;
-    const output = new Output(ctx, this.#buses, this.#volume, !document.hidden && !this.#muted);
+    // A mute or a hidden tab can intervene while the device is starting.
+    // Only #settle may open the gate, after the context actually starts.
+    const output = new Output(ctx, this.#buses, this.#volume, false);
     ctx.addEventListener("statechange", () => this.#changed());
     document.addEventListener("visibilitychange", () => this.#settle());
     return { ctx, output, mix: new Mix(ctx, output.music, this.#options.stems, now) };
