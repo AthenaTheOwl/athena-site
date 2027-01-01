@@ -6,7 +6,9 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   site: "https://athena-site-six.vercel.app",
   prefetch: false,
-  integrations: [mdx(), sitemap({ filter: (page) => !/\/(play|doors)\//.test(page) })],
+  // It covers the sound bar on narrow screens.
+  devToolbar: { enabled: false },
+  integrations: [mdx(), sitemap({ filter: (page) => !/\/play\//.test(page) })],
   vite: {
     plugins: [tailwindcss()]
   }

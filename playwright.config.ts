@@ -6,6 +6,7 @@ const port = Number(process.env.PLAY_PORT ?? 4331);
 export default defineConfig({
   testDir: "tests-web",
   fullyParallel: true,
+  workers: 4,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "line",
   use: { baseURL: `http://localhost:${port}` },

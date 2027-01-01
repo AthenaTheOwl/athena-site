@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import SoundBar from "../components/play/SoundBar.astro";
 import "../components/play/play.css";
 
 interface Props { title: string; description: string }
@@ -28,5 +29,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <a href="/play/book/">Book</a>
     </nav>
     <main><slot /></main>
+    <SoundBar />
   </body>
 </html>

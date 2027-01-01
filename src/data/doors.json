@@ -145,7 +145,7 @@
     "name": "procurement-negotiation-lab",
     "status": "active",
     "url": "https://github.com/AthenaTheOwl/procurement-negotiation-lab",
-    "hook": "flagship interactive demo. an 8-level walkthrough of mechanism design for long-lead procurement: coordination gap, info trade-offs, walkaway zones, ADMM, VCG, multi-party splits, audits, and an authoring sandbox. cross-platform engine; mobile app on the way.",
+    "hook": "flagship interactive demo. a 12-level walkthrough of mechanism design for long-lead procurement: coordination gap, info trade-offs, walkaway zones, ADMM, VCG, multi-party splits, audits, and an authoring sandbox. cross-platform engine; mobile app on the way.",
     "for": {
       "student": "play levels 1-11; the math gets named in plain English",
       "domain": "see VCG, ADMM, audits as procurement levers, not theorems",

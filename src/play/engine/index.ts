@@ -1,18 +1,12 @@
 import type { CreateStage, LayerSpec, Spot, Stage, View, Walker } from "../contracts";
 import { cameraFor, ease, fit, HEIGHT } from "./camera";
 import { Dialogue } from "./dialogue";
+import { keyIsTaken } from "./keys";
 import { QualityMeter } from "./quality";
 import "./stage.css";
 
 const LEFT = new Set(["ArrowLeft", "a", "A"]);
 const RIGHT = new Set(["ArrowRight", "d", "D"]);
-
-/** True when a key press belongs to a control or a browser shortcut. */
-export function keyIsTaken(event: KeyboardEvent): boolean {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return true;
-  const target = event.target as HTMLElement | null;
-  return !!target?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable=true]");
-}
 
 function button(label: string, act: () => void): HTMLButtonElement {
   const element = document.createElement("button");
