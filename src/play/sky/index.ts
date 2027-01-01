@@ -100,7 +100,7 @@ const panel: PanelModule = {
         button.dataset.edge = across < margin ? "left" : across > 1 - margin ? "right" : "";
         button.toggleAttribute("data-near", near.has(id));
         button.setAttribute("aria-pressed", String(id === selected));
-        button.setAttribute("aria-label", `Door ${id}, ${plainName(name)}, ${stateOf(star)}, ${star.door.linked.length ? count(star.door.linked.length, "link") : "no links"}`);
+        button.setAttribute("aria-label", `${id} ${plainName(name)}, ${stateOf(star)}, ${star.door.linked.length ? count(star.door.linked.length, "link") : "no links"}`);
         button.tabIndex = id === first ? 0 : -1;
         // Stars lit since the last look arrive one after another.
         if (star.lit && !shown.has(id)) { button.style.setProperty("--wait", `${Math.min(order, 24) * 90}ms`); order += 1; }
