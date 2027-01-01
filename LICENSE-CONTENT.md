@@ -10,3 +10,9 @@ The code in this repository is under the MIT licence in `LICENSE`. Other content
 | Third party | Work made by someone else | Keeps its own licence. Listed in `CREDITS.md` with its source. |
 
 Some audio may be marked "not for reuse" because the terms of the service that supplied it restrict reuse. That audio is not under CC BY 4.0. It is listed in `CREDITS.md`.
+
+<!-- extra-50 -->
+## The extra 50
+
+The 12 original Blender layers and the original score are CC BY 4.0. The 2 self-hosted font subsets retain [SIL OFL 1.1](scripts/play/extra-50/faces/OFL.txt). The scripts are MIT.
+<!-- extra-50 -->

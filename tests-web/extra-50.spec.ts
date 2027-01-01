@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MIT
+import { expect, test, type Page } from "@playwright/test";
+
+const route = "/play/extra-50/";
+
+async function calls(page: Page) {
+  return page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem("athena.play") ?? '{"log":[]}');
+    return save.log.filter((event: { k: string }) => event.k === "call.made");
+  });
+}
+
+for (const deal of [
+  { label: "Keep the $65 fee", call: "keep", profit: "$850", alternative: "$1,000" },
+  { label: "Cut the fee to $20", call: "cut", profit: "$1,000", alternative: "$850" },
+]) {
+  test(`${deal.label} saves one call through replay and reload`, async ({ page }) => {
+    const offer = page.locator('[data-screen="offer"]');
+    const confidence = page.locator('[data-screen="confidence"]');
+    const result = page.locator('[data-screen="result"]');
+    const receipt = page.locator('[data-screen="receipt"]');
+    const choice = offer.getByRole("button", { name: deal.label, exact: true });
+    await page.goto(route);
+    await expect(offer.getByText("Options", { exact: true })).toBeVisible();
+    await choice.focus();
+    await page.keyboard.press("Enter");
+    await confidence.getByRole("button", { name: "Back" }).press("Enter");
+    await expect(offer).toBeVisible();
+    expect(await calls(page)).toEqual([]);
+
+    await choice.press("Enter");
+    for (const name of ["60%", "80%", "95%"]) {
+      await expect(confidence.getByRole("button", { name })).toBeVisible();
+    }
+    expect(await calls(page)).toEqual([]);
+    await confidence.getByRole("button", { name: "80%" }).press("Space");
+    await expect(result).toContainText(deal.profit);
+    await result.getByRole("button", { name: "See receipt" }).press("Enter");
+    await expect(receipt).toContainText(deal.label);
+    await expect(receipt).toContainText("80%");
+    await expect(receipt).toContainText("$150");
+    await expect(receipt).toContainText(/\?/);
+    await receipt.locator("summary").click();
+    await expect(receipt.locator("[data-answer]")).toContainText(deal.call === "keep" ? "$30" : "$17");
+    await expect(receipt.locator("[data-door]")).toHaveAttribute("href","/doors/17/#case-extra-50-"+deal.call);
+    const saved = await calls(page);
+    expect(saved).toMatchObject([
+      { k: "call.made", subject: "machine:extra-50", call: deal.call, confidence: 2 },
+    ]);
+
+    await receipt.getByRole("button", { name: "Try the other deal" }).press("Enter");
+    await expect(result).toContainText(deal.alternative);
+    expect(await calls(page)).toEqual(saved);
+    await page.reload();
+    await expect(receipt).toBeVisible();
+    await expect(receipt).toContainText(deal.label);
+    expect(await calls(page)).toEqual(saved);
+    await page.goto("/play/book/");
+    const field = page.locator('[data-subject="machine:extra-50"]');
+    await expect(field).toContainText("80%");
+    await field.getByRole("link").click();
+    await expect(page).toHaveURL(/\/play\/extra-50\/$/);
+    await page.waitForLoadState("load");
+    await expect(receipt).toBeVisible();
+    await expect(receipt).toContainText(deal.label);
+    expect(await calls(page)).toEqual(saved);
+  });
+}
+
+test.describe("On a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
+
+  test("Just read shows both outcomes without recording a call", async ({ page }) => {
+    await page.goto(route);
+    await page.getByText("Just read", { exact: true }).click();
+    const read = page.locator('[data-screen="read"]');
+    await expect(read).toContainText("$850");
+    await expect(read).toContainText("$1,000");
+    await expect(read).toContainText("$150");
+    expect(await calls(page)).toEqual([]);
+    await page.getByText("Try it unscored").click();
+    await page.getByText("Cut the fee to $20", { exact: true }).first().click();
+    await page.getByText("See receipt").click();
+    await expect(page.locator("[data-screen=receipt]")).toContainText("Unscored");
+    expect(await calls(page)).toEqual([]);
+  });
+
+  test.describe("Without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("both outcomes are readable", async ({ page }) => {
+      await page.goto(route);
+      const body = page.locator("body");
+      await expect(body).toContainText("$850", { useInnerText: true });
+      await expect(body).toContainText("$1,000", { useInnerText: true });
+      await expect(body).toContainText("$150", { useInnerText: true });
+    });
+  });
+});

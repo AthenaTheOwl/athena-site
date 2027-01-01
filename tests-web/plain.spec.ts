@@ -1,6 +1,7 @@
 // With JavaScript off, every play page still says what it holds.
 import { expect, test } from "@playwright/test";
 import { manifest, playRoutes, routes, SAMPLE } from "./site";
+import { sources } from "../src/play/extra-50/case";
 
 test.use({ javaScriptEnabled: false });
 const squash = (text: string) => text.replace(/\s+/g, " ").trim();
@@ -26,6 +27,7 @@ for (const route of [...playRoutes.filter((r) => r !== SAMPLE), ...doorPages]) {
     await expect(article.locator(".hook")).toHaveText(door.hook);
     const expected = [
       door.repo, door.live, manifest.doors[index - 1]?.page, manifest.doors[index + 1]?.page,
+      ...(door.id === "17" ? ["/play/extra-50/", ...sources.map(s => s.url)] : []),
       ...manifest.doors.filter(other => door.linked.includes(other.id)).map(other => other.page),
       ...manifest.essays.filter(essay => essay.doors.includes(door.id)).map(essay => `/essays/${essay.slug}/`),
       ...manifest.jobs.filter(job => job.caseDoor === door.id).flatMap(job => job.steps.flatMap(step => step.sources.map(source => source.url))),

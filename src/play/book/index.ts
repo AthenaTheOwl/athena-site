@@ -20,7 +20,7 @@ function sure(entry: CallEntry): HTMLElement {
   if (level === undefined) return blank();
   return h("span", { class: "book-sure" },
     h("span", { class: "book-boxes", "aria-hidden": "true" }, ...[1, 2, 3].map((n) => h("i", { "data-on": n <= level }))),
-    `${SURE[level]}, ${level} of 3`);
+    typeof entry.figures.certaintyPercent === "number" ? `${entry.figures.certaintyPercent}%` : `${SURE[level]}, ${level} of 3`);
 }
 
 function callField(field: CallField): HTMLElement {
@@ -35,7 +35,8 @@ function callField(field: CallField): HTMLElement {
   )) : [h("dl", { class: "book-entry" }, row("Your call", blank()), row("How sure", blank()))];
   return h("article", { class: "book-call", "data-subject": field.subject, "data-filled": !!field.entries.length },
     h("h3", {}, field.title), h("p", {}, field.question), ...entries,
-    field.href ? h("p", {}, h("a", { href: field.href }, field.entries.length ? "Go back to this question" : "Go and make this call")) : null);
+    field.href ? h("p", {}, h("a", { href: field.href, "data-astro-reload": field.subject === "machine:extra-50" },
+      field.entries.length ? "Go back to this question" : "Go and make this call")) : null);
 }
 
 function alsoOnRecord(book: Book): HTMLElement | null {

@@ -17,7 +17,17 @@ for (const route of [...playRoutes, "/doors/22/"]) {
     await expect(page.locator("html")).toHaveAttribute("data-tapped", "yes");
     const width = () => page.evaluate(() => document.documentElement.scrollWidth);
     expect(await width()).toBeLessThanOrEqual(375);
-    if (route.startsWith("/play/")) {
+    if (route === "/play/extra-50/") {
+      await page.getByRole("button", { name: "Options" }).tap();
+      await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 });
+      await page.getByRole("button", { name: "Reduced motion" }).tap();
+      await page.getByRole("button", { name: "Done" }).tap();
+      await page.getByRole("button", { name: "Keep the $65 fee" }).tap();
+      await page.getByRole("button", { name: "80%" }).tap();
+      await page.getByRole("button", { name: "See receipt" }).tap();
+      await expect(page.locator("[data-screen=receipt]")).toContainText("$150");
+      expect(await width()).toBeLessThanOrEqual(375);
+    } else if (route.startsWith("/play/")) {
       const hud = page.locator("#play-hud");
       await hud.locator("summary").tap();
       await expect(hud.locator("form")).toBeInViewport({ ratio: 1 });
