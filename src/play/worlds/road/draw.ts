@@ -5,7 +5,7 @@ import { groundAt } from "./regions";
 import type { Route } from "./routes";
 
 type Pen = CanvasRenderingContext2D;
-const MARK = { width: 560, height: 420, scale: 2.1 };
+const MARK = { width: 600, height: 540, foot: 90, scale: 2.1 };
 const canvas = (width: number, height: number): [HTMLCanvasElement, Pen] => {
   const element = document.createElement("canvas");
   element.width = width; element.height = height;
@@ -16,7 +16,7 @@ const canvas = (width: number, height: number): [HTMLCanvasElement, Pen] => {
 function outline(door: DoorId): HTMLCanvasElement {
   const shape = (colour: string) => {
     const [element, g] = canvas(MARK.width, MARK.height);
-    g.translate(MARK.width / 2, MARK.height - 40);
+    g.translate(MARK.width / 2, MARK.height - MARK.foot);
     g.scale(MARK.scale, MARK.scale);
     drawMark(g, door, 1);
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -43,7 +43,7 @@ export function doorLayer(door: DoorId, x: number, lit: () => boolean): LayerSpe
       g.beginPath(); g.ellipse(x, y + 4, 200, 26, 0, 0, 7); g.fill();
       if (!lit()) {
         empty ??= outline(door);
-        g.drawImage(empty, x - MARK.width / 2, y - MARK.height + 40);
+        g.drawImage(empty, x - MARK.width / 2, y - MARK.height + MARK.foot);
         return;
       }
       if (view.quality.effects) {
@@ -61,16 +61,19 @@ export function doorLayer(door: DoorId, x: number, lit: () => boolean): LayerSpe
 
 /** The visitor's own sky, small, above the hills. The ring marks the door they are standing at. */
 export function starLayer(sky: () => Sky, here: DoorId): LayerSpec {
+  let paths: { of: Sky; lines: Path2D[]; road: Path2D[] } | null = null;
   return {
     id: "stars", depth: 0,
     draw(g, view) {
-      const now = sky(), scale = Math.min((view.width - 60) / now.width, 0.95), left = (view.width - now.width * scale) / 2;
+      const now = sky();
+      if (paths?.of !== now) paths = { of: now, lines: now.lines.map((line) => new Path2D(line.path)), road: now.road.map((leg) => new Path2D(leg)) };
+      const scale = Math.min((view.width - 60) / now.width, 0.95), left = (view.width - now.width * scale) / 2;
       g.save();
       g.translate(left, 24); g.scale(scale, 0.42);
       g.lineWidth = 3; g.lineCap = "round";
-      for (const line of now.lines) { g.strokeStyle = line.bright ? "rgba(255,210,87,.95)" : "rgba(200,190,255,.28)"; g.stroke(new Path2D(line.path)); }
+      now.lines.forEach((line, i) => { g.strokeStyle = line.bright ? "rgba(255,210,87,.95)" : "rgba(200,190,255,.28)"; g.stroke(paths!.lines[i]); });
       g.strokeStyle = "rgba(255,111,181,.8)"; g.lineWidth = 6;
-      for (const leg of now.road) g.stroke(new Path2D(leg));
+      for (const leg of paths.road) g.stroke(leg);
       g.restore();
       for (const star of now.stars) {
         const x = left + star.x * scale, y = 24 + star.y * 0.42, r = star.lit ? 6.5 : 3;
