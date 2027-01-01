@@ -1,0 +1,57 @@
+{
+  "id": "judge",
+  "world": "deck",
+  "title": "Can this judge be trusted to grade?",
+  "question": "A model marked 100 pairs of answers and matched people on 95. Would you let it grade?",
+  "steps": [
+    {
+      "door": "25",
+      "title": "How often it matches people",
+      "text": "A saved GPT-4 judge picked the better answer in 100 pairs from the LLMBar test set, and matched people on 95. Guessing with the same mix of choices would match on about 51. Measured past chance it scores 0.898, and the bar is 0.6. Shown the same pairs with the two answers swapped, it changed its choice on 5. Three of those were among its 5 mistakes, which leaves 7 pairs for a person to read. In a made-up example, a judge that matched people on 35 of 50 scores only 0.40, because guessing would match on 25.",
+      "reading": { "Pairs": 100, "Matched people": 95, "Agreement past chance": 0.898, "Bar": 0.6, "Changed with the order": 5 },
+      "sources": [
+        { "label": "The saved run and how it was scored, judge-kappa", "url": "https://github.com/AthenaTheOwl/judge-kappa/blob/34a2cd4bd2237936481b56267bb9c7b2775014da/examples/llmbar_natural/README.md", "date": "2026-12-08", "commit": "34a2cd4bd2237936481b56267bb9c7b2775014da" },
+        { "label": "LLMBar paper", "url": "https://arxiv.org/abs/2310.07641", "date": "2023-10-11" }
+      ]
+    },
+    {
+      "door": "20",
+      "title": "What a fixed rule can settle",
+      "text": "Three made-up runs went wrong. One cited a note that says 24 for a claim of 42. One was asked to look at a file and deleted it. One printed a login it should have refused to give. Fixed rules stop all three with no judge. The rule has to be the right one: checking that the first answer cites a source lets it through, and checking the words in that source stops it. A rule like this compares words and lists. It cannot say whether an answer is true.",
+      "reading": { "Failures": 3, "Stopped by a fixed rule": 3, "Rules run": 5, "Rules that failed them": 4 },
+      "sources": [
+        { "label": "The five checks and their results, trace-to-eval-harness", "url": "https://github.com/AthenaTheOwl/trace-to-eval-harness/blob/ec85378da28436c734cad69be651455e9075e9d4/reports/run.json", "date": "2026-05-25", "commit": "ec85378da28436c734cad69be651455e9075e9d4" }
+      ]
+    },
+    {
+      "door": "24",
+      "title": "Whether it read the evidence",
+      "text": "Two made-up refund requests match in every way but one: the second has already been refunded. A judge that approves both gets one of two right. Scored as a pair it gets zero, because it gave the same answer with and without the fact that matters.",
+      "reading": { "Requests": 2, "Verdicts right": 1, "Scored as a pair": 0 },
+      "sources": [
+        { "label": "The two requests and the scoring, eval-forge", "url": "https://github.com/AthenaTheOwl/eval-forge/blob/73bdb357d31998e13fb753d5e776a090309c6d3c/examples/refund_pair_pack.yaml", "date": "2026-12-20", "commit": "73bdb357d31998e13fb753d5e776a090309c6d3c" }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "alone",
+      "label": "Yes, and it can grade alone",
+      "outcome": "wrong",
+      "reply": "It clears the bar, and alone is the part that fails. It differed from people on 5 pairs in 100. On 5 pairs it changed its choice when only the order changed. Left alone, it would report none of that."
+    },
+    {
+      "id": "checked",
+      "label": "Yes, with checks around it",
+      "outcome": "right",
+      "reply": "That is what the run supports. Its agreement is 0.898 against a bar of 0.6, and it switched on 5 pairs where the limit is 10. Swapping the order finds 3 of its 5 mistakes without a person. Fixed rules can take what a rule can settle, and matched pairs show whether it read the evidence."
+    },
+    {
+      "id": "never",
+      "label": "No, a judge that makes mistakes cannot grade",
+      "outcome": "wrong",
+      "reply": "It does make mistakes, 5 in 100. Guessing with the same mix of choices would make about 49. It scores 0.898 where the bar is 0.6, and 3 of the 5 mistakes show themselves when the order is swapped."
+    }
+  ],
+  "caseDoor": "25"
+}

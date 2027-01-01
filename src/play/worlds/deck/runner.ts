@@ -69,13 +69,14 @@ export class Runner {
   board(): void {
     this.#ctx.sound.cue("open");
     const open = this.jobs.filter((job) => !this.progress(job).call);
-    this.#show(this.jobs.length === 1 ? "One question is open tonight" : "Questions open tonight", "Job board",
+    this.#show(open.length === 1 ? "One question is open tonight" : open.length ? "Questions open tonight" : "Every question has a call", "Job board",
       h("p", {}, "Each job has three stops. At each one you work a real set of figures. Then you make the call."),
       h("ul", { class: "deck-jobs" }, ...this.jobs.map((job) => {
         const now = this.progress(job), stop = nextStop(now);
         const label = now.call ? "Read your call again" : now.taken ? (stop < 0 ? "Make the call" : `Carry on at stop ${stop + 1}`) : "Take this job";
-        return h("li", {}, h("h3", {}, job.title), h("p", {}, job.question),
-          button(label, () => void (now.taken ? this.resume(job) : this.take(job)), job === open[0] ? "main pick" : "pick"));
+        const go = button(label, () => void (now.taken ? this.resume(job) : this.take(job)), job === open[0] ? "main pick" : "pick");
+        go.setAttribute("aria-label", `${label}: ${job.title}`);
+        return h("li", {}, h("h3", {}, job.title), h("p", {}, job.question), go);
       })));
     this.#ctx.changed();
   }
