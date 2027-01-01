@@ -15,7 +15,7 @@ export interface SourceRef { label: string; url: string; date: string; commit?: 
 // Sound
 export type SoundBus = "music" | "effects" | "voice";
 export type CueName =
-  | "step" | "open" | "close" | "choose" | "call" | "lit" | "turn" | "page" | "owl" | "error";
+  | "step" | "open" | "close" | "choose" | "call" | "lit" | "turn" | "lever" | "page" | "owl" | "error";
 export type SoundWorld = WorldId | "page";
 export type Intensity = 0 | 1 | 2 | 3 | 4;
 export type SoundState = "locked" | "running" | "muted" | "suspended";

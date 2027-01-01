@@ -1,4 +1,5 @@
 import type { CueName, WorldId } from "../contracts";
+import { lever } from "./clockwork";
 import { BELL, type Body, BOX, GLASS, type Kit, puff, strike, THUMB, tone } from "./synth";
 
 const BODY: Record<WorldId, Body> = { deck: GLASS, city: BOX, road: THUMB };
@@ -14,6 +15,7 @@ export function playCue(kit: Kit, name: CueName, world: WorldId, at: number): vo
   for (const [note, after] of NOTES[name] ?? []) strike(kit, { note, at: at + after, level: 0.09, body: BODY[world] });
   switch (name) {
     case "step": puff(kit, { at, attack: 0.003, fade: 0.05, level: 0.09, tune: world === "city" ? 900 : 420, q: 1.5 }); break;
+    case "lever": lever(kit, at); break;
     case "turn": for (const i of [0, 1, 2]) puff(kit, { at: at + i * 0.045, attack: 0.001, fade: 0.02, level: 0.2, tune: 2600, q: 7 }); break;
     case "page": puff(kit, { at, attack: 0.09, fade: 0.16, level: 0.1, tune: 1500, slide: 4200, q: 0.8 }); break;
     case "call": for (const note of [62, 69, 74]) strike(kit, { note, at, level: 0.07, body: BELL }); break;

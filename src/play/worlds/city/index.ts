@@ -1,4 +1,4 @@
-import type { Running, Stage, WorldModule } from "../../contracts";
+import type { Intensity, Running, Stage, WorldModule } from "../../contracts";
 import { createStage } from "../../engine";
 import { openBench } from "./bench";
 import { MACHINES } from "./machines";
@@ -19,7 +19,8 @@ const world: WorldModule = {
 
     // The latest call on each machine, read from the saved record, decides how its district turns.
     let calls = new Map<string, Outcome>(), opened = 0;
-    const read = () => {
+    const read = (restoring = false) => {
+      const previous = calls.size;
       calls = new Map(); const doors = new Set<string>();
       for (const e of state.read().log) {
         if (e.k === "call.made") {
@@ -29,8 +30,12 @@ const world: WorldModule = {
         if (e.k === "door.opened" && STREET.some((b) => b.door === e.door)) doors.add(e.door);
       }
       opened = doors.size;
+      // The first three parts stay on. Only a new fourth machine earns the one-loop flourish.
+      if (restoring || calls.size !== previous) {
+        ctx.sound.setIntensity(Math.min(restoring ? 3 : 4, calls.size) as Intensity);
+      }
     };
-    read();
+    read(true);
     let refreshScene: () => void = () => {};
     const unsubscribe = state.subscribe(() => { read(); refreshScene(); });
     const judged = (d: District) => { const b = machines.find((m) => m.district === d); return (b && calls.get(b.machine!)) ?? null; };
@@ -61,10 +66,7 @@ const world: WorldModule = {
           list.hidden = true;
           bench = openBench(host, {
             machine, copy, ctx, page: doorOf(copy.door)!.page,
-            onCall() {
-              ctx.sound.setIntensity(Math.min(4, calls.size) as 0 | 1 | 2 | 3 | 4);
-              return progress();
-            },
+            onCall: progress,
             onClose() {
               bench?.destroy();
               bench = null;
@@ -96,7 +98,7 @@ const world: WorldModule = {
       if (!machine || !copy || bench) return;
       stage.pause();
       host.querySelector<HTMLElement>(".stage")!.hidden = true;
-      bench = openBench(host, { machine, copy, page: doorOf(copy.door)?.page ?? `/doors/${copy.door}/`, ctx, onCall: () => { ctx.sound.setIntensity(Math.min(4, calls.size) as 0 | 1 | 2 | 3 | 4); return progress(); }, onClose: () => closeBench(label) });
+      bench = openBench(host, { machine, copy, page: doorOf(copy.door)?.page ?? `/doors/${copy.door}/`, ctx, onCall: progress, onClose: () => closeBench(label) });
     };
     const plainDoor = async (id: string) => {
       const door = doorOf(id); if (!door) return;

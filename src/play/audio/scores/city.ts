@@ -1,5 +1,6 @@
 import { BEAT } from "../clock";
-import { type Body, pluck, strike, thud, tone } from "../synth";
+import { clank, tick } from "../clockwork";
+import { type Body, pluck, puff, strike, thud, tone } from "../synth";
 import { CHORDS, each, ROOTS, swell, type Line, type Score } from "./shared";
 
 // Alternating hands, with three, three and two eighth notes between accents.
@@ -21,6 +22,11 @@ export const city: Score = {
     level: 1, room: 0.47,
     play(kit, bar) {
       swell(kit, bar, 0.019, 1.25);
+      // The escapement keeps straight eighths under the hammers' 3 + 3 + 2.
+      for (let i = 0; i < 8; i++) {
+        const high = i % 2 === 0;
+        tick(kit, bar.at + i * BEAT / 2, high, high ? 0.023 : 0.031, high ? -0.38 : 0.34);
+      }
       const root = ROOTS[bar.bar];
       tone(kit, { note: root, at: bar.at, seconds: BEAT * 2.6, level: 0.036,
         type: "triangle", attack: 0.27, release: 1.21 });
@@ -36,11 +42,24 @@ export const city: Score = {
   },
   pulse: {
     level: 0.76, room: 0.12,
-    play(kit, { at }) {
-      for (const beat of [0, 1.5, 3]) thud(kit, { at: at + beat * BEAT, note: 38, level: 0.135, fade: 0.24 });
-      for (const beat of [1, 2.5]) strike(kit, {
-        note: 74, at: at + beat * BEAT, level: 0.04, body: [[1, 1, 0.35], [2, 0.24, 0.21]], pan: -0.22,
-      });
+    play(kit, { at, count }) {
+      // The piston lands with each hammer. Its return stroke fits between them.
+      for (const beat of [0, 1.5, 3]) {
+        const hit = at + beat * BEAT;
+        thud(kit, { at: hit, note: 38, level: 0.135, fade: 0.24 });
+        clank(kit, hit + 0.024, beat === 0 ? 0.11 : 0.084, beat === 1.5 ? 0.26 : -0.18);
+      }
+      for (const beat of [1, 2.5]) {
+        const back = at + beat * BEAT;
+        strike(kit, { note: 74, at: back, level: 0.04, body: [[1, 1, 0.35], [2, 0.24, 0.21]], pan: -0.22 });
+        puff(kit, { at: back + 0.03, attack: 0.035, fade: 0.16, level: 0.075, tune: 1440, slide: 380, q: 2.8, pan: 0.3 });
+      }
+      // Wind the spring into alternate downbeats, leaving every eighth bar open.
+      if (count % 2 === 1 && count % 8 !== 7) {
+        for (const [i, beat] of [3.5, 3.68, 3.82, 3.92].entries()) {
+          tick(kit, at + beat * BEAT, i % 2 === 1, 0.06 + i * 0.012, -0.42 + i * 0.24);
+        }
+      }
     },
   },
   bass: {

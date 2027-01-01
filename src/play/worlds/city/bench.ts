@@ -76,7 +76,7 @@ export function openBench(host: HTMLElement, { machine, copy, page, ctx, onCall,
   const pull = () => {
     if (!Object.keys(values).every((k) => k !== "open" || values[k])) { panel("Nothing is open", ["Open at least one site, then pull the lever."], []); return; }
     lever.hidden = true;
-    ctx.sound.cue("turn"); run = told = time = 0;
+    ctx.sound.cue("lever"); run = told = time = 0;
     if (reduced) { run = 1; ask(); return; }
     phase = "run"; panel("It is running", ["Watch the machine."], [["Skip to the end", () => { run = 1; ask(); }]]); canvas.scrollIntoView({ block: "nearest" });
   };
