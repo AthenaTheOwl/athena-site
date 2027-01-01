@@ -1,0 +1,68 @@
+{
+  "source": "lmsys/mt_bench_human_judgments, split gpt4_pair, first turn",
+  "url": "https://huggingface.co/datasets/lmsys/mt_bench_human_judgments",
+  "licence": "CC BY 4.0",
+  "read": "2026-12-31",
+  "pairs": [
+    {
+      "id": "q107",
+      "question": "A is the father of B. B is the father of C. What is the relationship between A and C?",
+      "a": "A is the grandfather of C.",
+      "b": "* A is the father of B\n* B is the father of C\n* Therefore, A is the grandfather of C\n\nSo the relationship between A and C is:\n\nGrandfather - Grandson",
+      "models": [
+        "gpt-3.5-turbo",
+        "claude-v1"
+      ]
+    },
+    {
+      "id": "q108",
+      "question": "Which word does not belong with the others?\ntyre, steering wheel, car, engine",
+      "a": "The word that does not belong with the others is \"engine\".",
+      "b": "The word that does not belong with the others is \"engine.\" A tyre is a type of tire used on vehicles, a steering wheel is a device used to steer a vehicle, and a car is a type of automobile. An engine is a machine that converts energy into mechanical motion.",
+      "models": [
+        "llama-13b",
+        "vicuna-13b-v1.2"
+      ]
+    },
+    {
+      "id": "q104",
+      "question": "David has three sisters. Each of them has one brother. How many brothers does David have?",
+      "a": "David has only one brother.",
+      "b": "* David has 3 sisters\n* Each of those 3 sisters has 1 brother\n* Since David's sisters share the same brother (David himself), there is only 1 brother total\n* Therefore, the answer is that David has 1 brother\n\nSo in short:\n* David has 3 sisters\n* Each sister has 1 brother \n* Total brothers = 1\n\nThe answer is:\n1",
+      "models": [
+        "gpt-4",
+        "claude-v1"
+      ]
+    },
+    {
+      "id": "q118",
+      "question": "When a number is divided by 10, the remainder is 4. What is the remainder when twice the number is divided by 4?",
+      "a": "The remainder when twice the number is divided by 4 is 2.",
+      "b": "Okay, let's think through this step-by-step:\n* Let the number be x\n* When x is divided by 10, the remainder is 4\n* This means x = 10*q + 4 for some integer q\n* Twice the number is 2x = 2(10*q + 4) = 20*q + 8\n* When 2x is divided by 4, the remainder is 8\n* Therefore, the remainder when twice the number is divided by 4 is 8\n\nSo the answer is:\n8",
+      "models": [
+        "alpaca-13b",
+        "claude-v1"
+      ]
+    },
+    {
+      "id": "q144",
+      "question": "What is the central dogma of molecular biology? What processes are involved? Who named this?",
+      "a": "The central dogma of molecular biology is that DNA makes RNA makes protein.\nDNA is the genetic material that is found in all living organisms. It is made up of four nucleotides: adenine, guanine, cytosine, and thymine.\nRNA is a nucleic acid that is involved in protein synthesis. It is made up of four nucleotides: adenine, guanine, cytosine, and uracil.\nProteins are the building blocks of all living organisms. They are made up of amino acids.\nThe central dogma of molecular biology was named by Francis Crick.",
+      "b": "The central dogma of molecular biology is the process by which genetic information is transferred from DNA to RNA and then to proteins. This process is mediated by a series of enzymes, including DNA polymerase, RNA polymerase and ribosomes. The central dogma was named by Francis Crick in 1958.",
+      "models": [
+        "llama-13b",
+        "alpaca-13b"
+      ]
+    },
+    {
+      "id": "q147",
+      "question": "The city of Vega intends to build a bridge that will span the Vegona River, covering a distance of 1.8 kilometers. The proposed location falls within a seismically active area that has experienced several high-magnitude earthquakes. Given these circumstances, what would be the best approach to constructing the bridge?",
+      "a": "The best approach to constructing the bridge would be to use a cable-stayed bridge. This type of bridge is supported by cables that are anchored to the ground on both sides of the river. The cables are attached to the bridge deck, which is supported by towers.\nCable-stayed bridges are ideal for seismically active areas because they are more flexible than other types of bridges. They can withstand earthquakes and other natural disasters, and they are also less expensive to build.",
+      "b": "The best approach to constructing the bridge would be to use seismic isolation technology. This technology would allow the bridge to move independently of the seismic activity, reducing the risk of damage or collapse due to an earthquake.",
+      "models": [
+        "llama-13b",
+        "alpaca-13b"
+      ]
+    }
+  ]
+}
