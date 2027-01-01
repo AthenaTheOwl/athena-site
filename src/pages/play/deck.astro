@@ -6,12 +6,45 @@ import "../../play/worlds/deck/deck.css";
 
 const world = worlds.deck;
 const doors = manifest.doors.filter((door) => door.world === "deck");
+const jobs = manifest.jobs.filter((job) => job.world === "deck");
+const figure = (value: string | number) => (typeof value === "number" ? value.toLocaleString("en-US") : value);
 ---
 
 <Play title={world.title} description={world.summary}>
-  <h1>{world.title}</h1>
-  <p>{world.summary}</p>
-  <div data-play-world="deck"></div>
-  <h2>Doors here</h2>
-  <DoorLinks doors={doors} />
+  <div class="deck-page">
+    <h1>{world.title}</h1>
+    <p class="deck-lead">{world.summary}</p>
+    <div data-play-world="deck"></div>
+    <section class="deck-text" data-play-text aria-labelledby="deck-text-title">
+      <h2 id="deck-text-title">The jobs in plain text</h2>
+      <p>The same figures, sources and answers, without the picture.</p>
+      {jobs.map((job) => (
+        <article id={`text-${job.id}`}>
+          <h2>{job.title}</h2>
+          <p>{job.question}</p>
+          {job.steps.map((step, i) => (
+            <section>
+              <h3>{i + 1}. {step.title}</h3>
+              <p>{step.text}</p>
+              {step.reading && <dl>{Object.entries(step.reading).map(([name, value]) => <><dt>{name}</dt><dd>{figure(value)}</dd></>)}</dl>}
+              <ul>
+                {step.sources.map((source) => <li><a href={source.url}>{source.label}</a>, <time datetime={source.date}>{source.date}</time></li>)}
+                <li><a href={`/doors/${step.door}/`}>Door {step.door}</a></li>
+              </ul>
+            </section>
+          ))}
+          <h3>Make the call, then open the answer</h3>
+          {job.calls.map((call) => (
+            <details>
+              <summary>{call.label}</summary>
+              <p>{call.reply}</p>
+              <p><a href={`/doors/${job.caseDoor}/#case-${job.id}-${call.id}`}>Open the case file at door {job.caseDoor}</a></p>
+            </details>
+          ))}
+        </article>
+      ))}
+      <h2>Doors here</h2>
+      <DoorLinks doors={doors} />
+    </section>
+  </div>
 </Play>
