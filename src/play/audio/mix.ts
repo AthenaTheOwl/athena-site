@@ -12,9 +12,9 @@ const IDLE_SECONDS = 180;
 // Measured balance of the synthesized beds and additional parts at unity bus gain, in dB.
 // Recorded sets are mastered separately, so keep their manifest gains.
 const TRIM = {
-  deck: { bed: 10, parts: 1 },
-  city: { bed: 10.5, parts: 2 },
-  road: { bed: 14, parts: 6 },
+  deck: { bed: 10.7, parts: 1 },
+  city: { bed: 10.1, parts: 2 },
+  road: { bed: 10.9, parts: 6 },
 };
 const PAGE = { level: 0.45, cutoff: 1400 };
 const OPEN = { level: 1, cutoff: 18000 };
@@ -64,7 +64,7 @@ export class Mix {
     this.noise = makeNoise(ctx);
     this.#in = ctx.createGain();
     this.#room = ctx.createConvolver();
-    this.#room.buffer = makeRoom(ctx);
+    this.#room.buffer = makeRoom(ctx, 3.8);
     const filter = ctx.createBiquadFilter(), page = ctx.createGain(), duck = ctx.createGain();
     this.#in.connect(filter);
     this.#room.connect(filter);

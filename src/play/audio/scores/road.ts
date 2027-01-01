@@ -1,49 +1,64 @@
 import { BAR, BEAT } from "../clock";
-import { air, drone, strike, THUMB, thud, tone } from "../synth";
-import { CHORDS, each, ROOTS, type Line, type Score } from "./shared";
+import { pluck, thud, tone } from "../synth";
+import { CHORDS, each, ROOTS, swell, type Line, type Score } from "./shared";
 
-/** The quiet theme. It belongs to the bed, so the road has a tune even with no job open. */
+// A high, sustained call crosses a bar line. Let the lower voice answer in the gaps.
 export const line: Line = [
-  [0, 0, 62, 1.5], [0, 2, 65, 1], [0, 3, 67, 1], [1, 0, 69, 3],
-  [2, 0, 70, 1.5], [2, 2, 69, 1], [2, 3, 65, 1], [3, 0, 62, 3],
-  [4, 0, 67, 1.5], [4, 2, 65, 1], [4, 3, 62, 1], [5, 0, 58, 3],
-  [6, 0, 60, 1.5], [6, 2, 64, 1], [6, 3, 67, 1], [7, 0, 64, 3],
+  [0, 0, 69, 2.75], [0, 3, 76, 1], [1, 0, 74, 3],
+  [2, 0, 72, 2.75], [2, 3, 65, 1], [3, 0, 70, 3],
+  [4, 0, 67, 2.75], [4, 3, 74, 1], [5, 0, 77, 3],
+  [6, 0, 76, 2.75], [6, 3, 72, 1], [7, 0, 69, 3],
 ];
 export const answer: Line = [
-  [1, 1, 77, 1], [1, 2, 76, 2], [3, 1, 74, 1], [3, 2, 72, 2], [5, 1, 70, 1], [5, 2, 74, 2], [7, 1, 72, 1], [7, 2, 69, 2],
+  [1, 1.5, 65, 1], [1, 2.75, 64, 1], [3, 1.5, 62, 2],
+  [5, 1.5, 58, 1], [5, 2.75, 62, 1], [7, 1.5, 60, 2],
 ];
 
-/** The quietest level: wind, a low fifth and a small plucked tune. */
 export const road: Score = {
   bed: {
-    level: 1, room: 0.45,
-    hold: (kit, at) => [
-      ...air(kit, at, { low: 180, high: 700, level: 0.022, swell: 0.6, rate: 0.05 }),
-      ...drone(kit, at, { note: 38, level: 0.014, type: "triangle", cutoff: 300 }),
-    ],
+    level: 1, room: 0.8,
     play(kit, bar) {
-      each(line, bar, (note, at) => strike(kit, { note, at, level: 0.05, body: THUMB, pan: 0.1 }));
-      CHORDS[bar.bar].slice(0, 3).forEach((note, i) => tone(kit, {
-        note, at: bar.at, seconds: BAR * 0.8, level: 0.012, type: "triangle", attack: 1.3, release: 1.5, pan: i * 0.4 - 0.4,
-      }));
+      swell(kit, bar, 0.0135, 1.38);
+      tone(kit, { note: ROOTS[bar.bar], at: bar.at, seconds: BEAT * 2.7, level: 0.022,
+        attack: 0.75, release: 1.75 });
+      each(line, bar, (note, at, seconds) => {
+        const attack = Math.min(0.68, seconds * 0.44);
+        tone(kit, { note, at, seconds, level: 0.019, attack, release: 1.84, pan: -0.23 });
+        tone(kit, { note, at: at + 0.055, seconds, level: 0.009, attack, release: 2.2,
+          type: "triangle", detune: 5, cutoff: 1150, pan: 0.45 });
+        if (seconds > BEAT) tone(kit, { note: note + 12, at: at + 0.35, seconds: 1.46,
+          level: 0.0038, attack: 1.16, release: 2.15, pan: 0.61, detune: -5 });
+      });
     },
   },
   pulse: {
-    level: 0.68, room: 0.2,
-    play(kit, { at }) { for (const beat of [0, 0.5, 2]) thud(kit, { at: at + beat * BEAT, level: beat === 0.5 ? 0.05 : 0.1, note: 36, fade: 0.4 }); },
+    level: 0.91, room: 0.17,
+    play(kit, { at }) {
+      for (const beat of [0, 0.75, 2.5]) thud(kit, {
+        at: at + beat * BEAT, level: beat === 0.75 ? 0.035 : 0.075, note: 33, fade: 0.44,
+      });
+    },
   },
   bass: {
-    level: 0.80, room: 0.15,
-    play: (kit, { bar, at }) => tone(kit, { note: ROOTS[bar], at, seconds: BAR * 0.85, level: 0.055, type: "sawtooth", cutoff: 260, attack: 0.5, release: 0.6 }),
+    level: 0.96, room: 0.08,
+    play: (kit, { bar, at }) => tone(kit, {
+      note: ROOTS[bar], at, seconds: BAR * 0.76, level: 0.045, type: "triangle",
+      cutoff: 190, attack: 0.62, release: 0.85, detune: -4,
+    }),
   },
   melody: {
-    level: 2.34, room: 0.6,
-    play: (kit, bar) => each(answer, bar, (note, at, seconds) => tone(kit, { note, at, seconds, level: 0.024, attack: 0.12, release: 0.5, pan: -0.3 })),
+    level: 2.75, room: 0.7,
+    play: (kit, bar) => each(answer, bar, (note, at, seconds) => pluck(kit, {
+      note, at, level: 0.078, decay: seconds + 1.6, color: 2.6, pan: -0.37,
+    })),
   },
   lift: {
-    level: 1.64, room: 0.6,
+    level: 1.34, room: 0.85,
     play(kit, { bar, at }) {
-      CHORDS[bar].forEach((note, i) => tone(kit, { note: note + 12, at, seconds: BAR * 0.8, level: 0.012, type: "triangle", attack: 0.9, release: 1.2, pan: i * 0.4 - 0.6 }));
+      CHORDS[bar].slice(1).forEach((note, i) => tone(kit, {
+        note: note + 12, at: at + i * BEAT, seconds: 1.35, level: 0.013, attack: 0.8,
+        release: 2, pan: i * 0.56 - 0.56, detune: i * 4 - 3,
+      }));
     },
   },
 };

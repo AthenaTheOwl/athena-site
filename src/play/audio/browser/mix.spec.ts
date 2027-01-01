@@ -14,6 +14,35 @@ test.beforeEach(async ({ page }) => {
 /** Target loudness of the bed and the change in the mix from adding each part. */
 const aim = { deck: [-19, -28, -27, -26, -28], city: [-19, -29, -27, -27, -28], road: [-19.5, -28, -27, -26, -28] };
 for (const world of worlds) {
+  test(`${world}: the idle score keeps a quiet high end behind the narrator`, async ({ page }) => {
+    // Relative energy catches a returning wash of rain even if the master is turned down.
+    // Measure only the bed. The narrator and the short effects have their own bright sounds.
+    const ratio = await page.evaluate(async (world) => {
+      const { render, LOOP, RATE } = window.lab;
+      const bed = await render(LOOP, (mix, at) => at(0, (now) => mix.setWorld(world, now)));
+      const ctx = new OfflineAudioContext(2, bed.length, RATE);
+      const source = ctx.createBufferSource();
+      source.buffer = bed;
+      const above = ctx.createBiquadFilter();
+      above.type = "highpass";
+      above.frequency.value = 3000;
+      above.Q.value = -3;
+      source.connect(above).connect(ctx.destination);
+      source.start();
+      const power = (audio: AudioBuffer) => {
+        let sum = 0;
+        for (let c = 0; c < audio.numberOfChannels; c++) {
+          const samples = audio.getChannelData(c);
+          for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+        }
+        return sum;
+      };
+      return 10 * Math.log10(power(await ctx.startRendering()) / power(bed));
+    }, world);
+    console.log(world, "high-pass energy relative to bed, dB", ratio);
+    expect(ratio).toBeLessThan(-24);
+  });
+
   test(`${world}: each layer can be heard and nothing clips`, async ({ page }, info) => {
     const { layers, whole }: { layers: Reading[]; whole: Reading } = await page.evaluate(async (world) => {
       const { render, measure, BAR } = window.lab;
