@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: "tests-web",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? "github" : "line",
+  reporter: process.env.CI ? [["github"], ["list"]] : "line",
   use: { baseURL: `http://localhost:${port}` },
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
