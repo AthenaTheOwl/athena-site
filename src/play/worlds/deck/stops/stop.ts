@@ -1,6 +1,7 @@
 import type { CueName, Figures, Motion } from "../../../contracts";
 
 export interface StopContext {
+  next: string;
   motion: Motion;
   /** Ends when the panel closes or the page changes. */
   signal: AbortSignal;
@@ -32,7 +33,8 @@ export const button = (label: string, act: () => void, kind = ""): HTMLButtonEle
   h("button", { type: "button", class: `deck-button ${kind}`.trim(), onclick: act }, label);
 
 /** The button that ends a stop. */
-export const logButton = (act: () => void): HTMLElement => h("div", { class: "deck-log" }, button("Log this reading", act, "main"));
+export const logButton = (next: string, act: () => void): HTMLElement =>
+  h("div", { class: "deck-log" }, button("Log this reading", act, "main"), h("span", {}, "Next → " + next));
 
 const SVG = "http://www.w3.org/2000/svg";
 export function svg(tag: string, props: Record<string, string | number> = {}, ...children: Node[]): SVGElement {

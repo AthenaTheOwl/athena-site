@@ -55,10 +55,3 @@ export function stamp(g: G, key: string, size: number, x: number, y: number, ang
   }
   g.save(); g.translate(x, y); if (angle) g.rotate(angle); g.drawImage(sheet, -size / 2, -size / 2, size, size); g.restore();
 }
-/** Where a gear stands after some seconds. A slipping gear winds forward and drops back, so it never gets round. */
-export function turning(time: number, state: "smooth" | "slips" | "stopped", speed = 1): number {
-  if (state === "stopped") return 0;
-  if (state === "smooth") return time * speed;
-  const beat = (time * 0.9) % 1;
-  return (beat < 0.7 ? beat / 0.7 : 1 - (beat - 0.7) / 0.3) * 0.35 * speed;
-}

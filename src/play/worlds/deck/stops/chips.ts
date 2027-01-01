@@ -8,7 +8,7 @@ const stop: Stop = {
     const tried: string[] = [];
     const heading = h("h3", { tabindex: -1 }, "Who leads now");
     const bars = h("ol", { class: "deck-rank" });
-    const said = h("p", { class: "deck-said" }, "Nobody has been taken off yet.");
+    const said = h("p", { class: "deck-said" }, "All suppliers are on the map.");
     const draw = (removed: string | null) => {
       const list = rank(removed ? [removed] : []).slice(0, 6);
       bars.replaceChildren(...list.map(({ name, score }, i) => h("li", i ? {} : { class: "first" },
@@ -18,7 +18,7 @@ const stop: Stop = {
       return list;
     };
     draw(null);
-    const log = logButton(() => ctx.log({
+    const log = logButton(ctx.next, () => ctx.log({
       "Taken off the map": tried.map(nameOf).join(", "), "Changed who leads": tried.includes("tsmc") ? "TSMC" : "none tried",
     }));
     log.hidden = true;
@@ -38,10 +38,10 @@ const stop: Stop = {
     } }, nameOf(id)));
     const picks = new Map(OFFERED.map((id, i) => [id as string, options[i]!]));
     host.append(
-      h("p", {}, `Megawatts need chips to feed. This map links ${companies.length} companies with ${links.length} supply ties and scores how hard each one is to route around. Take one company off. Which removal changes who leads?`),
+      h("p", {}, "Pick a supplier to take it off the map. The hardest company to replace ranks first. Can you change who leads?"),
       h("div", { class: "deck-options", role: "group", "aria-label": "Take one company off the map" }, ...options),
-      heading, bars, said,
-      h("p", { class: "deck-limit" }, `The top name always reads 100. The score is a rule of thumb over a hand-built map, and it does not count orders. Main sources were checked through ${dateWords(checkedThrough)}.`),
+      said, heading, bars,
+      h("p", { class: "deck-limit" }, `Scores compare ${companies.length} companies across ${links.length} supply ties. The leader scores 100. These scores tell us nothing about order volume. Main sources were checked through ${dateWords(checkedThrough)}.`),
       log,
     );
   },

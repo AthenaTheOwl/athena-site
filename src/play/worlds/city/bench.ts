@@ -1,7 +1,8 @@
 // The workbench: set the dials, run the machine, make a call, hear why. All words and controls are HTML.
 import type { Confidence, MachineCopy, Running, WorldContext } from "../../contracts";
 import { caseSection } from "../../cases";
-import { box, gear, INK, turning, type G } from "./brass";
+import { box, gear, INK, type G } from "./brass";
+import { cityBeat, turning } from "./motion";
 import { startValues, type Control, type Machine, type Values, type Verdict } from "./machines";
 
 const SURE: [Confidence, string][] = [[1, "Not sure"], [2, "Fairly sure"], [3, "Sure"]];
@@ -39,10 +40,11 @@ export function openBench(host: HTMLElement, { machine, copy, page, ctx, onCall,
     const wash = g.createLinearGradient(0, 0, 0, h); wash.addColorStop(0, "#0c3a40"); wash.addColorStop(1, "#1d6260");
     g.fillStyle = wash; g.fillRect(0, 0, w, h);
     g.save(); g.globalAlpha = 0.14;
-    const a = turning(time, phase === "run" ? "smooth" : "stopped", 0.4);
-    gear(g, 40, 40, 110, 26, a, INK.brass, INK.enamel, 6); gear(g, w - 60, h - 40, 140, 32, -a * 0.8, INK.brass, INK.enamel, 8);
+    const beat = phase === "set" ? 0 : cityBeat(ctx.sound, time, reduced);
+    gear(g, 40, 40, 110, 26, turning(beat, 26), INK.brass, INK.enamel, 6);
+    gear(g, w - 60, h - 40, 140, 32, -turning(beat, 32), INK.brass, INK.enamel, 8);
     g.restore();
-    g.save(); machine.draw(g, values, { w, h, time, run, told }); g.restore();
+    g.save(); machine.draw(g, values, { w, h, beat, run, told }); g.restore();
     box(g, 1.5, 1.5, w - 3, h - 3, 6); g.strokeStyle = INK.brass; g.lineWidth = 3; g.stroke();
   };
   const resize = () => {

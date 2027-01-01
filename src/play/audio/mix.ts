@@ -1,5 +1,5 @@
 import type { Intensity, SoundWorld, WorldId } from "../contracts";
-import { BAR, barTime, LOOP, nextBar } from "./clock";
+import { BAR, barTime, BEAT, LOOP, nextBar } from "./clock";
 import { Fader } from "./fader";
 import { FileLayer, type LayerSource, SynthLayer } from "./layers";
 import { LAYERS, type LayerName, SCORES } from "./scores";
@@ -75,6 +75,10 @@ export class Mix {
 
   /** The level whose music is playing. Ordinary pages keep the last one. */
   get music(): WorldId { return this.#music; }
+  /** Share the actual start of the score and stems, including the initial scheduling lead. */
+  beatAt(now: number): number | null {
+    return this.#playing.size ? Math.max(0, (now - this.#origin) / BEAT) : null;
+  }
   /** The layers that are on, such as "deck/score/bed" or "deck/file/bed". */
   get layers(): string[] { return [...this.#playing].filter(([, p]) => p.on).map(([id]) => id); }
 

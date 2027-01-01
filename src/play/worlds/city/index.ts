@@ -1,6 +1,7 @@
 import type { Intensity, Running, Stage, WorldModule } from "../../contracts";
 import { createStage } from "../../engine";
 import { openBench } from "./bench";
+import { loadClockwork } from "./clockface";
 import { MACHINES } from "./machines";
 import type { Outcome } from "./model";
 import { STREET, WALK, WIDTH, type District } from "./plan";
@@ -112,7 +113,7 @@ const world: WorldModule = {
     });
     const stage: Stage = createStage(host, {
       width: WIDTH, start: 300, speed: 420, groundAt: () => WALK, spots,
-      layers: streetLayers({ judged, lamps: () => opened + 1, near: () => { const s = spots.find((p) => Math.abs(p.x - stage.walker.x) <= p.reach); return s?.id ?? null; } }),
+      layers: streetLayers({ sound: ctx.sound, judged, lamps: () => opened + 1, near: () => { const s = spots.find((p) => Math.abs(p.x - stage.walker.x) <= p.reach); return s?.id ?? null; } }),
       drawWalker: keeper,
       update(dt) { if (stage.walker.moving) wound = Math.max(0, wound - dt / SPRING); },
       owl: {
@@ -129,6 +130,7 @@ const world: WorldModule = {
     }, ctx);
 
     refreshScene = () => stage.invalidate();
+    loadClockwork(refreshScene, ctx.signal);
     const wanted = machines.find((b) => b.machine === ctx.job || b.door === ctx.job);
     if (wanted) use(wanted.machine!, spots.find((s) => s.id === wanted.door)!.label);
     return {

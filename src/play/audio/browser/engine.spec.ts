@@ -16,10 +16,12 @@ const plain = "window.engine = new lab.SoundEngine(); engine.setWorld('deck')";
 test("is silent and makes no audio context before a gesture, then plays", async ({ page }) => {
   await open(page, `${plain}; engine.setIntensity(2); engine.cue("open"); engine.setVolume(0.5); engine.setMuted(true); engine.setMuted(false)`);
   expect(await state(page)).toBe("locked");
+  expect(await page.evaluate(() => window.engine.beat)).toBeNull();
   expect(await page.evaluate(() => window.lab.contexts.length)).toBe(0);
   await page.click("#start");
   await expect.poll(() => state(page)).toBe("running");
   await expect.poll(() => level(page)).toBeGreaterThan(0.001);
+  await expect.poll(() => page.evaluate(() => window.engine.beat)).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.lab.contexts.length)).toBe(1);
 });
 
@@ -204,6 +206,24 @@ test("a clip stopped while it is still loading is never heard", async ({ page })
   await page.evaluate("{ const done = engine.say('long', stopper.signal); stopper.abort(); done }");
   await page.evaluate("engine.say('long', stopper.signal)");
   expect(await heard(page)).toEqual([]);
+});
+
+test("music phase follows the actual start across loops, world changes and intensity changes", async ({ page }) => {
+  await page.goto(harness);
+  await page.waitForFunction(() => window.lab);
+  const beats = await page.evaluate(() => {
+    const { RATE, Mix, BAR } = window.lab;
+    const ctx = new OfflineAudioContext(2, RATE, RATE), mix = new Mix(ctx, ctx.destination, () => []);
+    const empty = mix.beatAt(0);
+    mix.setWorld("city", 1);
+    const early = mix.beatAt(1.02);
+    mix.setIntensity(2, 2);
+    mix.setWorld("page", 4);
+    mix.setWorld("city", 7);
+    return [empty, early, mix.beatAt(1.05 + BAR * 8.125)];
+  });
+  expect(beats.slice(0, 2)).toEqual([null, 0]);
+  expect(beats[2]).toBeCloseTo(32.5);
 });
 
 test("idle music drops to the bed and activity restores the requested intensity", async ({ page }) => {

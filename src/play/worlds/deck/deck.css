@@ -5,21 +5,55 @@
   --deck-type: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Avenir Next Condensed", ui-sans-serif, sans-serif;
   color: var(--deck-text); }
 .deck-page > h1 { font-family: var(--deck-type); font-weight: 600; margin: 0.25rem 0; }
-.deck-page > .deck-lead { margin: 0 0 1rem; max-width: 46rem; }
+.deck-page > .deck-lead { margin: 0 0 1rem; max-width: 65rem; }
 body.play:has(.deck-page) { background: #0d0926; }
 
-.deck-room { position: relative; }
-.deck .stage-frame { aspect-ratio: auto; height: clamp(30rem, 74svh, 50rem); max-height: none; background: #0d0926; border-radius: 0; }
+.deck { --room: clamp(31rem, 100svh - 18rem, 46rem); }
+.deck-room { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.deck.has-panel:not(.no-scene) .deck-room { grid-template-columns: minmax(0, 1fr) clamp(28rem, 43%, 40rem); }
+.deck .deck-scene, .deck-panel { min-width: 0; }
+.deck.has-panel .stage-places, .deck:not(.no-scene) .deck-board { display: none; }
+.deck-path { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; margin: 0 0 0.85rem; list-style: none;
+  font: 600 1.1rem/1.25 var(--deck-type); }
+.deck-path:empty { display: none; }
+.deck-path li { display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.9rem;
+  border-block: 1px solid #48416a; color: #d4cfea; background: #161132; }
+.deck-path li + li { border-left: 1px solid #48416a; }
+.deck-path small { display: block; color: var(--deck-dim); font: 600 0.77rem/1.4 var(--deck-type); text-transform: uppercase; letter-spacing: 0.08em; }
+.deck-marker { display: grid; place-items: center; min-width: 2rem; height: 2rem; font-variant-numeric: tabular-nums;
+  border: 1px solid #7c74a6; border-radius: 50%; }
+.deck-path .saved .deck-marker { color: #06211f; background: var(--deck-cyan); border-color: var(--deck-cyan); }
+.deck-path li[aria-current] { background: #302249; border-bottom: 3px solid var(--deck-amber); padding-bottom: calc(0.65rem - 2px); }
+.deck-path li[aria-current] small { color: var(--deck-amber); }
+.deck-path li[aria-current] .deck-marker { border-color: var(--deck-amber); background: var(--deck-amber); color: #301804; }
+.deck .stage-frame { aspect-ratio: auto; height: var(--room); max-height: none; background: #0d0926; border-radius: 0; }
 .deck .stage-prompt { font-family: var(--deck-type); }
 .deck .has-panel .stage-prompt, .deck.has-panel .stage-prompt { visibility: hidden; }
 .deck .stage button, .deck-button { font: 600 1.0625rem/1.25 var(--deck-type); }
 .deck-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
-.deck-tools { margin-top: 0.5rem; }
+.deck-tools { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.deck-panel .deck-guide { margin-top: 0.85rem; color: var(--deck-dim); }
+.deck-panel .deck-brief { border-left: 3px solid var(--deck-amber); padding-left: 0.85rem; color: #f9dfb6; }
+.deck-panel .deck-jobs p { margin-bottom: 1.25rem; }
+.deck-panel:has(.deck-jobs, .deck-transit) { align-content: center; }
+.deck-panel .deck-transit h2 { color: var(--deck-amber); }
+.deck .deck-date summary, .deck-readings summary { display: flex; align-items: center; min-height: 44px; color: var(--deck-cyan); cursor: pointer; }
+.deck .deck-date summary::before, .deck-readings summary::before { content: "+"; margin-right: .6rem; }
+.deck .deck-date[open] summary::before, .deck-readings details[open] summary::before { content: "−"; }
+.deck-readings summary { line-height: 1.35; color: var(--deck-text); }
+.deck-readings summary strong, .deck-readings summary::before { color: var(--deck-cyan); }
+.deck-readings summary:hover strong { text-decoration: underline; }
+.deck-readings .deck-button { margin-block: 0.4rem; }
+.deck-jobs .deck-guide { display: inline-block; margin-left: 0.75rem; }
+.deck .deck-jobs .deck-brief { margin-block: 0.65rem 0; }
+.deck-panel .deck-jobs p:first-child { margin-bottom: 0.6rem; }
+.deck-panel:has(.deck-jobs) h2:focus-visible { outline: none; }
+.deck-panel .deck-said { margin-block: 0.85rem; }
 
-.deck-panel { position: absolute; z-index: 2; top: 1rem; right: 1rem; width: min(40rem, 45%); max-height: calc(clamp(30rem, 74svh, 50rem) - 2rem); overflow: auto; box-sizing: border-box; padding: 1.1rem 1.35rem 1.35rem;
-  background: var(--deck-panel); border-left: 4px solid var(--deck-cyan); scrollbar-color: var(--deck-line) transparent; overscroll-behavior: contain; }
+.deck-panel { position: relative; max-height: var(--room); overflow: auto; box-sizing: border-box; padding: 1.1rem 1.35rem 1.35rem;
+  background: linear-gradient(145deg, #21194c, var(--deck-panel) 55%); border-left: 3px solid var(--deck-cyan); scrollbar-color: var(--deck-line) transparent; overscroll-behavior: contain; }
 .deck-panel[hidden] { display: none; }
-.deck.no-scene .deck-panel { position: static; width: auto; max-width: 48rem; max-height: none; overflow: visible; }
+.deck.no-scene .deck-panel { position: static; width: auto; max-width: 58rem; max-height: none; overflow: visible; }
 .deck-panel header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
 .deck-panel header .deck-button { flex: none; }
 .deck-panel h2 { margin: 0 0 0.6rem; font: 600 1.6rem/1.15 var(--deck-type); text-wrap: balance; }
@@ -41,7 +75,7 @@ body.play:has(.deck-page) { background: #0d0926; }
 .deck-button[hidden] { display: none; }
 .deck-bench .deck-button.main { margin-top: 0.75rem; }
 /* Keeps the way on in sight while the evidence above it scrolls. */
-.deck-log { position: sticky; bottom: -1.35rem; margin: 0 -0.2rem; padding: 0 0.2rem 0.9rem; background: var(--deck-panel); border-top: 1px solid var(--deck-line); }
+.deck-log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; color: var(--deck-dim); position: sticky; bottom: -1.35rem; margin: 0 -0.2rem; padding: 0 0.2rem 0.9rem; background: var(--deck-panel); border-top: 1px solid var(--deck-line); }
 .deck-log[hidden] { display: none; }
 
 .deck-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
@@ -97,7 +131,7 @@ body.play:has(.deck-page) { background: #0d0926; }
 .deck-readings dt { color: var(--deck-dim); }
 .deck-readings dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .deck-sources { margin-top: 1.4rem; padding-top: 0.2rem; border-top: 1px solid var(--deck-line); }
-.deck-sources h3 { font-size: 1.0625rem; }
+.deck-sources summary { color: var(--deck-cyan); cursor: pointer; min-height: 44px; line-height: 44px; }
 .deck-sources ul, .deck-lit { margin: 0; padding-left: 1.1rem; }
 .deck-sources li, .deck-lit li { margin: 0.25rem 0; }
 
@@ -108,13 +142,37 @@ body.play:has(.deck-page) { background: #0d0926; }
 .deck-text summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 
 @media (max-width: 60rem), (orientation: portrait) {
+  .deck.has-panel:not(.no-scene) .deck-room { grid-template-columns: minmax(0, 1fr); }
   .deck .stage-frame { height: 46svh; }
+  .deck.has-panel .stage-frame { height: clamp(11rem, 57vw, 32svh); }
+  .deck-path { font-size: 1rem; }
+  .deck-path li { gap: 0.5rem; padding-inline: 0.5rem; }
   .deck-panel { position: static; width: auto; max-height: none; overflow: visible; margin-top: 0.75rem; }
   .deck-log { position: static; border: 0; }
-  .deck.has-panel .stage-places { display: none; }
+  .deck-panel { scroll-margin-top: min(6rem, 12svh); }
+  .deck-panel > header { gap: 0.35rem; }
+}
+@media (max-width: 46rem) {
+  .deck-path { grid-template-columns: repeat(2, 1fr); font-size: 0.95rem; }
+  .deck-path .deck-marker { min-width: 1.6rem; height: 1.6rem; }
+  .deck-path small { letter-spacing: 0.035em; font-size: 0.69rem; }
+  .deck-path li:nth-child(odd) { border-left: none; }
+  .deck-path li { padding-block: 0.45rem; }
+  .deck-path li[aria-current] { padding-bottom: calc(0.45rem - 2px); }
 }
 @media (max-width: 30rem) {
-  .deck-panel { padding: 0.9rem 1rem 1.1rem; }
+  .deck-panel { padding: 0.9rem 1rem 1.1rem; font-size: 1rem; line-height: 1.45; }
+  .deck-page > h1 { font-size: 1.5rem; }
+  .play main:has(.deck-page) { padding: 0.1rem 0.8rem 6rem; }
+  .deck-page > .deck-lead { font-size: 1rem; line-height: 1.35; margin-bottom: 0.65rem; }
+  .deck-jobs .deck-guide { margin: 0.6rem 0; display: block; }
+  .deck.has-panel .stage-frame { height: clamp(9rem, 50vw, 25svh); }
+  .deck-path { margin-bottom: 0.45rem; }
+  .deck .deck-panel { margin-top: 0.45rem; }
+  .deck-panel h2 { font-size: 1.35rem; }
+  .deck-bench .deck-options button { padding-inline: 0.6rem; }
+  .deck-tools, .deck-scene, .deck-panel { scroll-margin-bottom: 5rem; }
+  .deck-panel :is(button, input, a, summary) { scroll-margin-block: 1rem 5rem; }
   .deck-rank li { grid-template-columns: 7.6rem 1fr 2.1rem; }
   .deck-text dl { grid-template-columns: 1fr; gap: 0; }
   .deck-text dd { margin-bottom: 0.4rem; }

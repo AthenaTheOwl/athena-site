@@ -19,6 +19,9 @@
 .road-places { columns: 24rem; padding-left: 1.2rem; }
 .road-places li { break-inside: avoid; margin-bottom: 0.9rem; }
 @media (orientation: portrait) and (max-width: 48rem) { .road-scene .stage-frame { max-width: none; max-height: none; } }
+@media (max-width: 48rem) {
+  .road-scene .stage-prompt { box-sizing: border-box; width: max-content; max-width: calc(100% - 1rem); text-align: center; font-size: .875rem; bottom: .5rem; }
+}
 @media (max-width: 40rem) { .road-caption { grid-template-columns: 1fr; } .road-places { padding-left: 0; list-style: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .road-enter .stage-frame canvas { animation: road-enter 0.5s ease-out; }

@@ -1,11 +1,14 @@
 import type { DoorId, Job, LayerSpec, Manifest, SceneSpec, View, Walker } from "../../contracts";
 
-// The rooftop, drawn in code. Anything that does not move is painted once to its own canvas.
+import { stations } from "./brief";
+import relay from "./art/relay.webp?url";
+import uplink from "./art/uplink.webp?url";
+import cooler from "./art/cooler.webp?url";
 
 const GROUND = 724;
 const GAP = 560;
 const EDGE = 620;
-const C = { night: "#0d0926", far: "#1b1547", mid: "#150f38", deck: "#1a1440", line: "#4b3f96", text: "#efecfa", cyan: "#35e8d8", rose: "#ff5c9c", amber: "#ffb347", violet: "#9d7bff" };
+const C = { night: "#070f23", far: "#163654", mid: "#0b203e", deck: "#12253e", line: "#4b3f96", text: "#efecfa", cyan: "#35e8d8", rose: "#ff5c9c", amber: "#ffb347", violet: "#9d7bff" };
 const FONT = '"Bahnschrift", "DIN Alternate", "Roboto Condensed", "Avenir Next Condensed", sans-serif';
 
 export interface Place { id: string; x: number; label: string; door?: DoorId }
@@ -19,7 +22,7 @@ export function placesFor(jobs: readonly Job[], manifest: Manifest): Place[] {
     const x = EDGE + i * GAP;
     if (id === "board") return { id, x, label: "Job board" };
     if (id === "chart") return { id, x, label: "Chart of lit doors" };
-    return { id: `bay-${id}`, x, door: id, label: `Door ${id}, ${manifest.doors.find((d) => d.id === id)!.name}` };
+    return { id: `bay-${id}`, x, door: id, label: `Door ${id}, ${stations[id]?.[0] ?? manifest.doors.find((d) => d.id === id)!.name}` };
   });
 }
 
@@ -58,9 +61,18 @@ function city(seed: number, width: number, body: string, edge: string, low: numb
       if (crown > 0.8) { g.fillRect(x + w / 2 - 1.5, top - 62, 3, 62); g.fillStyle = C.rose; g.fillRect(x + w / 2 - 3, top - 66, 6, 6); }
       g.fillStyle = edge;
       g.fillRect(x, top, 2, GROUND - top);
-      const tint = rnd() < 0.22 ? C.cyan : rnd() < 0.2 ? C.violet : "#ffd9a0";
+      const tint = rnd() < 0.24 ? "#e7ac79" : rnd() < 0.6 ? "#3ab5c2" : "#7ba5d4";
+      // A stepped service core and a shaded return give each block a second face.
+      const side = Math.round(w * 0.18);
+      g.fillStyle = "#07091f59"; g.fillRect(x + w - side, top, side, GROUND - top);
+      g.fillStyle = edge; g.fillRect(x + w - side, top, 1, GROUND - top);
+      if (crown < 0.45) {
+        g.fillStyle = body; g.fillRect(x + w * 0.23, top - 44, w * 0.29, 44);
+        g.fillStyle = edge; g.fillRect(x + w * 0.23, top - 44, w * 0.29, 3);
+      }
       for (let wy = top + 14; wy < GROUND - 24; wy += pane * 2.1) {
-        for (let wx = x + 9; wx < x + w - pane - 4; wx += pane * 1.7) panes.push({ x: Math.round(wx), y: Math.round(wy), w: pane, h: Math.round(pane * 1.1), rank: rnd(), color: tint });
+        if (rnd() < 0.18) continue;
+        for (let wx = x + 9; wx < x + w - side - pane; wx += pane * 1.71) panes.push({ x: Math.round(wx), y: Math.round(wy), w: pane, h: Math.round(pane * 0.74), rank: rnd(), color: tint });
       }
       x += w + (rnd() < 0.25 ? 14 : 3);
     }
@@ -76,7 +88,7 @@ function lightCity(c: City, share: number, strength: number, from = 0, to = 1): 
   for (const p of c.panes.slice(first, last)) {
     const lit = p.rank <= share;
     g.clearRect(p.x, p.y, p.w, p.h);
-    g.globalAlpha = lit ? strength * (0.6 + 0.4 * ((p.rank * 97) % 1)) : 0.07;
+    g.globalAlpha = lit ? strength * (0.19 + 0.81 * ((p.rank * 97) % 1)) : 0.07;
     g.fillStyle = lit ? p.color : "#8f86c4";
     g.fillRect(p.x, p.y, p.w, p.h);
   }
@@ -99,7 +111,7 @@ function paintBay(g: CanvasRenderingContext2D, door: string, look: BayLook): voi
   const color = look === "lit" ? C.cyan : look === "target" ? C.amber : C.violet;
   g.translate(20, 20);
   cut(g, 0, 0, 190, 300, 26);
-  g.fillStyle = look === "lit" ? "#123f5a" : "#140e36";
+  g.fillStyle = look === "lit" ? "#123f5a" : "#0d1633";
   g.fill();
   if (look === "lit") {
     const inside = g.createLinearGradient(0, 0, 0, 300);
@@ -107,12 +119,18 @@ function paintBay(g: CanvasRenderingContext2D, door: string, look: BayLook): voi
     g.fillStyle = inside; g.fill();
   } else {
     g.strokeStyle = "#ffffff12"; g.lineWidth = 2;
-    for (let y = 104; y < 292; y += 15) { g.beginPath(); g.moveTo(8, y); g.lineTo(182, y); g.stroke(); }
+    for (let y = 112; y < 174; y += 14) { g.beginPath(); g.moveTo(8, y); g.lineTo(182, y); g.stroke(); }
   }
   g.strokeStyle = color; g.globalAlpha = look === "shut" ? 0.6 : 1; g.lineWidth = look === "shut" ? 2.5 : 4;
   cut(g, 0, 0, 190, 300, 26); g.stroke();
   g.globalAlpha = 1; g.fillStyle = look === "shut" ? "#c9c1f2" : color;
-  g.font = `600 76px ${FONT}`; g.textAlign = "center"; g.fillText(door, 95, 86);
+  g.font = `700 88px ${FONT}`; g.textAlign = "center"; g.fillText(door, 95, 88);
+  const name = stations[door]?.[2];
+  if (name) {
+    // Leave the middle of the shutter free for the owl flying at y = 568.
+    g.fillStyle = "#07152a"; g.fillRect(4, 202, 182, 75);
+    g.fillStyle = C.text; g.font = `600 43px ${FONT}`; g.fillText(name, 95, 253, 169);
+  }
 }
 
 export interface Scene {
@@ -127,24 +145,24 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
   let shown: Shown = { lit: new Set(), done: new Set(), target: null, outcome: null };
   let want = 1, share = 1, stride = 0;
 
-  const far = city(7, 1900, C.far, "#2a2266", 170, 470, 6);
-  const mid = city(23, 2300, C.mid, "#2f2570", 300, 590, 9);
-  const relight = (from: number, to: number) => { lightCity(far, share, 0.55, from, to); lightCity(mid, share, 0.95, from, to); };
+  const far = city(7, 1900, C.far, "#335979", 204, 486, 6);
+  const mid = city(23, 2300, C.mid, "#305676", 366, 602, 9);
+  const relight = (from: number, to: number) => { lightCity(far, share, 0.31, from, to); lightCity(mid, share, 0.56, from, to); };
   relight(0, 1);
 
   const sky = bake(8, 900, (g) => {
     const fill = g.createLinearGradient(0, 0, 0, 760);
-    fill.addColorStop(0, C.night); fill.addColorStop(0.55, "#2a1a63"); fill.addColorStop(0.85, "#6a2c7e"); fill.addColorStop(1, "#a8456f");
+    fill.addColorStop(0, C.night); fill.addColorStop(0.55, "#17365a"); fill.addColorStop(0.85, "#456987"); fill.addColorStop(1, "#ff9966");
     g.fillStyle = fill; g.fillRect(0, 0, 8, 900);
   });
   const haze = bake(8, 260, (g) => {
     const fill = g.createLinearGradient(0, 0, 0, 260);
-    fill.addColorStop(0, "#6a2c7e00"); fill.addColorStop(1, "#6a2c7e99");
+    fill.addColorStop(0, "#31658500"); fill.addColorStop(1, "#4b8d9abd");
     g.fillStyle = fill; g.fillRect(0, 0, 8, 260);
   });
   const floor = bake(8, 176, (g) => {
     const fill = g.createLinearGradient(0, 0, 0, 176);
-    fill.addColorStop(0, "#2b2166"); fill.addColorStop(0.2, C.deck); fill.addColorStop(1, C.night);
+    fill.addColorStop(0, "#233954"); fill.addColorStop(0.2, C.deck); fill.addColorStop(1, C.night);
     g.fillStyle = fill; g.fillRect(0, 0, 8, 176);
   });
   const glow = { cyan: glowOf(C.cyan), amber: glowOf(C.amber), rose: glowOf(C.rose), violet: glowOf(C.violet) };
@@ -175,8 +193,30 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
   const seen = (view: View, x: number, room = 260) => x > view.x - room && x < view.x + view.width + room;
   const lookOf = (door: string): BayLook => (shown.target === door ? "target" : shown.done.has(door) || shown.lit.has(door) ? "lit" : "shut");
 
+  // The board occupies the left side of its anchor. The gaps to its right are
+  // wide enough for the machinery even when the owl is beside the walker.
+  const plant: NonNullable<LayerSpec["images"]> = [];
+  function install(src: string, x: number, width: number, height: number) {
+    plant.push({ src, x, width, height, y: GROUND - height + 6 });
+  }
+  for (const { id, x, door } of places) {
+    if (id === "board") {
+      install(uplink, x - 608, 327, 412);
+      install(relay, x + 46, 249, 494);
+    } else if (id === "chart") install(cooler, x + 57, 222, 242);
+    else if (door === "18") install(uplink, x + 54, 318, 401);
+    else if (door === "12") install(cooler, x + 48, 246, 269);
+    else install(relay, x + 70, 200, 397);
+  }
+
   const layers: LayerSpec[] = [
     { id: "sky", depth: 0, draw(g, view) { g.drawImage(sky, view.x, 0, view.width, 900); } },
+    { id: "moon", depth: 0.04, draw(g, view) {
+      const x = 379 + view.x - (view.x % 1600);
+      g.globalAlpha = 0.32; g.drawImage(glow.cyan, x - 190, -37, 380, 380);
+      g.globalAlpha = 1; g.fillStyle = "#f3d6ab";
+      g.beginPath(); g.arc(x, 153, 72, 0, Math.PI * 2); g.fill();
+    } },
     { id: "far", depth: 0.12, draw: (g, view) => tile(g, view, far) },
     { id: "haze", depth: 0, draw(g, view) { g.drawImage(haze, view.x, GROUND - 260, view.width, 260); } },
     { id: "mid", depth: 0.3, draw: (g, view) => tile(g, view, mid) },
@@ -195,13 +235,22 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
     } },
     { id: "deck", depth: 1, draw(g, view) {
       g.drawImage(floor, view.x, GROUND - 6, view.width, 182);
+      // The lamps leave broken reflections on the damp slab.
+      for (const unit of plant) {
+        if (!seen(view, unit.x, 360)) continue;
+        const x = unit.x + unit.width / 2;
+        g.fillStyle = "#080b24bf"; g.beginPath(); g.ellipse(x, GROUND + 5, unit.width * .62, 16, 0, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 0.32;
+        g.drawImage(glow.cyan, x - 120, GROUND - 54, 240, 185);
+        g.globalAlpha = 1;
+      }
       // Rail along the edge of the roof.
-      g.fillStyle = "#3a2f80"; g.fillRect(view.x, GROUND - 92, view.width, 5);
-      g.fillStyle = "#2b2166";
+      g.fillStyle = "#387884"; g.fillRect(view.x, GROUND - 92, view.width, 5);
+      g.fillStyle = "#233954";
       for (let x = Math.floor(view.x / 140) * 140; x < view.x + view.width; x += 140) g.fillRect(x, GROUND - 92, 6, 88);
       // Joints in the deck lean away from the middle of the view.
       const centre = view.x + view.width / 2;
-      g.strokeStyle = "#4b3f9655"; g.lineWidth = 2; g.beginPath();
+      g.strokeStyle = "#31658855"; g.lineWidth = 2; g.beginPath();
       for (let x = Math.floor(view.x / 180) * 180 - 180; x < view.x + view.width + 180; x += 180) { g.moveTo(x, GROUND); g.lineTo(x + (x - centre) * 0.35, 900); }
       for (const y of [748, 788, 844]) { g.moveTo(view.x, y); g.lineTo(view.x + view.width, y); }
       g.stroke();
@@ -215,6 +264,7 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
       }
       g.globalAlpha = 1;
     } },
+    { id: "equipment", depth: 1, images: plant },
     { id: "places", depth: 1, draw(g, view) {
       for (const place of places) {
         if (!seen(view, place.x)) continue;
@@ -223,7 +273,13 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
           if (look === "target") {
             g.globalAlpha = 0.28 + (view.motion === "full" ? 0.1 * Math.sin(view.time * 2.2) : 0);
             g.drawImage(glow.amber, place.x - 340, -60, 420, GROUND + 60);
+            // Solid downward chevron: visible with motion off and independent of colour.
             g.globalAlpha = 1;
+            g.save(); g.translate(place.x - 135, GROUND - 366);
+            g.fillStyle = C.amber;
+            g.beginPath(); g.moveTo(-45, -27); g.lineTo(0, 0); g.lineTo(45, -27);
+            g.lineTo(45, -4); g.lineTo(0, 26); g.lineTo(-45, -4); g.fill();
+            g.restore();
           }
           g.drawImage(bay(place.door, look), place.x - 250, GROUND - 318, 230, 340);
         } else if (place.id === "board") drawBoard(g, place.x);
@@ -243,30 +299,33 @@ export function createScene(places: readonly Place[], manifest: Manifest): Scene
 
   function drawBoard(g: CanvasRenderingContext2D, x: number): void {
     const color = shown.outcome === "right" ? C.cyan : C.rose;
-    g.fillStyle = "#2b2166"; g.fillRect(x - 232, GROUND - 130, 10, 130); g.fillRect(x - 58, GROUND - 130, 10, 130);
-    cut(g, x - 262, GROUND - 306, 244, 190, 22);
-    g.fillStyle = "#1c1145ee"; g.fill();
+    g.fillStyle = "#233954"; g.fillRect(x - 232, GROUND - 235, 12, 235); g.fillRect(x - 58, GROUND - 235, 12, 235);
+    cut(g, x - 262, GROUND - 376, 244, 172, 22);
+    g.fillStyle = "#111731fc"; g.fill();
     g.strokeStyle = color; g.lineWidth = 4; g.stroke();
-    g.fillStyle = C.text; g.textAlign = "left"; g.font = `600 34px ${FONT}`; g.fillText("Job board", x - 236, GROUND - 256);
-    g.font = `24px ${FONT}`; g.fillStyle = "#c9c1f2";
-    g.fillText(shown.outcome === "right" ? "Case closed" : shown.outcome ? "Call disputed" : shown.target ? "Job taken" : "Open question", x - 236, GROUND - 214);
+    g.fillStyle = C.text; g.textAlign = "left"; g.font = `700 40px ${FONT}`; g.fillText("Job board", x - 236, GROUND - 315, 201);
+    g.font = `27px ${FONT}`; g.fillStyle = "#c9c1f2";
+    g.fillText(shown.outcome === "right" ? "Case closed" : shown.outcome ? "Call disputed" : shown.target ? "Job taken" : "Open question", x - 236, GROUND - 267, 201);
     g.fillStyle = color;
-    for (let i = 0; i < 3; i += 1) { g.globalAlpha = i < shown.done.size ? 1 : 0.25; g.fillRect(x - 236 + i * 62, GROUND - 176, 50, 10); }
+    for (let i = 0; i < 3; i += 1) { g.globalAlpha = i < shown.done.size ? 1 : 0.25; g.fillRect(x - 236 + i * 62, GROUND - 232, 50, 12); }
     g.globalAlpha = 1;
   }
   function drawChart(g: CanvasRenderingContext2D, x: number, view: View): void {
     const cx = x - 150, cy = GROUND - 262 + (view.motion === "full" ? Math.sin(view.time * 0.8) * 4 : 0);
-    g.fillStyle = "#2b2166"; g.beginPath(); g.ellipse(cx, GROUND - 40, 92, 18, 0, 0, 7); g.fill(); g.fillRect(cx - 14, GROUND - 40, 28, 42);
+    g.fillStyle = "#233954"; g.beginPath(); g.ellipse(cx, GROUND - 40, 92, 18, 0, 0, 7); g.fill(); g.fillRect(cx - 14, GROUND - 40, 28, 42);
     g.strokeStyle = C.cyan; g.lineWidth = 2.5; g.beginPath(); g.ellipse(cx, GROUND - 44, 84, 14, 0, 0, 7); g.stroke();
+    g.fillStyle = "#07152ac2"; g.beginPath(); g.ellipse(cx, cy, 174, 109, 0, 0, 7); g.fill();
+    g.strokeStyle = "#39aabb90"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = C.text; g.font = `600 34px ${FONT}`; g.textAlign = "center"; g.fillText("Chart", cx, GROUND - 389);
     g.globalAlpha = 0.5; g.drawImage(glow.cyan, cx - 210, cy - 150, 420, 300); g.globalAlpha = 1;
     for (const [a, b] of lines) {
       const from = star.get(a)!, to = star.get(b)!, on = shown.lit.has(a) && shown.lit.has(b);
-      g.strokeStyle = on ? "#aef7ef" : "#35e8d82e"; g.lineWidth = on ? 2.5 : 1;
+      g.strokeStyle = on ? "#aef7ef" : "#35e8d859"; g.lineWidth = on ? 2.5 : 1;
       g.beginPath(); g.moveTo(cx + from.x, cy + from.y); g.lineTo(cx + to.x, cy + to.y); g.stroke();
     }
     for (const s of stars) {
       const on = shown.lit.has(s.id);
-      g.fillStyle = on ? "#ffffff" : "#35e8d877";
+      g.fillStyle = on ? "#ffffff" : "#77e8d8c0";
       g.beginPath(); g.arc(cx + s.x, cy + s.y, on ? 6.5 : 3, 0, 7); g.fill();
     }
   }

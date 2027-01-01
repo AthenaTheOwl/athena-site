@@ -15,16 +15,24 @@ async function open(page: Page, query = "") {
 }
 async function threeStops(page: Page) {
   await title(page, "What was approved, and what was drawn");
+  const route = page.getByRole("list", { name: "Assignment progress" });
+  await expect(route.locator("[aria-current]")).toContainText("Power meters");
   await press(page, "Commit this plan");
+  await expect(panel(page)).toContainText("Next → Chip suppliers");
   await expect(panel(page)).toContainText("They drew 4,833 MW. You had at least 2,167 MW standing idle.");
   await press(page, "Log this reading");
   await title(page, "Who the chips have to come through");
+  await expect(route.locator("[aria-current]")).toContainText("Chip suppliers");
+  await expect(route.locator(".saved")).toHaveCount(1);
   await press(page, "ASML");
   await expect(panel(page)).toContainText("Without ASML, TSMC still leads");
   await press(page, "TSMC");
   await expect(panel(page)).toContainText("Samsung Foundry 100, GlobalFoundries 98");
   await press(page, "Log this reading");
   await title(page, "How old the news is");
+  await expect(route.locator("[aria-current]")).toContainText("News desk");
+  await panel(page).getByText("Check publication date").click();
+  await expect(panel(page).getByText(/publisher dated this story August 5, 2026/)).toBeVisible();
   for (const next of ["Next headline", "Next headline", "Next headline", "Next headline", "See the week's count"]) {
     await press(page, "Run it");
     await press(page, next);
@@ -32,6 +40,9 @@ async function threeStops(page: Page) {
   await expect(panel(page)).toContainText("You got 2 of 5.");
   await press(page, "Log this reading");
   await title(page, "Is the buildout real?");
+  await expect(route.locator(".saved")).toHaveCount(3);
+  await expect(route.locator("[aria-current]")).toContainText("Your verdict");
+  await expect(panel(page)).toContainText("Which claim would you publish?");
 }
 
 test("a wrong call and a right call get different answers, and the case file opens", async ({ page }) => {
@@ -67,12 +78,17 @@ test("a wrong call and a right call get different answers, and the case file ope
   await expect(page.locator(".case :target")).toContainText("which is 51 percent");
   await expect(page.locator(".case dl > div:visible")).toHaveCount(1);
   expect(errors).toEqual([]);
+  await open(page);
+  await press(page, "Replay from the first door");
+  await title(page, "What was approved, and what was drawn");
+  await expect(page.locator(".deck-path .saved")).toHaveCount(0);
+  expect((await log(page)).filter((event) => event.k === "call.made")).toHaveLength(2);
 });
 
 test("the whole job works from the keyboard", async ({ page }) => {
   await open(page);
   const use = async (name: string | RegExp) => { await panel(page).getByRole("button", { name }).focus(); await page.keyboard.press("Enter"); };
-  await title(page, /question is open|Questions open/);
+  await title(page, /Is the buildout real\?|Questions open/);
   await page.keyboard.press("1");
   await title(page, "What was approved, and what was drawn");
   await page.getByLabel("How much power do you get ready for them?").focus();

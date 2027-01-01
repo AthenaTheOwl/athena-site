@@ -3,7 +3,8 @@ import deliveryData from "./data/delivery.json";
 import feeData from "./data/fee.json";
 import fitData from "./data/fit.json";
 import warehouseData from "./data/warehouses.json";
-import { box, clamp, dot, gear, INK, lerp, line, smooth, TEXT, turning, words, type G } from "./brass";
+import { box, clamp, dot, gear, INK, lerp, line, smooth, TEXT, words, type G } from "./brass";
+import { travel, turning } from "./motion";
 import {
   delivery, fee, FEE_FLIP, fit, judgeDelivery, judgeFee, judgeFit, judgeWarehouses, SHARE_STEP, shareDecides, SITE_COUNT, warehouses,
   type DeliveryCall, type DeliveryRun, type FeeCall, type FeeRun, type FitCall, type FitRun, type Outcome, type WarehouseCall, type WarehouseRun,
@@ -17,7 +18,7 @@ export type Control =
   | { kind: "sites"; id: string; label: string; count: number; start: number };
 export interface Verdict { outcome: Outcome; reply: string }
 /** Size in page pixels, seconds running, how far the run has got, and whether the call has been made. */
-export interface Frame { w: number; h: number; time: number; run: number; told: number }
+export interface Frame { w: number; h: number; beat: number; run: number; told: number }
 export interface Machine {
   id: string; controls: Control[];
   reading(v: Values): string;
@@ -68,11 +69,12 @@ const shortfall = machine<FeeRun>({
       else if (f.run && r.flipped) box(g, x, y, size, size, 3, "#e2505f");
       else { box(g, x + 1, y + 1, size - 2, size - 2, 3); g.strokeStyle = INK.rose; g.lineWidth = 2; g.stroke(); }
     }
-    const R = Math.min(78, f.w * 0.17, f.h * 0.2), y = f.h * 0.6, a = turning(f.time, !f.run ? "stopped" : r.flipped ? "slips" : "smooth", 0.9);
+    const R = Math.min(78, f.w * 0.17, f.h * 0.2), y = f.h * 0.6;
+    const a = turning(travel(f.beat, !f.run ? "stopped" : r.flipped ? "slips" : "smooth"), 20, 2);
     const gap = r.flipped && f.run ? 12 * smooth(f.run) : 0, dx = R * 1.04 + gap / 2;
     gear(g, f.w / 2 - dx, y, R, 20, a, INK.copper, "#4a1f18", 6);
     gear(g, f.w / 2 + dx, y, R, 20, -a + Math.PI / 20, "#3e8c7e", "#0c3a40", 6);
-    if (f.run && !r.flipped && !r.tie) for (let i = 0; i < 4; i++) dot(g, lerp(f.w / 2 - dx, f.w / 2 + dx, (f.time * 0.4 + i / 4) % 1), y - R - 14, 6, INK.brass);
+    if (f.run && !r.flipped && !r.tie) for (let i = 0; i < 4; i++) dot(g, lerp(f.w / 2 - dx, f.w / 2 + dx, (f.beat / 4 + i / 4) % 1), y - R - 14, 6, INK.brass);
     const keeps = f.run >= 1, yText = y + R + 34;
     words(g, keeps ? `Buyer ${usd(r.chosen.buyer)}` : "Buyer", f.w / 2 - Math.max(dx, 84), yText, 18); words(g, keeps ? `Supplier ${usd(r.chosen.supplier)}` : "Supplier", f.w / 2 + Math.max(dx, 84), yText, 18);
     if (f.told) words(g, `Together ${usd(r.chosen.joint)}${r.lost ? `, ${usd(r.lost)} lost` : ""}`, f.w / 2, yText + 28, 20, r.lost ? "#ffb3a6" : INK.mint);
@@ -121,7 +123,7 @@ const granary = machine<DeliveryRun>({
       const before = baseFlows.find((o) => o[0] === a && o[1] === b)?.[2] ?? 0, moved = Math.abs(tons - before) > 0.05;
       const p = at(a), q = at(b);
       line(g, [p, q], "#6b5a3a", 3 + tons * 1.7); line(g, [p, q], moved ? INK.ox : INK.milk, 1 + tons * 1.7);
-      if (f.run) { const t = (f.time * 0.22 + tons) % 1; box(g, lerp(p[0], q[0], t) - 7, lerp(p[1], q[1], t) - 6, 14, 10, 3, "#7a2f3b"); }
+      if (f.run) { const t = (f.beat / 4 + tons) % 1; box(g, lerp(p[0], q[0], t) - 7, lerp(p[1], q[1], t) - 6, 14, 10, 3, "#7a2f3b"); }
     }
     for (const n of deliveryData.nodes) {
       if (!used.has(n.id)) continue;
@@ -169,7 +171,7 @@ const depots = machine<WarehouseRun>({
     for (let n = 0; n < 8; n++) spots.forEach((p, i) => spots.forEach((q, j) => { const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, push = (gap - d) / 2; if (j > i && push > 0) { p[0] -= (dx / d) * push; p[1] -= (dy / d) * push; q[0] += (dx / d) * push; q[1] += (dy / d) * push; } }));
     warehouseData.customers.forEach((c, i) => {
       const site = r.serves[i], p = at(c);
-      if (site !== null) { const q = spots[site]; line(g, [q, [lerp(q[0], p[0], reach), lerp(q[1], p[1], reach)]], "#f7efd8", 2); if (f.run && i % 2) { const t = (f.time * 0.3 + i / 30) % 1; if (t < reach) dot(g, lerp(q[0], p[0], t), lerp(q[1], p[1], t), 3.5, "#7a2f3b"); } }
+      if (site !== null) { const q = spots[site]; line(g, [q, [lerp(q[0], p[0], reach), lerp(q[1], p[1], reach)]], "#f7efd8", 2); if (f.run && i % 2) { const t = (f.beat / 4 + i / 30) % 1; if (t < reach) dot(g, lerp(q[0], p[0], t), lerp(q[1], p[1], t), 3.5, "#7a2f3b"); } }
       dot(g, p[0], p[1], small ? 4.5 : 6, site === null ? INK.ox : "#4a5d3a");
     });
     spots.forEach(([x, y], i) => {
@@ -235,7 +237,7 @@ const mint = machine<FitRun>({
       const S = (d: number) => lerp(x0 + 6, x1 - 6, d / r.switchDay), y = f.h - 42, t = smooth(f.told);
       line(g, [[S(0), y], [S(r.switchDay), y]], "#14504f", 8); line(g, [[S(0), y], [S(r.runDays * t), y]], INK.brass, 8); line(g, [[S(r.switchDay), y - 16], [S(r.switchDay), y + 8]], "#e2505f", 6);
       words(g, f.w < 560 ? "run: 5,000 days" : "the run ends at day 5,000", f.w < 560 ? S(0) : S(r.runDays), y + 26, 16, INK.milk, f.w < 560 ? "left" : "right"); words(g, f.w < 560 ? "switch: 10,000" : "its own price starts at day 10,000", S(r.switchDay), y + 26, 16, "#ffb3a6", "right");
-    } else gear(g, clamp(f.w / 2, 0, f.w), f.h - 36, 18, 12, turning(f.time, f.run ? "smooth" : "stopped", 2), INK.brass, INK.shade);
+    } else gear(g, clamp(f.w / 2, 0, f.w), f.h - 36, 18, 12, turning(f.beat, 12, 3), INK.brass, INK.shade);
   },
 });
 

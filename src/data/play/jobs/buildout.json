@@ -2,7 +2,7 @@
   "id": "buildout",
   "world": "deck",
   "title": "Is the buildout real?",
-  "question": "Texas approved 9,456 megawatts of large new loads, data centers among them. How much of that is real?",
+  "question": "Texas approved 9,456 megawatts for large customers, including data centers. How much did the meters show in November?",
   "steps": [
     {
       "door": "22",

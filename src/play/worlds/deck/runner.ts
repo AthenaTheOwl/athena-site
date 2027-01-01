@@ -1,5 +1,6 @@
 import type { Confidence, Figures, Job, Manifest, SoundPort, StatePort, Motion } from "../../contracts";
 import { caseLink, finishJob } from "../../cases";
+import { finding, purpose, route, station } from "./brief";
 import { CASES, onConfidence } from "./cases";
 import { nextStop, openedDoors, progressOf, type Progress } from "./progress";
 import { button, dateWords, h } from "./stops/stop";
@@ -21,6 +22,7 @@ const CLOSING = 27_000;
 /** Runs the jobs in one panel. It knows nothing about the picture, so it works the same with the scene switched off. */
 export class Runner {
   readonly element = h("section", { class: "deck-panel", "aria-live": "off" });
+  readonly path = h("ol", { class: "deck-path", "aria-label": "Assignment progress" });
   readonly jobs: Job[];
   job: Job | null = null;
   #ctx: RunnerContext;
@@ -36,6 +38,10 @@ export class Runner {
 
   progress(job: Job): Progress { return progressOf(this.#ctx.state.read().log, job); }
 
+  #route(job: Job, current: number | null) {
+    this.path.replaceChildren(...route(job, this.progress(job), current));
+  }
+
   #show(title: string, where: string, ...body: (Node | string | false)[]): HTMLElement {
     this.#view.abort();
     this.#view = new AbortController();
@@ -47,9 +53,17 @@ export class Runner {
     );
     this.element.hidden = false;
     this.element.scrollTop = 0;
+    this.#frame();
     heading.focus({ preventScroll: true });
-    this.element.scrollIntoView({ block: "nearest" });
     return heading;
+  }
+
+  // Establish the two-column layout before measuring it. On a phone the previous
+  // reading can be several screens long. Keep the route and destination together.
+  #frame() {
+    this.#ctx.changed();
+    const top = this.path.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight * 0.4) this.path.scrollIntoView({ block: "start" });
   }
 
   close(): void {
@@ -70,15 +84,25 @@ export class Runner {
   board(): void {
     this.#ctx.sound.cue("open");
     const open = this.jobs.filter((job) => !this.progress(job).call);
-    this.#show(this.jobs.length === 1 ? "One question is open tonight" : "Questions open tonight", "Job board",
-      h("p", {}, "Each job has three stops. At each one you work a real set of figures. Then you make the call."),
+    const only = this.jobs.length === 1 ? this.jobs[0] : undefined;
+    if (only) this.#route(only, null);
+    else this.path.replaceChildren();
+    this.#show(only?.title ?? "Questions open tonight", "Job board",
       h("ul", { class: "deck-jobs" }, ...this.jobs.map((job) => {
         const now = this.progress(job), stop = nextStop(now);
         const label = now.call ? "Read your call again" : now.taken ? (stop < 0 ? "Make the call" : `Carry on at stop ${stop + 1}`) : "Take this job";
-        return h("li", {}, h("h3", {}, job.title), h("p", {}, job.question),
-          button(label, () => void (now.taken ? this.resume(job) : this.take(job)), job === open[0] ? "main pick" : "pick"));
+        const action = button(label, () => void (now.taken ? this.resume(job) : this.take(job)), job === open[0] ? "main pick" : "pick");
+        return h("li", {}, !only && h("h3", {}, job.title), h("p", {}, job.question),
+          now.call ? h("div", { class: "deck-pair" }, action, this.#replay(job)) : action,
+          !now.call && stop >= 0 && h("p", { class: "deck-guide" },
+            `Next stop · ${station(job.steps[stop]!)}`),
+          job.id === "buildout" && !now.call && h("p", { class: "deck-brief" },
+            "Log a reading to go to the next door automatically. After three stops, choose which claim to publish."));
       })));
-    this.#ctx.changed();
+  }
+
+  #replay(job: Job) {
+    return button("Replay from the first door", () => void this.take(job), "main");
   }
 
   async take(job: Job): Promise<void> {
@@ -105,10 +129,21 @@ export class Runner {
 
   async #goTo(stop: number): Promise<void> {
     const job = this.job!, visit = ++this.#visit;
-    this.element.hidden = true;
-    this.#ctx.changed();
-    const arrived = await this.#ctx.travel(`bay-${job.steps[stop - 1]!.door}`);
-    if (arrived && visit === this.#visit && !this.#ctx.signal.aborted) await this.stop(job, stop);
+    const step = job.steps[stop - 1]!;
+    this.#route(job, stop);
+    this.#view.abort();
+    // Keep the destination and its purpose in view throughout the automatic walk.
+    this.element.removeAttribute("aria-labelledby");
+    this.element.replaceChildren(h("div", { class: "deck-transit", role: "status" },
+      h("p", { class: "deck-where" }, `On the way to door ${step.door}`),
+      h("h2", {}, station(step)), h("p", {}, purpose(step))));
+    this.element.hidden = false;
+    this.element.scrollTop = 0;
+    this.#frame();
+    const arrived = await this.#ctx.travel(`bay-${step.door}`);
+    if (visit !== this.#visit || this.#ctx.signal.aborted) return;
+    if (arrived) await this.stop(job, stop);
+    else this.board();
   }
 
   /** Opens one stop, counted from 1. */
@@ -124,8 +159,9 @@ export class Runner {
     } else this.#ctx.sound.cue("open");
     const host = h("div", { class: "deck-bench" }, h("p", {}, "Opening the figures."));
     const door = this.#ctx.manifest.doors.find((d) => d.id === step.door)!;
-    this.#show(step.title, `Stop ${n} of ${job.steps.length}, door ${step.door}`, host, this.#sources(job, n, door.page, door.name));
-    this.#ctx.changed();
+    this.#route(job, n);
+    this.#show(step.title, `Stop ${n} of ${job.steps.length}  ·  Door ${step.door}`,
+      purpose(step) && h("p", { class: "deck-brief" }, purpose(step)), host, this.#sources(job, n, door.page, door.name));
     const { signal } = this.#view;
     try {
       if (step.playable) {
@@ -137,13 +173,23 @@ export class Runner {
       const bench = await CASES[job.id]!.stops[n - 1]!();
       if (signal.aborted || visit !== this.#visit) return;
       host.replaceChildren();
+      const now = this.progress(job);
+      const next = now.call ? -1 : now.readings.findIndex((reading, i) => !reading && i !== n - 1);
       bench.mount(host, {
+        next: next < 0 ? "Your verdict" : station(job.steps[next]!),
         motion: this.#ctx.motion, signal,
         cue: (name) => this.#ctx.sound.cue(name),
         announce: this.#ctx.announce,
         light: this.#ctx.light,
         log: (reading) => this.#logged(job, n, reading),
       });
+      // A portrait screen stacks the stop under the roof. Keep the first
+      // action above the fixed sound controls once the walk has finished.
+      const action = host.querySelector("button");
+      if (action && action.getBoundingClientRect().bottom > innerHeight - 80
+          && this.element.getBoundingClientRect().top > innerHeight * 0.3) {
+        this.element.scrollIntoView({ block: "start" });
+      }
     } catch (error) {
       if (signal.aborted || visit !== this.#visit) return;
       console.error(error);
@@ -158,7 +204,7 @@ export class Runner {
   }
 
   #sources(job: Job, n: number, page: string, name: string): HTMLElement {
-    return h("footer", { class: "deck-sources" }, h("h3", {}, "Where the figures come from"),
+    return h("details", { class: "deck-sources" }, h("summary", {}, "Where the figures come from"),
       h("ul", {}, ...job.steps[n - 1]!.sources.map((source) =>
         h("li", {}, h("a", { href: source.url, rel: "noopener" }, source.label), `, ${dateWords(source.date)}`)),
         h("li", {}, h("a", { href: page }, `Door ${job.steps[n - 1]!.door}, ${name}`))));
@@ -181,12 +227,17 @@ export class Runner {
     this.#visit += 1;
     const now = this.progress(job);
     this.#ctx.sound.cue("open");
+    this.#route(job, job.steps.length + 1);
+    const readings = job.steps.map((step, i) => {
+      const figures = Object.entries(now.readings[i] ?? {}).map(([name, value]) =>
+        h("div", {}, h("dt", {}, name), h("dd", {}, value.toLocaleString("en-US"))));
+      return h("li", {}, h("details", {},
+        h("summary", {}, h("span", {}, h("strong", {}, station(step) + ". "), finding(step.door, now) || step.text)),
+        h("dl", {}, ...figures), button("Look again", () => void this.#goTo(i + 1), "quiet")));
+    });
     this.#show(job.title, "Your three readings",
-      h("ol", { class: "deck-readings" }, ...job.steps.map((step, i) => h("li", {},
-        h("div", { class: "deck-row" }, h("h3", {}, step.title), button("Look again", () => void this.#goTo(i + 1), "quiet")),
-        h("dl", {}, ...Object.entries(now.readings[i] ?? {}).flatMap(([name, value]) =>
-          h("div", {}, h("dt", {}, name), h("dd", {}, typeof value === "number" ? value.toLocaleString("en-US") : value))))))),
-      h("h3", {}, "Make the call"),
+      h("ol", { class: "deck-readings" }, ...readings),
+      h("h3", {}, job.id === "buildout" ? "Which claim would you publish?" : "Make the call"),
       h("div", { class: "deck-calls" }, ...job.calls.map((choice) => button(choice.label, () => {
         this.#ctx.sound.cue("choose");
         this.#show("How sure are you?", "Your call",
@@ -194,7 +245,6 @@ export class Runner {
           h("div", { class: "deck-pair" }, ...SURE.map(([confidence, label]) => button(label, () => this.#close(job, choice.id, confidence), "pick"))),
           button("Change the call", () => this.call(job), "quiet"));
       }, "pick"))));
-    this.#ctx.changed();
   }
 
   #close(job: Job, id: string, confidence: Confidence): void {
@@ -221,6 +271,7 @@ export class Runner {
     const again = kit.recheck[choice.id];
     const door = this.#ctx.manifest.doors.find((d) => d.id === job.caseDoor)!;
     const own = kit.own(now.readings, choice.id);
+    this.#route(job, job.steps.length + 1);
     this.#show(right ? "The evidence is with you" : "The evidence is against you", `You called it: ${choice.label}`,
       h("p", { class: `deck-said ${right ? "good" : "bad"}` }, choice.reply),
       own && h("p", {}, own),
@@ -231,8 +282,7 @@ export class Runner {
         !right && again ? button(`Check stop ${again} again`, () => void this.#goTo(again)) : null,
         button(right ? "Make a different call" : "Change the call", () => this.call(job), "quiet"),
         this.jobs.length > 1 ? button("Back to the board", () => this.board(), "quiet") : null,
-        h("a", { class: "deck-button quiet", href: "/play/book/" }, "See it in the book")));
-    this.#ctx.changed();
+        h("a", { class: "deck-button quiet", href: "/play/book/" }, "See it in the book"), this.#replay(job)));
   }
 
   chart(): void {
@@ -241,13 +291,13 @@ export class Runner {
     const opened = doors.filter((door) => lit.has(door.id));
     const joined = this.#ctx.manifest.links.filter(([a, b]) => lit.has(a) && lit.has(b)).length;
     this.#ctx.sound.cue("open");
+    this.path.replaceChildren();
     this.#show("What you have lit so far", "Chart",
       h("p", {}, opened.length
         ? `${opened.length} of the ${doors.length} doors on this deck are lit, with ${joined} ${joined === 1 ? "line" : "lines"} between lit doors.`
         : "Nothing is lit yet. Every stop you open lights its door here."),
       opened.length > 0 && h("ul", { class: "deck-lit" }, ...opened.map((door) => h("li", {}, h("a", { href: door.page }, `Door ${door.id}, ${door.name}`)))),
       h("p", {}, h("a", { href: "/play/sky/" }, "See the whole sky")));
-    this.#ctx.changed();
   }
 
   /** What the owl says when asked. */
