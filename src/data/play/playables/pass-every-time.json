@@ -1,0 +1,16 @@
+{
+  "id": "pass-every-time",
+  "title": "One strong score",
+  "summary": "An agent solved 65% of its jobs on the first try. Decide whether to take it on, then watch the same jobs run twenty times.",
+  "doors": [
+    "02"
+  ],
+  "essay": "pass-k-not-pass-at-1",
+  "sources": [
+    {
+      "label": "One Success Isn't Reliability, the Thinkingbox paper",
+      "url": "https://arxiv.org/abs/2608.19741v1",
+      "date": "2026-08-20"
+    }
+  ]
+}
