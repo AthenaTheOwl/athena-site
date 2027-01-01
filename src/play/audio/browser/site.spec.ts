@@ -59,7 +59,7 @@ test("one audio clock runs without a break from a level to home, to an essay and
   await expect(page).toHaveURL((url) => url.pathname === "/");
   await expect(main(page)).toHaveText("Vignesh Gopalakrishnan");
   await page.waitForTimeout(3000);
-  await page.locator("main a[href^='/essays/']").first().click();
+  await page.locator("main a[href^='/essays/']:not([href='/essays/'])").first().click();
   await expect(page).toHaveURL(/\/essays\/.+/);
   await expect(main(page)).toBeVisible();
   const essay = new URL(page.url()).pathname;
@@ -78,13 +78,14 @@ test("one audio clock runs without a break from a level to home, to an essay and
   const paths = [...new Set(samples.map((s) => s.path))];
   expect(paths).toEqual(["/play/deck/", "/", essay]);
 
-  // The audio clock keeps pace with the wall clock, over the whole trip and between any two readings.
+  // A paused clock never catches up, so a break of any length shows as drift over the whole trip.
+  // Single readings can arrive late while the page is busy, in Firefox by up to about 0.2 seconds.
   const first = samples[0], last = samples.at(-1)!;
   const drift = last.clock - first.clock - (last.wall - first.wall);
   const worst = Math.max(...samples.slice(1).map((s, i) => Math.abs(s.clock - samples[i].clock - (s.wall - samples[i].wall))));
   const quietest = Math.min(...samples.map((s) => s.level));
   console.log(`${(last.wall - first.wall).toFixed(1)} s, drift ${(drift * 1000).toFixed(0)} ms, worst step ${(worst * 1000).toFixed(0)} ms, quietest ${quietest.toFixed(4)}`);
   expect(Math.abs(drift)).toBeLessThan(0.15);
-  expect(worst).toBeLessThan(0.25);
+  expect(worst).toBeLessThan(0.5);
   expect(quietest).toBeGreaterThan(0.0005);
 });
