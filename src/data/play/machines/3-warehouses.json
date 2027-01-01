@@ -9,13 +9,13 @@
       "id": "holds",
       "label": "This plan is the right size",
       "outcome": "Right when it holds and fewer sites would not",
-      "reply": "The cheapest pair of sites, 4 and 7, costs 19.31 and holds while 17 percent of the rise arrives."
+      "reply": "A plan is the right size when it holds and fewer sites would not. Sites 4 and 7 cost 19.31 and hold while 17 percent of the rise arrives. At 18 percent they run out of room."
     },
     {
       "id": "short",
       "label": "Someone will go without",
       "outcome": "Right when the sites fill up",
-      "reply": "At 18 percent that same pair runs out of room. Another pair holds until 43 percent. Past that, no two sites are enough."
+      "reply": "People go without when the open sites fill up. Sites 4 and 7 run out of room at 18 percent of the rise. Another pair holds until 43 percent. Past that, no two sites are enough."
     },
     {
       "id": "too-much",

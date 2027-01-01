@@ -9,13 +9,13 @@
       "id": "keep",
       "label": "Keep the plan",
       "outcome": "Right for most settings",
-      "reply": "At half fuel, a new plan saves 31 cents a day. It would take 807 days to earn back $250."
+      "reply": "Keeping the plan is right until fuel is most of the bill. At half fuel, a new plan saves 31 cents a day and takes 807 days to earn back $250. At full fuel it takes 3 days."
     },
     {
       "id": "change",
       "label": "Change the plan",
       "outcome": "Right when fuel is most of the bill",
-      "reply": "If the whole freight bill moves with diesel, a new plan saves $118.93 a day and has paid for itself after 3 days."
+      "reply": "A change pays only when fuel is most of the bill and the plan runs long enough. At half fuel it saves 31 cents a day. If the whole freight bill moves with diesel, it saves $118.93 a day and has paid for itself after 3 days."
     },
     {
       "id": "measure",

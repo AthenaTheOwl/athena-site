@@ -34,7 +34,7 @@ const world: WorldModule = {
     const slipping = () => machines.filter((b) => calls.get(b.machine!) === "wrong");
     const progress = () => {
       const wrong = slipping();
-      if (wrong.length) return `The gears slip at ${wrong.map((b) => b.sign.toLowerCase()).join(" and ")}. Set it again and make a better call.`;
+      if (wrong.length) return `The gears slip at ${new Intl.ListFormat("en-US").format(wrong.map((b) => b.sign.toLowerCase()))}. Set it again and make a better call.`;
       return left().length ? `${calls.size} of ${machines.length} machines ${calls.size === 1 ? "is" : "are"} turning.` : "Every machine is turning, and so is the city.";
     };
 
