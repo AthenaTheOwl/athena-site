@@ -87,6 +87,11 @@ const playable = manifest.playables.find((item) => item.id === door.playable);
       {after && <a href={after.page}>Door {after.id}: {after.name}</a>}
     </nav>
   </article>
+  <script>
+    import { receiveCaseFile } from "../../play/extra-50/arrival";
+    if (!window.__play) receiveCaseFile();
+    document.addEventListener("astro:page-load", receiveCaseFile);
+  </script>
 </Base>
 
 <style>

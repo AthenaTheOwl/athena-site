@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { openState } from "../state";
+import { answerSeen as marker } from "./arrival";
 import type { Forecast } from "../contracts";
 import { makePort } from "./port";
 import { cartridge, confidence, deals, fees, margin, other, outcomes, sign, signed, usd, type Deal } from "./case";
@@ -22,7 +23,6 @@ export function startShift() {
   let busy = false;
   // Reading the solution opts this visit out of the scored route.
   let exposed = false;
-  const marker = "athena.extra50.read";
   try { exposed = sessionStorage.getItem(marker) === "1"; } catch { /* private browsing */ }
   function show(name: string, focus = true) {
     screen = name;
