@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Night Shift, one film stock. Linear-light rig plus a restrained blue-black print."""
 from pathlib import Path
-from math import pi
+import json
 import numpy as np
 from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parent
@@ -10,7 +10,9 @@ OUT = ROOT.parents[2]/'public'/'play'/'extra-50'
 ART = OUT/'media'
 SEED = 1731
 FPS = 24
-BEAT = 15
+GRID = json.loads((ROOT.parents[2]/'src/play/grid.json').read_text())
+assert (FPS*60) % GRID['bpm'] == 0
+BEAT = FPS*60 // GRID['bpm']
 W,H = 1600,900
 INK = '#081625'
 ICE = '#b5d8dc'
@@ -73,7 +75,7 @@ def rig(size,span,eye,target):
             p['Emission Strength'].default_value={'light':3.6,'lit':1.2,'call':.26}[name]
     return m
 
-def print_plate(im,name,quality=90):
+def print_plate(im,name,quality=90,folder=ART):
     # One restrained edge, print black, diffuse highlight and fixed grain pass.
     im=im.convert('RGBA')
     rgb=im.convert('RGB').filter(ImageFilter.UnsharpMask(1,55,3))
@@ -82,4 +84,4 @@ def print_plate(im,name,quality=90):
     v=np.clip(v*[.969,.985,.991]+[3,6,10]+g,0,255).astype('uint8')
     graded=Image.fromarray(v)
     graded.putalpha(im.getchannel('A'))
-    graded.save(ART/(name+'.webp'),quality=quality,method=6)
+    graded.save(folder/(name+'.webp'),quality=quality,method=6)

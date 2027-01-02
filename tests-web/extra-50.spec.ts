@@ -29,19 +29,29 @@ for (const deal of [
     expect(await calls(page)).toEqual([]);
 
     await choice.press("Enter");
-    for (const name of ["60%", "80%", "95%"]) {
-      await expect(confidence.getByRole("button", { name })).toBeVisible();
+    for (const name of ["50%", "60%", "80%", "95%"]) {
+      await expect(confidence.locator("option",{hasText:name})).toHaveCount(1);
     }
     expect(await calls(page)).toEqual([]);
-    await confidence.getByRole("button", { name: "80%" }).press("Space");
+    await confidence.locator("select").selectOption({ label:"80%" });
+    await confidence.getByText("Sign call").press("Space");
     await expect(result).toContainText(deal.profit);
-    await result.getByRole("button", { name: "See receipt" }).press("Enter");
+    await result.getByRole("button", { name: "Take the buyer’s seat" }).press("Enter");
+    const buyer=page.locator("[data-screen=buyer]");
+    for (const amount of ["$500","$1,750","$1,900","$250","$1,500"]) await expect(buyer).toContainText(amount);
+    await buyer.getByText("See receipt").press("Enter");
     await expect(receipt).toContainText(deal.label);
     await expect(receipt).toContainText("80%");
     await expect(receipt).toContainText("$150");
     await expect(receipt).toContainText(/\?/);
-    await receipt.locator("summary").click();
-    await expect(receipt.locator("[data-answer]")).toContainText(deal.call === "keep" ? "$30" : "$17");
+    const dial=receipt.getByRole("slider");
+    await dial.press("Home");
+    for(let i=0;i<17;i++) await dial.press("ArrowRight");
+    await expect(receipt.locator("[data-answer]")).toContainText("Both deals pay the same.");
+    await dial.press("ArrowLeft");
+    await expect(receipt.locator("[data-answer]")).toContainText("full shipment wins");
+    await dial.press("End");
+    await expect(receipt.locator("[data-answer]")).toContainText("Fees win");
     await expect(receipt.locator("[data-door]")).toHaveAttribute("href","/doors/17/#case-extra-50-"+deal.call);
     const saved = await calls(page);
     expect(saved).toMatchObject([
@@ -80,6 +90,7 @@ test.describe("On a phone", () => {
     expect(await calls(page)).toEqual([]);
     await page.getByText("Try it unscored").click();
     await page.getByText("Cut the fee to $20", { exact: true }).first().click();
+    await page.getByText("Take the buyer’s seat").click();
     await page.getByText("See receipt").click();
     await expect(page.locator("[data-screen=receipt]")).toContainText("Unscored");
     expect(await calls(page)).toEqual([]);
@@ -96,4 +107,47 @@ test.describe("On a phone", () => {
       await expect(body).toContainText("$150", { useInnerText: true });
     });
   });
+});
+
+test("an even chance is a signed prediction and the dial cannot overwrite it", async({page}) => {
+  await page.goto(route);
+  await page.locator("[data-deal=keep]").click();
+  await page.locator("[data-level]").selectOption("0");
+  await page.locator("[data-sign]").click();
+  await page.locator("[data-change]").click();
+  await page.locator("[data-receipt]").click();
+  await page.locator("#offer").press("Home");
+  await page.reload();
+  await expect(page.locator("[data-signed]")).toContainText("50%");
+  await expect(page.locator("#offer")).toHaveValue("20");
+  expect(await calls(page)).toMatchObject([{confidence:0,call:"keep",figures:{fee:65,certaintyPercent:50,correct:0}}]);
+  await page.goto("/play/book/");
+  await expect(page.locator(".book-calibration").first()).toContainText("At 50% confidence, 0 of 1 held up.");
+});
+
+test("arriving at Door 17 from the signed receipt fills its field exactly once", async ({ page }) => {
+  await page.goto(route);
+  await page.locator("[data-deal=keep]").click();
+  await page.locator("[data-level]").selectOption("0");
+  await page.locator("[data-sign]").click();
+  await page.locator("[data-change]").click();
+  await page.locator("[data-receipt]").click();
+  const entries=() => page.evaluate(()=>JSON.parse(localStorage.getItem("athena.play")!).log.map((e:{k:string})=>e.k));
+  expect(await entries()).toEqual(["call.made"]);
+  await page.locator("[data-door]").click();
+  await expect(page.locator("#case-extra-50-keep")).toBeVisible();
+  await expect.poll(entries).toEqual(["call.made","door.opened"]);
+  await page.reload();
+  await page.goto("/play/book/");
+  await expect(page.locator('.book-field[data-door="17"]')).toContainText("Opened");
+  expect(await entries()).toEqual(["call.made","door.opened"]);
+});
+
+test("reading the case file first can lead only to practice", async ({page}) => {
+  await page.goto("/doors/17/");
+  await page.getByRole("link",{name:"Open The extra 50"}).click();
+  await page.getByText("Try it unscored").click();
+  await page.locator("[data-deal=cut]").click();
+  await expect(page.locator("[data-change]")).toBeVisible();
+  expect(await calls(page)).toEqual([]);
 });

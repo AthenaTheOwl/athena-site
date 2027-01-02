@@ -2,7 +2,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const start = async (page: Page, mode: string) => {
-  await page.goto("/play/");
+  await page.goto("/play/#walk");
   await page.locator('.play-mode input[value="' + mode + '"]').check();
   await page.locator('[data-enter="quiet"]').click();
   await expect(page.locator('[data-play-world="deck"]')).toHaveAttribute("data-ready", "true");
@@ -41,7 +41,7 @@ test("independent mix and mode survive reload and master mute", async ({ page })
 
 test("a system motion preference is the first choice until changed", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/play/");
+  await page.goto("/play/#walk");
   await expect(page.locator('.play-mode [value="reduced"]')).toBeChecked();
   await page.locator('.play-mode [value="quick"]').check();
   await page.reload();

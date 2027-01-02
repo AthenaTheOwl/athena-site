@@ -10,6 +10,8 @@ export type VisitorId =
   | "commercial" | "curious" | "ai-agents" | "security" | "energy";
 export type Figures = Record<string, number | string>;
 export type Confidence = 1 | 2 | 3;
+/** Zero is an explicit even chance on a two-way forecast. */
+export type Forecast = 0 | Confidence;
 export interface SourceRef { label: string; url: string; date: string; commit?: string }
 
 // Sound
@@ -48,7 +50,7 @@ export type PlayMode = "full" | "quick" | "reduced";
 export type CallSubject = `job:${string}` | `machine:${string}`;
 /** call is the choice id. outcome is the code attached to that choice. */
 interface CallMade {
-  k: "call.made"; subject: CallSubject; call: string; confidence: Confidence;
+  k: "call.made"; subject: CallSubject; call: string; confidence: Forecast;
   outcome: string; figures: Figures; doors: DoorId[];
 }
 export type PlayEventBody =
@@ -61,7 +63,7 @@ export type PlayEventBody =
   | { k: "playable.done"; id: string; figures: Figures }
   | { k: "essay.opened"; slug: string };
 /** Restored v1 calls can lack confidence and a subject prefix. Time is UTC ISO 8601 with milliseconds. */
-type SavedCall = Omit<CallMade, "subject" | "confidence"> & { subject: string; confidence?: Confidence };
+type SavedCall = Omit<CallMade, "subject" | "confidence"> & { subject: string; confidence?: Forecast };
 export type PlayEvent = { t: string; world: SoundWorld } & (Exclude<PlayEventBody, CallMade> | SavedCall);
 export interface Prefs {
   sound: "on" | "off";

@@ -8,60 +8,17 @@ import tempfile
 from pathlib import Path
 
 import bpy
+from stock import look
 from PIL import Image
 
 TAU = math.tau
 out = Path(__file__).resolve().parents[3] / "src/play/worlds/city/art"
 work = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()).resolve()
 work.mkdir(parents=True, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
+palette = look.rig((768, 768), 2.42, (0, 0, 12), (0, 0, 0))
 scene = bpy.context.scene
-scene.render.engine = "CYCLES"
-scene.cycles.samples = 12
-scene.cycles.use_denoising = True
-scene.render.threads_mode = "FIXED"
-scene.render.threads = 3
-scene.render.film_transparent = True
-scene.render.image_settings.color_mode = "RGBA"
-scene.view_settings.view_transform = "AgX"
-scene.view_settings.look = "AgX - Medium High Contrast"
-scene.world = bpy.data.worlds.new("Reflected sky")
-scene.world.color = (0.59, 0.53, 0.51)
-scene.render.resolution_percentage = 100
-scene.render.image_settings.file_format = "PNG"
-scene.render.use_file_extension = True
-scene.render.use_persistent_data = False
-bpy.ops.object.camera_add(location=(0, 0, 12))
-scene.camera = bpy.context.object
-scene.camera.data.type = "ORTHO"
-scene.camera.data.ortho_scale = 2.42
-for pos, energy, size, tint in [
-    ((-3, 4, 5), 620, 3, (1, .83, .58)),
-    ((3, 1, 2), 220, 2, (.51, .84, 1)),
-    ((0, -4, 3), 280, 2, (1, .5, .22)),
-]:
-    bpy.ops.object.light_add(type="AREA", location=pos)
-    light = bpy.context.object
-    light.rotation_euler = (-light.location).to_track_quat("-Z", "Y").to_euler()
-    light.data.energy, light.data.size, light.data.color = energy, size, tint
-
-
-def finish(name, rgb, metallic, roughness):
-    mat = bpy.data.materials.new(name)
-    ins = mat.node_tree.nodes["Principled BSDF"].inputs
-    ins["Base Color"].default_value = (*rgb, 1)
-    ins["Metallic"].default_value = metallic
-    ins["Roughness"].default_value = roughness
-    mat.diffuse_color = (*rgb, 1)
-    return mat
-
-
-brass = finish("Machined brass", (.9, .43, .095), .79, .3)
-honey = finish("Polished edges", (1, .65, .18), .55, .27)
-bronze = finish("Antique bronze", (.26, .062, .022), .68, .41)
-ink = finish("Petrol enamel", (.008, .026, .041), .25, .35)
-ivory = finish("Porcelain", (1, .825, .48), .08, .35)
-blue = finish("Verdigris", (.008, .21, .18), .4, .27)
+brass, honey, bronze = palette["silver"], palette["lit"], palette["navy"]
+ink, ivory, blue = palette["black"], palette["ivory"], palette["blue"]
 parts = {name: bpy.data.collections.new(name) for name in ("escapement", "dial", "pinion")}
 for collection in parts.values():
     scene.collection.children.link(collection)
@@ -163,4 +120,4 @@ for name, target in parts.items():
     scene.render.filepath = str(work / (name + ".png"))
     bpy.ops.render.render(write_still=True)
     with Image.open(scene.render.filepath) as sprite:
-        sprite.save(out / ("clock-" + name + ".webp"), quality=94, method=6)
+        look.print_plate(sprite, "clock-" + name, quality=90, folder=out)

@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: MIT */
+:root {
+  --ink: #081625;
+  --paper: #f6f4e8;
+  --ice: #b5d8dc;
+  --rule: #395466;
+  --call: #ff995e;
+  --sans: Barlow, "Arial Narrow", sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --quick: 160ms;
+  --full: 480ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0ms;
+    --full: 0ms;
+  }
+}

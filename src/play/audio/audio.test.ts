@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -17,8 +18,8 @@ import { clips, runCaptions, transcript } from "./voice";
 
 describe("clock", () => {
   test("eight bars are a whole number of samples at both common rates", () => {
-    expect(LOOP * 48000).toBeCloseTo(1_280_000, 5);
-    expect(LOOP * 44100).toBeCloseTo(1_176_000, 5);
+    expect(LOOP * 48000).toBeCloseTo(960_000, 5);
+    expect(LOOP * 44100).toBeCloseTo(882_000, 5);
   });
   test("finds the coming bar line", () => {
     expect(nextBar(5, 10)).toBe(0);
@@ -66,7 +67,7 @@ describe("scores", () => {
       expect(beat + beats).toBeLessThanOrEqual(4);
     }
   });
-  test("a bar is four beats at 72", () => expect(BAR).toBeCloseTo(10 / 3, 10));
+  test("a bar is four beats at 96", () => expect(BAR).toBeCloseTo(2.5, 10));
 });
 
 describe("master", () => {

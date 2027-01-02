@@ -1,5 +1,7 @@
 # The extra 50
 
+From a fresh Windows x64 checkout with Node 24, npm 11.6.2 and uv, use `npm ci`, `npx playwright install chromium` and then `npm run assets`. That last command rebuilds both this case and the other districts. Use `npm run check:assets` to verify the registers and generated notices without a renderer.
+
 Use the regular site build and open `/play/extra-50/`. The generated media are checked in. Render them again on Windows x64 from the repository root with uv 0.11.3 and Node 24.
 
 ```powershell
@@ -15,3 +17,7 @@ The supplier comparison uses [these synthetic terms](https://github.com/AthenaTh
 A forecast has one signed answer per book. Backing out before selecting confidence leaves the book untouched. Trying the alternative, reading the solution or opening the next question never adds another prediction. After reading in a tab, both choices are available there as unscored practice.
 
 Use five fresh readers before accepting a new scored question. Present the exact wording and record one choice from each before showing the result. Reject a unanimous call.
+
+The order adapter is generated from a pinned Git tree with `node scripts/play/import-volume.mjs path/to/procurement-negotiation-lab`. It parses the two fixed formula strings during import. Every movement of the dial executes the repository's comparison, utility evaluator and ledger on both contracts. The model code retains Apache 2.0 and the [upstream notices](../../../public/licenses/procurement.txt). The buyer is indifferent at $55. The supplier is indifferent at $17. The dial stays below the buyer's boundary.
+
+The three cuts are dispatch, handover and receipt. The score and its silent fallback use the 96 BPM grid in src/play/grid.json. Each cut starts on an eight-beat boundary. In Quick and Reduced motion the visitor sees the corresponding settled frame.

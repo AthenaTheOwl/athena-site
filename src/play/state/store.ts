@@ -45,7 +45,7 @@ export function trimLog(log: PlayEvent[], limit = LOG_LIMIT): PlayEvent[] {
   for (const i of latest.values()) {
     const e = log[i];
     if (e.k === "job.step" && i < (latest.get("start " + e.job) ?? -1)) continue;
-    priority[i] = e.k === "job.taken" || e.k === "job.step" ? 4 : e.k === "call.made" ? 3 : 1;
+    priority[i] = e.k === "call.made" && e.figures.forecast === 1 ? 5 : e.k === "job.taken" || e.k === "job.step" ? 4 : e.k === "call.made" ? 3 : 1;
   }
   for (const i of first.values()) priority[i] = 5;
   let extra = log.length - limit;
@@ -109,9 +109,9 @@ export function createStore(box: Box | null, now: () => string = () => new Date(
       if (!validEvent(item, false)) throw new TypeError("Invalid play event");
       change((s) => {
         // This forecast is scored only once. Check after reloading sibling tabs.
-        if (item.k === "call.made" && item.subject === "machine:extra-50"
+        if (item.k === "call.made" && (item.subject === "machine:extra-50" || item.figures.forecast === 1)
           && s.log.some(e => e.k === "call.made" && e.subject === item.subject
-            && (e.call === "keep" || e.call === "cut") && e.confidence)) return s;
+            && (e.figures.forecast === 1 || e.call === "keep" || e.call === "cut") && e.confidence !== undefined)) return s;
         return { ...s, log: trimLog([...s.log, item]) };
       });
     },

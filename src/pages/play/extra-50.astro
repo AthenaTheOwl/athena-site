@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: MIT
-import { deals, outcomes, sources, title, question, usd, difference } from "../../play/extra-50/case";
+import { cartridge, deals, outcomes, sources, title, question, usd, difference } from "../../play/extra-50/case";
 import "../../play/extra-50/shift.css";
 ---
 <!doctype html>
@@ -34,13 +34,12 @@ import "../../play/extra-50/shift.css";
           </div>
           <p class="tag">01 &nbsp; The Deck &nbsp; / &nbsp; Supplier</p>
           <h2 tabindex="-1">The extra 50</h2>
-          <p>You supply parts at $50 each. A buyer needs 300 but signed for 350. You charge a fee for each part they refuse.</p>
-          <div class="terms">
-            <p>With a <b>$65 fee</b>, they take all 350.</p>
-            <p>With a <b>$20 fee</b>, they take 300 and pay 50 fees.</p>
-          </div>
-          <p>Making and storing each spare costs you more than half its sale price. The exact cost comes with the shipment.</p>
+          <p>{cartridge.evidence[0]}</p>
           <p class="ask">{question}</p>
+          <div class="terms figures" aria-label="Costs per part">
+            <p>Production <b>$30 each</b></p>
+            <p>Storage per spare <b>You $3 &nbsp; · &nbsp; Buyer $5</b></p>
+          </div>
           <div class="pair">
             {Object.values(deals).map(d => <button data-deal={d.id}>{d.label}</button>)}
           </div>
@@ -49,25 +48,42 @@ import "../../play/extra-50/shift.css";
           <p class="tag">01 &nbsp; The Deck &nbsp; / &nbsp; Your call</p>
           <h2 tabindex="-1">How sure<br/>are you?</h2>
           <p class="call" data-choice></p>
-          <p>How likely is it that this earns you more profit? Choose a confidence level to sign your prediction and open the cost sheet.</p>
+          <p>Choose 50% for an even chance, or 60%, 80% or 95% if you’re more certain. Only your first call goes in the book.</p>
           <div class="pair">
-            {[60,80,95].map((n,i) => <button data-level={i+1}>{n}%</button>)}
+            <select aria-label="Confidence" data-level required>
+              <option value="" disabled selected>Choose %</option>
+              {[50,60,80,95].map((n,i) => <option value={i}>{n}%</option>)}
+            </select>
+            <button data-sign disabled>Sign call</button>
           </div>
-          <p class="minor">Only your first prediction goes in the book.</p>
           <button class="quiet" data-back>Back</button>
         </section>
         <section data-screen="result" hidden>
           <div class="tools"><button class="quiet" data-options>Options</button></div>
-          <p class="tag">02 &nbsp; The City &nbsp; / &nbsp; Supplier’s cost sheet</p>
+          <p class="tag">01 &nbsp; The Deck &nbsp; / &nbsp; Supplier’s account</p>
           <p class="flag" data-trial></p>
           <h2 tabindex="-1" data-profit></h2>
           <p class="lead" data-sold></p>
           <p data-cost></p>
-          <div class="terms">
-            <p>One spare costs $30 to make and $3 to store.</p>
-            <p>That leaves <b>$17 profit</b> on a $50 sale.</p>
-          </div>
-          <p data-compare></p>
+          <div class="terms"><p data-compare></p></div>
+          <button class="next" data-change>Take the buyer’s seat</button>
+        </section>
+        <section data-screen="buyer" hidden>
+          <div class="tools"><button class="quiet" data-options>Options</button></div>
+          <p class="tag">02 &nbsp; The City &nbsp; / &nbsp; Buyer’s account</p>
+          <h2 tabindex="-1" data-arrival></h2>
+          <p data-buyer></p>
+          <table>
+            <caption>What the last 50 cost or earn</caption>
+            <thead><tr><th scope="col">Fee</th><th scope="col">$65</th><th scope="col">$20</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Buyer pays</th><td>$2,750</td><td>$1,000</td></tr>
+              <tr><th scope="row">Supplier earns</th><td>{usd(outcomes.keep.profit)}</td><td>{usd(outcomes.cut.profit)}</td></tr>
+              <tr><th scope="row">Cost to both</th><td>{usd(outcomes.saved)}</td><td>$0</td></tr>
+            </tbody>
+          </table>
+          <p data-pair></p>
+          <p>Payments between you cancel out. Making 50 parts costs $1,500. Storing them costs the supplier $150 and the buyer $250.</p>
           <button class="next" data-receipt>See receipt</button>
         </section>
         <section data-screen="receipt" hidden>
@@ -75,19 +91,21 @@ import "../../play/extra-50/shift.css";
           <p class="tag">03 &nbsp; The Road &nbsp; / &nbsp; Supplier’s receipt</p>
           <h2 tabindex="-1" data-verdict></h2>
           <p data-signed></p>
-          <div class="terms figures">
-            <p>Profit on 50 spares <b>{usd(outcomes.keep.profit)}</b></p>
-            <p>Fees on 50 refusals <b>{usd(outcomes.cut.profit)}</b></p>
-          </div>
-          <p class="minor" data-note></p>
+          <p data-note></p>
+          <p class="minor" data-owl></p>
           <div class="links">
             <button class="quiet" data-alternate>Try the other deal</button>
-            <a data-door href="/doors/17/#case-extra-50">Case file · Door 17</a>
+            <a tabindex="0" data-door href="/doors/17/#case-extra-50">Case file · Door 17</a>
           </div>
-          <details class="follow">
-            <summary data-hook></summary>
-            <p data-answer></p>
-          </details>
+          <div class="follow">
+            <label class="ask" for="offer" data-hook></label>
+            <div class="dial">
+              <input id="offer" type="range" min="0" max="40" value="20" step="1" aria-describedby="difference"/>
+              <b data-fee>$20</b>
+            </div>
+            <p id="difference" role="status" data-answer></p>
+            <p class="minor">The $65 contract and your first call stay fixed.</p>
+          </div>
         </section>
         <section data-screen="read">
           <p class="tag">The extra 50 &nbsp; / &nbsp; Just read</p>
@@ -95,11 +113,12 @@ import "../../play/extra-50/shift.css";
           <p>You sell parts for $50 each. The buyer needs 300 but promised to take 350. You earn the same $6,000 on the first 300 either way.</p>
           <p><b>Keep the $65 fee.</b> Buying and holding a spare costs the buyer $55, so they take all 350. For you, each spare costs $30 to make and $3 to hold. You earn $17 on each of the last 50, or $850.</p>
           <p><b>Cut the fee to $20.</b> They take only 300 and pay you $20 on each missing part. You collect $1,000 without making any spares. You finish <b>{usd(difference)} ahead.</b></p>
-          <p>When would you prefer to ship? Below $30 in costs per spare. At $30 the sale and the fee pay you equally.</p>
+          <p>On the buyer’s side, $2,750 for spares beats $3,250 in penalties under the $65 contract. But compared with the $20 contract the buyer pays another $1,750. The two of you lose $1,900 on 50 parts nobody needs. Making them costs $1,500 and storage costs $150 on your side and $250 on theirs.</p>
+          <p>Where does it flip? At $17 per refusal both deals earn you $850 on the last 50. Below $17 the full shipment wins.</p>
           <p class="minor">A simulation using a $20 alternative in the minimum order model.</p>
           <div class="links">
-            {sources.map(s => <a href={s.url}>{s.label}</a>)}
-            <a href="/play/">All projects</a>
+            {sources.map(s => <a tabindex="0" href={s.url}>{s.label}</a>)}
+            <a tabindex="0" href="/#read">All projects</a>
             <button class="quiet" data-return hidden>Back</button>
           </div>
         </section>
@@ -109,10 +128,17 @@ import "../../play/extra-50/shift.css";
       <dialog aria-labelledby="settings">
         <form method="dialog">
           <h2 id="settings">Options</h2>
+          <div data-settings>
           <button type="button" data-sound aria-pressed="false">Sound <span></span></button>
+          <button type="button" data-display>Motion and pace</button>
+          <a tabindex="0" href="/play/book/" data-book>Open the book</a>
+          </div>
+          <div data-preferences hidden>
           <button type="button" data-motion aria-pressed="false">Reduced motion <span></span></button>
+          <button type="button" data-quick aria-pressed="false">Quick mode <span></span></button>
+          <a tabindex="0" href="/play/">Night Shift map</a>
+          </div>
           <p class="minor" role="status" data-status></p>
-          <a href="/play/book/" data-book>Open the book</a>
           <button>Done</button>
         </form>
       </dialog>

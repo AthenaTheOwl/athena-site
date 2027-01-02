@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import type { Intensity, SoundWorld, WorldId } from "../contracts";
 import { BAR, barTime, BEAT, LOOP, nextBar } from "./clock";
 import { Fader } from "./fader";
@@ -9,12 +10,12 @@ import { makeNoise, makeRoom } from "./synth";
 const AHEAD = 1;
 const DUCK = 10 ** (-8 / 20);
 const IDLE_SECONDS = 180;
-// Measured balance of the synthesized beds and additional parts at unity bus gain, in dB.
-// Recorded sets are mastered separately, so keep their manifest gains.
+// Gain in dB after measuring each part of the 96 BPM score in isolation.
+// Recorded sets are mastered separately and keep their manifest gains.
 const TRIM = {
-  deck: { bed: 10.7, parts: 1 },
-  city: { bed: 10.1, parts: 2 },
-  road: { bed: 10.9, parts: 6 },
+  deck: { bed: 10, pulse: -0.3, bass: -0.1, melody: 0.9, lift: -0.2 },
+  city: { bed: 10, pulse: 0.3, bass: 0.7, melody: 1.8, lift: 0.8 },
+  road: { bed: 10.1, pulse: 4.1, bass: 6, melody: 4.8, lift: 4 },
 };
 const PAGE = { level: 0.45, cutoff: 1400 };
 const OPEN = { level: 1, cutoff: 18000 };
@@ -182,7 +183,7 @@ export class Mix {
     else {
       const send = this.#ctx.createGain(), level = this.#ctx.createGain();
       send.gain.value = score.room;
-      level.gain.value = score.level * 10 ** (TRIM[world][layer === "bed" ? "bed" : "parts"] / 20);
+      level.gain.value = score.level * 10 ** (TRIM[world][layer] / 20);
       level.connect(gain);
       contour.connect(send).connect(this.#room);
       source = new SynthLayer({ ctx: this.#ctx, out: level, noise: this.noise }, score, this.#origin);

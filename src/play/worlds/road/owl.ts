@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+import { BEAT, sceneClock } from "../../clock";
 import type { Motion, Running } from "../../contracts";
 
 export interface OwlPose { x: number; y: number; scale?: number; face?: -1 | 1; time: number; flying?: boolean; speaking?: boolean; still?: boolean }
@@ -50,21 +52,22 @@ export function drawOwl(g: CanvasRenderingContext2D, pose: OwlPose): void {
 }
 
 /** An owl on a page rather than in a scene. Ten frames a second is enough to look alive. */
-export function perchOwl(motion: Motion): Running & { element: HTMLCanvasElement } {
+export function perchOwl(motion: Motion, sound: { readonly beat: number | null }): Running & { element: HTMLCanvasElement } {
   const element = document.createElement("canvas");
   element.width = 144; element.height = 168;
   element.setAttribute("aria-hidden", "true");
   element.className = "owl";
   const g = element.getContext("2d");
+  const clock = sceneClock(sound);
   const still = motion === "reduced";
   const paint = () => {
     if (!g) return;
     g.clearRect(0, 0, element.width, element.height);
-    drawOwl(g, { x: 72, y: 160, scale: 2.5, time: performance.now() / 1000, still });
+    drawOwl(g, { x: 72, y: 160, scale: 2.5, time: clock.seconds(), still });
   };
   let timer = 0;
-  const pause = () => { clearInterval(timer); timer = 0; };
-  const resume = () => { if (!still && !timer) timer = window.setInterval(paint, 100); };
+  const pause = () => { clock.pause(); clearInterval(timer); timer = 0; };
+  const resume = () => { clock.resume(); if (!still && !timer) timer = window.setInterval(paint, 1000 * BEAT / 6); };
   paint();
   resume();
   return { element, pause, resume, destroy: pause };

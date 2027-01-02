@@ -1,10 +1,10 @@
-import type { Choice, Confidence, DoorEntry, DoorId, EssayEntry, Figures, Manifest, Save, SoundWorld } from "../contracts";
+import type { Choice, Forecast, DoorEntry, DoorId, EssayEntry, Figures, Manifest, Save, SoundWorld } from "../contracts";
 import { count, plainName } from "../sky/names";
 import * as extra from "../extra-50/case";
 import { eventsOf, visits, type Visit } from "./record";
 
 export interface DoorField { door: DoorEntry; visit?: Visit }
-export interface CallEntry { t: string; world: SoundWorld; choice: string; confidence?: Confidence; outcome: string; reply?: string; figures: Figures; doors: DoorId[] }
+export interface CallEntry { t: string; world: SoundWorld; choice: string; confidence?: Forecast; outcome: string; reply?: string; figures: Figures; doors: DoorId[] }
 /** One question. It stays blank until the visitor makes the call; a second call on it adds a second entry. */
 export interface CallField { subject: string; title: string; question: string; href: string | null; entries: CallEntry[] }
 export interface Book {
@@ -17,7 +17,7 @@ export interface Book {
   filled: number; total: number;
 }
 
-export const SURE: Record<Confidence, string> = { 1: "Not sure", 2: "Fairly sure", 3: "Sure" };
+export const SURE: Record<Forecast, string> = { 0: "Even chance", 1: "Not sure", 2: "Fairly sure", 3: "Sure" };
 
 type Source = Pick<Manifest, "doors" | "jobs" | "machines" | "essays" | "playables">;
 

@@ -3,6 +3,8 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "assets": "node scripts/play/assets.mjs --build",
+    "check:assets": "node scripts/play/assets.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "build:preview": "astro build --mode preview",
@@ -17,6 +19,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
+    "acorn": "8.19.2",
     "astro": "^7.5.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

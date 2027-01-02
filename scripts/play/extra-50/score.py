@@ -9,11 +9,12 @@ Run with Python and NumPy via write(path). The clock stays in beats until mixing
 import wave
 
 import numpy as np
+from look import GRID
 
 
 RATE = 48000
-BEAT = 60 / 96
-N = RATE * 20
+BEAT = 60 / GRID['bpm']
+N = round(RATE * BEAT * GRID['beatsPerBar'] * GRID['bars'])
 TAU = 2 * np.pi
 SEED = 17032027
 
@@ -198,7 +199,7 @@ def write(path):
                     .05 + .036*np.sin(np.pi*pos), 1.55*pos-.79, .49)
 
     # Electric traction climbs into tune and coasts down into the stamp.
-    t = timebase(10)
+    t = timebase(16*BEAT)
     speed = rise(t, 2.05) * rise(t[-1] - t, 1.59)
     shaft = TAU * np.cumsum(55 + 55*speed + .3*np.sin(4*t)) / RATE
     motor = np.sin(shaft) + .55*np.sin(3*shaft) + .24*np.sin(6*shaft)
@@ -208,8 +209,9 @@ def write(path):
     rasp -= np.convolve(rasp, np.ones(57)/57, 'same')
     motor += .86 * rasp * (.5 + .5*np.sin(TAU * t * 2/BEAT))**4
     motor *= speed * (.032 + .010*np.cos(TAU * t * 4/BEAT))
-    close[0, 5*RATE:15*RATE] += motor * np.cos(.21 + .114*t)
-    close[1, 5*RATE:15*RATE] += motor * np.sin(.21 + .114*t)
+    travel = slice(round(8*BEAT*RATE), round(24*BEAT*RATE))
+    close[0, travel] += motor * np.cos(.21 + .114*t)
+    close[1, travel] += motor * np.sin(.21 + .114*t)
 
     # Brief inhale before the countershot and a high, sympathetic ring at seal.
     t = timebase(.86)

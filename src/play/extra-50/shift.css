@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: MIT */
+@import "../../../packages/night-shift/tokens.css";
 @font-face{font-family:Barlow;src:url('/play/extra-50/media/BarlowSemiCondensed-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:Barlow;src:url('/play/extra-50/media/BarlowSemiCondensed-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-:root{color-scheme:dark;--ink:#081625;--paper:#f6f4e8;--ice:#b5d8dc;--rule:#395466;--call:#ff995e;background:var(--ink);color:var(--paper);font:500 clamp(19px,1.55vw,26px)/1.32 Barlow,sans-serif}
+:root{color-scheme:dark;background:var(--ink);color:var(--paper);font:500 clamp(19px,1.55vw,26px)/1.32 Barlow,sans-serif}
 *{box-sizing:border-box}
 body,p,h1,h2,button{margin:0}
 #shift{--pad:clamp(36px,5vw,112px);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:100svh;padding:clamp(26px,4.1vh,66px) var(--pad);max-width:2200px;margin:auto}
@@ -26,13 +27,13 @@ p{max-width:39em;text-wrap:pretty}
 .terms p+p{margin-top:.28em}
 .ask,.lead,.call{font-size:1.2em;font-weight:700}
 .ask{margin-top:.88em}
-button,a,summary{min-height:46px;cursor:pointer;color:var(--paper);font:700 max(18px,.95em)/1.15 Barlow,sans-serif;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;text-decoration:none}
+button,a{min-height:46px;cursor:pointer;color:var(--paper);font:700 max(18px,.95em)/1.15 Barlow,sans-serif;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;text-decoration:none}
 button{border:1.5px solid var(--ice);background:var(--ink);padding:.7em .92em}
 button:hover,button.next{color:var(--ink);background:var(--paper)}
 button:active,button[data-level]:hover{background:var(--ice)}
 a,.quiet{background:none;border:0;padding:.25em .12em;color:var(--ice);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-a:hover,.quiet:hover,summary:hover{color:var(--paper);background:none;text-decoration:underline}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+a:hover,.quiet:hover{color:var(--paper);background:none;text-decoration:underline}
+button:focus-visible,a:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
 .pair,.links{display:flex;align-items:center;gap:12px;margin-top:.8em}
 .pair button{flex:1}
 .links{gap:.12em 1.2em;flex-wrap:wrap}
@@ -47,15 +48,10 @@ footer{border-top:1px solid var(--rule);padding-top:.85em;margin-top:clamp(22px,
 .flag{margin-top:1.5em;letter-spacing:.05em}
 .figures p{display:flex;justify-content:space-between}
 .follow{margin-top:.78em;border-top:1px solid var(--rule);padding-top:.8em}
-summary{list-style:none;text-align:left;justify-content:space-between;gap:12px;font-size:1.17em;line-height:1.15}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";font-size:1.46em}
-details[open] summary:after{content:"−"}
-details p{margin-top:.5em}
 dialog{background:var(--ink);border:1px solid var(--ice);border-radius:12px;padding:1.25rem;width:min(92vw,20rem);color:var(--paper)}
 dialog::backdrop{background:#040f1bc9}
 dialog h2{font-size:2rem}
-dialog form{display:grid;gap:12px}
+dialog form,dialog form>div{display:grid;gap:12px}
 [aria-pressed]{justify-content:space-between;gap:12px}
 [aria-pressed=true] span:after{content:'On'}
 [aria-pressed=false] span:after{content:'Off'}
@@ -99,3 +95,20 @@ dialog form{display:grid;gap:12px}
  .follow{margin-top:.6em;padding-top:.6em}
 }
 @media(max-width:355px){.seal{display:none}.tools{gap:9px}}
+select{background:var(--ink);color:var(--paper);border:1px solid var(--ice);padding:.6em;border-radius:6px;font:inherit;min-height:48px;flex:1}
+button:disabled{opacity:.65;cursor:default}
+input:focus-visible,select:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:.75em 0}
+caption{font-size:max(16px,.84rem);color:var(--ice);text-align:left}
+th,td{padding:.28em 0;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child{text-align:left}
+tbody tr:last-child{color:var(--call);font-weight:bold}
+[data-screen=buyer] h2{font-size:clamp(42px,4.6vw,86px)}
+[data-screen=buyer],[data-screen=receipt]{font-size:max(18px,.92rem)}
+.dial{display:flex;align-items:center;gap:1em;font-size:1.2em}
+.dial input{width:100%;min-height:48px;cursor:pointer;accent-color:var(--call)}
+.dial b{min-width:2em;text-align:right;color:var(--call)}
+[data-answer]{font-variant-numeric:tabular-nums}
+[data-screen=confidence] .quiet{margin-top:1em}
+[data-owl]{font-style:italic}
+@media(max-width:860px){#shift:is([data-screen-name=buyer],[data-screen-name=receipt]) .view{height:clamp(138px,20svh,190px)}}

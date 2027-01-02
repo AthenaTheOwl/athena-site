@@ -24,7 +24,7 @@ async function tabTo(page: Page, element: Locator) {
 }
 
 test("the mode group takes one Tab stop and arrow keys reach every mode", async ({ page }) => {
-  await page.goto("/play/");
+  await page.goto("/play/#walk");
   const buttons = page.locator(".play-mode input");
   await expect(buttons).toHaveCount(3);
   expect(await tabTo(page, buttons.first())).toBe(true);
@@ -70,7 +70,7 @@ test("Just read is chosen with the keyboard and lands on the home page", async (
   const read = page.locator("main").locator("a, button").filter({ hasText: /just read/i }).first();
   expect(await tabTo(page, read)).toBe(true);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page).toHaveURL(/:\d+\/#read$/);
 });
 
 test.describe("reduced motion", () => {

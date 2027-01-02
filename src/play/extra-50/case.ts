@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
-import type { Confidence, PlayEvent, Save, StatePort } from "../contracts";
+import type { Forecast, PlayEvent, Save, StatePort } from "../contracts";
+
+import { base, compareMinimumVolume } from "./volume";
+import type { Cartridge } from "../../../packages/night-shift/cartridge";
 
 // The two allowed quantities and costs come from the one-period scenario.
 // $20 is a proposed fee in a new run, not a new observation.
@@ -11,60 +14,80 @@ export const sources = [
 ];
 export const subject = "machine:extra-50";
 export const title = "The extra 50";
-export const question = "Which deal earns you more profit?";
-export const confidence = { 1: 60, 2: 80, 3: 95 } as const;
-export const terms = { need: 300, minimum: 350, price: 50, make: 30, supplierStorage: 3, buyerStorage: 5 };
+export const question = "Which fee earns you more profit?";
+export const confidence = { 0: 50, 1: 60, 2: 80, 3: 95 } as const;
+const supplier = base.participants.find(p => p.role === "supplier")!.parameters;
+const buyer = base.participants.find(p => p.role === "buyer")!.parameters;
+export const terms = { need: base.products[0].demand_mean, minimum: buyer.minimum, price: buyer.unit_price,
+  make: supplier.production_cost, supplierStorage: supplier.holding_cost, buyerStorage: buyer.holding_cost };
 export const fees = { keep: 65, cut: 20 };
 export type Deal = keyof typeof fees;
 export const other = (id: Deal): Deal => id === "keep" ? "cut" : "keep";
 export const usd = (v: number) => "$" + v.toLocaleString("en-US");
-export const spareCost = terms.make + terms.supplierStorage;
-export const margin = terms.price - spareCost;
+const baseProfit = compareMinimumVolume(0).rows[0].supplier;
 export const extra = terms.minimum - terms.need;
-export const breakCost = terms.price - fees.cut;
+export const margin = (compareMinimumVolume(fees.keep).rows[1].supplier - baseProfit) / extra;
 
 export function compare(fee: number) {
-  const { need, minimum, price, buyerStorage, make } = terms;
-  const decline = { quantity: need, fees: extra * fee, profit: extra * fee };
-  const ship = { quantity: minimum, fees: 0, profit: extra * margin };
-  // At equality the supplier cannot infer which order the buyer will place.
-  const buyerCost = price + buyerStorage;
-  const order = fee === buyerCost ? null : fee < buyerCost ? decline : ship;
-  return order && { ...order, fee, total: (price - make) * need + order.profit };
+  if (!Number.isFinite(fee) || fee < 0) throw RangeError("Invalid fee");
+  const { rows: [short, full] } = compareMinimumVolume(fee);
+  if (short.buyer === full.buyer) return null;
+  const row = short.buyer > full.buyer ? short : full;
+  return { fee, quantity: row.quantity, fees: row.payment, total: row.supplier,
+    profit: row.supplier - baseProfit, buyer: row.buyer, joint: row.joint };
 }
 
-export const outcomes = { keep: compare(fees.keep)!, cut: compare(fees.cut)! };
-export const difference = outcomes.cut.profit - outcomes.keep.profit;
+function run({fee}: {fee: number}) {
+  if (fee >= terms.price + terms.buyerStorage) throw RangeError("The counteroffer must leave the buyer taking 300.");
+  const keep=compare(fees.keep)!, cut=compare(fee)!;
+  return { keep, cut, supplierGain:cut.total-keep.total, buyerGain:cut.buyer-keep.buyer, saved:cut.joint-keep.joint };
+}
+
 export const deals = {
   keep: {
     id: "keep", label: "Keep the $65 fee", outcome: "lower profit",
-    reply: "You shipped 350. The extra 50 earned you $850. Taking the fees would have earned $150 more.",
-    hook: "How cheap would a spare have to be for shipping to pay more?",
-    answer: "Under $30 to make and store. At $30, the $50 sale leaves exactly $20, the same as the fee.",
+    reply: "You shipped 350. The last 50 earned you $850. You gave up $150 in profit and the buyer spent an extra $1,750. Together you spent $1,900 on parts nobody needed.",
+    hook: "How low must the other fee fall for your full shipment to win?",
   },
   cut: {
     id: "cut", label: "Cut the fee to $20", outcome: "higher profit",
-    reply: "You shipped 300. The 50 fees earned you $1,000, which beats shipping the spares by $150.",
-    hook: "How low could you cut the fee and still beat the sale?",
-    answer: "Stay above $17 per part. At $17 you tie the sale. Below it, you would have earned more by shipping all 350.",
+    reply: "You shipped 300 and collected $1,000 in fees. You earned $150 more and the buyer saved $1,750. Together you avoided spending $1,900 on 50 unwanted parts.",
+    hook: "How far can you cut the fee before the full shipment wins?",
   },
 } as const;
 
-export type Entry = Extract<PlayEvent, { k: "call.made" }> & { call: Deal; confidence: Confidence };
+export const cartridge = {
+  claim: "A higher fee can earn you less.",
+  evidence: ["You supply parts at $50 each. Your buyer needs 300 but promised 350. For each spare they’ll either take delivery or pay your fee, whichever costs less.",
+    "Each part costs you $30 to make. For each spare you store, you pay $3 and the buyer pays another $5 on delivery."],
+  question, choices: Object.values(deals), run, flip: (fee: number) => run({fee}),
+  seats: ["Supplier","Buyer"],
+  receipt(choice, result) {
+    if (choice !== "keep" && choice !== "cut") throw Error("Unknown deal");
+    const delta = choice === "cut" ? result.supplierGain : -result.supplierGain;
+    return { message: delta === 0 ? "Both deals tie." : usd(Math.abs(delta)) + (delta > 0 ? " ahead." : " behind."),
+      question: deals[choice].hook, correct: delta > 0 };
+  },
+  sources, role: "Modeller", invariants: ["change-seats","unpaid-part","aftermath"], place_on_map: "/play/extra-50/",
+} satisfies Cartridge<{fee: number},ReturnType<typeof run>>;
+export const outcomes = cartridge.run({fee:fees.cut});
+export const difference = outcomes.supplierGain;
+export type Entry = Extract<PlayEvent, { k: "call.made" }> & { call: Deal; confidence: Forecast };
 export function signed(save: Readonly<Save>) {
   return save.log.find((e): e is Entry => e.k === "call.made" && e.subject === subject
-    && (e.call === "keep" || e.call === "cut") && !!e.confidence);
+    && (e.call === "keep" || e.call === "cut") && e.confidence !== undefined);
 }
-
-export function sign(state: StatePort, id: Deal, level: Confidence) {
+export function sign(state: StatePort, id: Deal, level: Forecast) {
   const prior = signed(state.read());
   if (prior) return prior;
-  const order = outcomes[id];
+  const original = cartridge.run({fee:fees.cut});
+  const order = original[id];
   state.record("deck", {
     k: "call.made", subject, call: id, outcome: deals[id].outcome, confidence: level,
     doors: ["17"], figures: { fee: order.fee, quantity: order.quantity, profitOnLast50: order.profit,
-      alternativeProfit: outcomes[other(id)].profit, certaintyPercent: confidence[level],
-      unitCost: spareCost, sourceRevision: revision.slice(0, 7) },
+      alternativeProfit: original[other(id)].profit, certaintyPercent: confidence[level],
+      buyerDifference: id==="cut" ? original.buyerGain : -original.buyerGain, jointCost: id==="cut" ? 0 : original.saved,
+      forecast:1, correct:Number(cartridge.receipt(id,original).correct), sourceRevision: revision.slice(0, 7) },
   });
   return signed(state.read())!;
 }

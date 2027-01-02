@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Bake the Road's own celestial procession. Requires bpy 5.3 and Pillow.
 Run: python scripts/play/blender/road.py --work <folder outside the site>
 --draft makes small proofs only. Full runs also write the deployable WebPs.
@@ -8,6 +9,7 @@ from pathlib import Path
 from random import Random
 
 import bpy
+from stock import look
 from mathutils import Vector
 from PIL import Image
 
@@ -20,20 +22,6 @@ work = args.work.resolve()
 work.mkdir(parents=True, exist_ok=True)
 art = Path(__file__).resolve().parents[3] / "src/play/worlds/road/art"
 tau = 2 * pi
-
-
-def material(name, color, metal=0, glow=0):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    bs = mat.node_tree.nodes.get("Principled BSDF")
-    rgba = [pow(v / 255, 2.2) for v in bytes.fromhex(color)] + [1]
-    mat.diffuse_color = bs.inputs["Base Color"].default_value = rgba
-    bs.inputs["Metallic"].default_value = metal
-    bs.inputs["Roughness"].default_value = .29 if metal else .43
-    if glow:
-        bs.inputs["Emission Color"].default_value = rgba
-        bs.inputs["Emission Strength"].default_value = glow
-    return mat
 
 
 def mesh(name, vertices, faces, mat, smooth=True):
@@ -88,56 +76,15 @@ def star(p, r, mat):
     mesh("Compass", verts, [(0, i+1, (i+1)%8+1) for i in range(8)], mat, False)
 
 
-def light(name, point, target, color, power, size):
-    data = bpy.data.lights.new(name, "AREA")
-    data.color, data.energy, data.size = color, power, size
-    lamp = bpy.data.objects.new(name, data)
-    bpy.context.scene.collection.objects.link(lamp)
-    lamp.location = point
-    lamp.rotation_euler = (Vector(target)-Vector(point)).to_track_quat("-Z", "Y").to_euler()
-
-
 def begin(width, height, span, centre):
     global gold, pearl, sea, plum, sky, blue, coral, mint, amber, white, eye
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.context.preferences.filepaths.save_version = 0
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.render.threads_mode, scene.render.threads = "FIXED", 3
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = 4 if args.draft else 12
-    scene.cycles.max_bounces = 3
-    scene.cycles.use_denoising = True
-    scene.render.resolution_percentage = 65 if args.draft else 100
-    scene.render.resolution_x, scene.render.resolution_y = width, height
-    scene.render.film_transparent = True
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.world = bpy.data.worlds.new("Violet dusk")
-    scene.world.color = (.28, .18, .56)
-    camera = bpy.data.cameras.new("Road elevation")
-    camera.type, camera.ortho_scale = "ORTHO", span
-    cam = bpy.data.objects.new("Camera", camera)
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    cam.location, cam.rotation_euler = (0, -20, centre), (pi/2, 0, 0)
-    light("Moonglow", (4, -5, 7), (0, 0, centre), (1, .8, .64), 800, 5)
-    light("Aurora", (-5, -2, 3), (0, 0, centre), (.18, .65, 1), 410, 4)
-    light("Rim", (1, 3, 5), (0, 0, centre), (1, .36, .58), 1350, 3)
-    light("Bounce", (2, -3, -3), (0, 0, centre), (.52, .34, 1), 220, 4)
-    gold = material("Gilt bronze", "ffac43", .67)
-    pearl = material("Mother of pearl", "f0c5ff", .19)
-    sea = material("Deep indigo", "2c278f", .25)
-    plum = material("Damson", "371550", .32)
-    sky = material("Turquoise", "35c9e8", .24)
-    blue = material("Glazed cobalt", "3446cc", .48)
-    coral = material("Ceramic rose", "e5437a", .35)
-    mint = material("Northern lights", "53fffe", .12, 1.9)
-    amber = material("Lamplight", "ffb441", .25, 2)
-    white = material("Starlight", "fff5be", .1, 2)
-    eye = material("Obsidian", "120921", .18)
+    palette = look.rig((width, height), span, (0, -20, centre), (0, 0, centre))
+    if args.draft:
+        bpy.context.scene.cycles.samples = 4
+        bpy.context.scene.render.resolution_percentage = 65
+    gold, pearl, sea = palette["silver"], palette["ivory"], palette["navy"]
+    plum, sky, blue, coral = palette["black"], palette["lit"], palette["blue"], palette["ivory"]
+    mint, amber, white, eye = palette["lit"], palette["light"], palette["light"], palette["black"]
 
 
 def bake(name):
@@ -148,7 +95,7 @@ def bake(name):
     bpy.ops.render.render(write_still=True)
     if not args.draft:
         with Image.open(scene.render.filepath) as image:
-            image.save(art / (name + ".webp"), quality=90, method=6)
+            look.print_plate(image, name, quality=90, folder=art)
 
 # Stations run from the narrow tail stock to the whale's rounded brow.
 BODY = [
@@ -263,7 +210,7 @@ if args.only in (None,"ferry"):
 def arch():
     # One unit here equals 88 units on the Road. The opening follows mark 11.
     begin(704, 704, 6.4, 2.78)
-    stone = material("Porphyry", "5743b0", .2)
+    stone = plum
 
     def point(q,h,y):
         return ((1.9+.72*h)*q, y, 2.23+.97*(1-q*q)+h*(1-.22*q*q))

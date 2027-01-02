@@ -37,6 +37,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://athena-site
     <script is:inline>addEventListener("popstate",e=>{window.__play||e.state&&typeof e.state==="object"&&"index"in e.state&&location.reload()})</script>
   </head>
   <body class="min-h-screen">
+    <slot name="entrance" />
     <Nav />
     <main>
       <slot />

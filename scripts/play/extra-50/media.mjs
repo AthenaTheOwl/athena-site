@@ -23,6 +23,7 @@ function record(id, kind, ext, scripts, tool, version, seed, licence = made) {
   const file = id + "." + ext;
   const bytes = raw(dir + "/" + file);
   const inputs = scripts.map(s => source+s);
+  inputs.push("src/play/grid.json");
   if (kind === "font") inputs.push(source+"faces/"+id+".ttf", source+"faces/OFL.txt");
   manifest.push({
     id, file, kind, origin:"made", tool, version, script:source+scripts[0], seed,
@@ -37,14 +38,16 @@ for (const name of images) {
   if (name === "harbour") inputs.unshift("harbour.py");
   record(name,"plate","webp",inputs,"Blender Cycles","5.3.1 / Pillow 13.0.0",1731);
 }
-for (const face of fonts) record(face,"font","woff2",["typecase.py"],"FontTools","4.61.1 / Barlow Semi Condensed 1.408",null,ofl);
-record("clockwork","audio","m4a",["score.py","build.py"],"NumPy / FFmpeg","2.6.0 / 7.1",17032027);
+for (const face of fonts) record(face,"font","woff2",["typecase.py","look.py"],"FontTools","4.61.1 / Barlow Semi Condensed 1.408",null,ofl);
+record("clockwork","audio","m4a",["score.py","look.py","build.py"],"NumPy / FFmpeg","2.6.0 / 7.1",17032027);
 
 const files = manifest.map(r => r.file).sort();
 assert.deepEqual(readdirSync(join(root,dir)).sort(), files, "Unregistered media in The extra 50");
 const sum = list => list.reduce((n,r) => n+r.bytes,0);
 const art = manifest.filter(r => r.kind==="plate");
-assert(sum(art.filter(r => !r.id.startsWith("look-"))) <= 500000 && sum(art) <= 1200000);
+const wide = sum(art.filter(r => !r.id.startsWith("look-")));
+const restored = sum(art.filter(r => ["harbour","pier","clock","tram","look-5"].includes(r.id)));
+assert(Math.max(wide,restored) <= 500000 && sum(art) <= 1200000);
 assert(sum(manifest.filter(r => r.kind==="font")) <= 60000);
 assert(sum(manifest.filter(r => r.kind==="audio")) <= 1600000);
 const records = source+"manifest.json";

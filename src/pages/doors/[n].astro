@@ -18,7 +18,7 @@ const lines = Object.entries(door.lines);
 const cases = [
   ...(door.id === "17" ? [{
     id: "extra-50", question: extra.question, calls: Object.values(extra.deals), sources: extra.sources,
-    evidence: "The extra 50. As the supplier you collect a fee on each part the buyer declines. A spare sells for $50, costs $30 to make and costs you $3 to hold. The simulation compares fees of $65 and $20.",
+    evidence: extra.cartridge.evidence.join(" "),
   }] : []),
   ...manifest.jobs.filter((job) => job.caseDoor === door.id).map((job) => ({
     ...job, evidence: job.steps.find((step) => step.door === door.id)?.text,
@@ -87,6 +87,11 @@ const playable = manifest.playables.find((item) => item.id === door.playable);
       {after && <a href={after.page}>Door {after.id}: {after.name}</a>}
     </nav>
   </article>
+  <script>
+    import { receiveCaseFile } from "../../play/extra-50/arrival";
+    if (!window.__play) receiveCaseFile();
+    document.addEventListener("astro:page-load", receiveCaseFile);
+  </script>
 </Base>
 
 <style>

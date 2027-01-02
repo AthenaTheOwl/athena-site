@@ -11,23 +11,12 @@ from math import cos, sin, tau
 from pathlib import Path
 
 import bpy
+from stock import look
 from mathutils import Vector
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageFilter, ImageColor
 
 ART = Path(__file__).resolve().parents[3] / "src/play/worlds/deck/art"
 V = Vector
-
-
-def metal(name, hex_color, metallic=0.46, roughness=0.31, power=0):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    rgb = tuple((v / 255) ** 2.2 for v in bytes.fromhex(hex_color)) + (1,)
-    mat.diffuse_color = rgb
-    shader = mat.node_tree.nodes.get("Principled BSDF")
-    for key, value in [("Base Color", rgb), ("Metallic", metallic), ("Roughness", roughness),
-                       ("Emission Color", rgb), ("Emission Strength", power)]:
-        shader.inputs[key].default_value = value
-    return mat
 
 
 def finish(obj, mat, bevel=0):
@@ -292,45 +281,12 @@ def cooling():
 
 
 def rig():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    global dark,navy,steel,rim,brass,copper,ice,amber,red,blue
-    dark=metal("Gunmetal","071326",.38)
-    navy=metal("Enamel","174962",.40)
-    steel=metal("Oil blue steel","39758a",.65)
-    rim=metal("Silvered edge","89b8b9",.63)
-    brass=metal("Anodized gold","bf7340",.6)
-    copper=metal("Copper bus","e37845",.4)
-    ice=metal("Pilot cyan","37d7e2",.15,.27,2.8)
-    blue=metal("Coil enamel","166b99",.30,.26,.22)
-    amber=metal("Sodium lamp","ffae46",0,.3,5)
-    red=metal("Aviation red","ff6641",0,.3,3.5)
-    scene=bpy.context.scene
-    scene.render.engine="CYCLES"
-    scene.render.threads_mode="FIXED"
-    scene.render.threads=3
-    scene.cycles.device="CPU"
-    scene.cycles.samples=6
-    scene.cycles.max_bounces=3
-    scene.cycles.use_denoising=True
-    scene.render.film_transparent=True
-    scene.render.image_settings.file_format="PNG"
-    scene.render.image_settings.color_mode="RGBA"
-    scene.world=bpy.data.worlds.new("Blue hour")
-    scene.world.color=(.044,.073,.15)
-    def area(position,watts,color,size):
-        light=bpy.data.lights.new("Softbox",type="AREA")
-        light.energy=watts
-        light.color=color
-        light.shape="DISK"
-        light.size=size
-        obj=bpy.data.objects.new("Softbox",light)
-        scene.collection.objects.link(obj)
-        obj.location=position
-        obj.rotation_euler=(V((0,0,3))-V(position)).to_track_quat("-Z","Y").to_euler()
-    area((-6,-5,10),1120,(.35,.84,1),5)
-    area((4,3,7),1510,(.28,.67,1),4)
-    area((4,-5,5),530,(1,.41,.19),4)
-    return scene
+    global dark, navy, steel, rim, brass, copper, ice, amber, red, blue
+    palette = look.rig((920, 1100), 8, (5, -17, 7.2), (0, 0, 3))
+    dark, navy, steel = palette["black"], palette["navy"], palette["blue"]
+    rim, brass, copper = palette["silver"], palette["ivory"], palette["silver"]
+    ice, amber, red, blue = palette["lit"], palette["light"], palette["light"], palette["blue"]
+    return bpy.context.scene
 
 
 def render(name, build, out):
@@ -341,19 +297,14 @@ def render(name, build, out):
     right=rotation@V((1,0,0))
     up=rotation@V((0,1,0))
     bpy.context.view_layer.update()
-    coords=[obj.matrix_world@V(pt) for obj in scene.objects for pt in obj.bound_box]
+    coords=[obj.matrix_world@V(pt) for obj in scene.objects if obj.type in {"MESH", "CURVE"} for pt in obj.bound_box]
     xs=[p.dot(right) for p in coords]
     ys=[p.dot(up) for p in coords]
     w,h=max(xs)-min(xs)+.16,max(ys)-min(ys)+.15
     centre=right*((max(xs)+min(xs))/2)+up*((max(ys)+min(ys))/2)
-    camera=bpy.data.cameras.new("Orthographic cutout")
-    camera.type="ORTHO"
-    camera.ortho_scale=max(w,h)
-    obj=bpy.data.objects.new("Camera",camera)
-    scene.collection.objects.link(obj)
-    obj.rotation_euler=rotation.to_euler()
-    obj.location=centre+direction*40
-    scene.camera=obj
+    scene.camera.data.ortho_scale=max(w,h)
+    scene.camera.rotation_euler=rotation.to_euler()
+    scene.camera.location=centre+direction*40
     scene.render.resolution_x=round(w*116)
     scene.render.resolution_y=round(h*116)
     scene.render.resolution_percentage=100
@@ -367,7 +318,7 @@ def render(name, build, out):
     lights=img.convert("L").point(lambda v:max(0,(v-192)*4))
     lights=ImageChops.multiply(lights,img.getchannel("A"))
     result=Image.new("RGBA",(img.width+40,img.height+40))
-    for radius,color,amount in [(12,(255,148,80),.42),(5,(255,209,121),.40)]:
+    for radius,color,amount in [(12,ImageColor.getrgb(look.ICE),.42),(5,ImageColor.getrgb(look.PAPER),.40)]:
         halo=Image.new("RGBA",result.size,color)
         mask=Image.new("L",result.size)
         mask.paste(lights,(20,20))
@@ -375,7 +326,7 @@ def render(name, build, out):
         result=Image.alpha_composite(result,halo)
     result.alpha_composite(img,(20,20))
     asset=ART/(name+".webp")
-    result.save(asset,quality=89,method=6)
+    look.print_plate(result, name, quality=89, folder=ART)
     print(name,result.size,asset.stat().st_size)
 
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import type { WorldId } from "../contracts";
 import { BAR } from "./clock";
 import { LAYERS, type LayerName } from "./scores";
@@ -21,10 +22,10 @@ import list from "./stems/stems.json";
 // and the next a fallback for browsers that cannot decode it. Encoders add silence at the ends of a file by
 // different amounts, so each format has its own loop points, counted in frames at `rate`. Leave some of the
 // loop's own repeat outside both points. All files of a level have the same length, and the loop is a whole
-// number of bars at 72 beats a minute: twelve bars are 40 seconds, or 1,920,000 frames at 48 kHz.
+// number of bars at 96 beats a minute. Sixteen bars are 40 seconds, or 1,920,000 frames at 48 kHz.
 // Several stems may share a layer.
 
-export const LEVEL_BYTES = 3_000_000;
+export const LEVEL_BYTES = 1_600_000;
 
 export interface StemFormat { ext: string; start: number; end: number }
 export interface Stem { name: string; layer: LayerName; gain: number; source: string; licence: string }
